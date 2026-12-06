@@ -22,9 +22,9 @@ window.KIT_CONFIG = {
     demo: {
       nom: 'Ecole35290',
       env: {
-        prod: {supabaseUrl: 'https://VOTRE-PROJET-PROD.supabase.co', supabaseAnonKey: 'VOTRE_CLE_ANON_PROD'},
-        test: {supabaseUrl: 'https://VOTRE-PROJET-TEST.supabase.co', supabaseAnonKey: 'VOTRE_CLE_ANON_TEST'},
-        dev:  {supabaseUrl: 'https://VOTRE-PROJET-DEV.supabase.co',  supabaseAnonKey: 'VOTRE_CLE_ANON_DEV'}
+        prod: {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'sb_publishable_GBKGI95w_00czSTB4xNmzw_9JR4nkSh'},
+        test: {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'sb_publishable_GBKGI95w_00czSTB4xNmzw_9JR4nkSh'},
+        dev:  {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'sb_publishable_GBKGI95w_00czSTB4xNmzw_9JR4nkSh'},
       }
     }
     // Exemple d'un autre client :
