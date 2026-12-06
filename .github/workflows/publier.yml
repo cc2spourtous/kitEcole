@@ -1,0 +1,38 @@
+# Publication automatique du site sur GitHub Pages à chaque modification de la branche main.
+# Réglage une fois : dépôt › Settings › Pages › Source : « GitHub Actions ».
+name: Publier le site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # Copie locale des bibliothèques et des polices : le site n'appelle aucun serveur tiers (RGPD)
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/vendor.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
