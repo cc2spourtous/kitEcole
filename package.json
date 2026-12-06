@@ -1,0 +1,12 @@
+{
+  "name": "cc2s-kit-ecole",
+  "private": true,
+  "description": "CC2S Kit École : activité physique, EPS, santé, fiches interdisciplinaires et challenge compteur de pas (GitHub Pages + Supabase)",
+  "scripts": { "vendor": "node scripts/vendor.mjs" },
+  "dependencies": {
+    "@supabase/supabase-js": "2.45.4",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "@fontsource-variable/figtree": "5.1.1",
+    "@fontsource-variable/bricolage-grotesque": "5.1.0"
+  }
+}
