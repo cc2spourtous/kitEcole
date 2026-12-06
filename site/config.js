@@ -17,10 +17,10 @@
 //  local est utilisé : données dans le navigateur, sans Supabase.
 // =====================================================================
 window.KIT_CONFIG = {
-  defaut: 'demo',
+  defaut: 'ecole35290',
   clients: {
     demo: {
-      nom: 'Ecole35290',
+      nom: 'ecole35290',
       env: {
         prod: {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'sb_publishable_GBKGI95w_00czSTB4xNmzw_9JR4nkSh'},
         test: {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'sb_publishable_GBKGI95w_00czSTB4xNmzw_9JR4nkSh'},
