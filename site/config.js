@@ -19,7 +19,7 @@
 window.KIT_CONFIG = {
   defaut: 'ecole35290',
   clients: {
-    demo: {
+    ecole35290: {
       nom: 'ecole35290',
       env: {
         prod: {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'sb_publishable_GBKGI95w_00czSTB4xNmzw_9JR4nkSh'},
