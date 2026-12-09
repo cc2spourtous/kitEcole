@@ -2406,7 +2406,7 @@ function authView(){
 let bibLogo = '<span class="bib" aria-hidden="true"><i></i><i></i><i></i><i></i>CC2S Kit École</span><span class="bibsub">Kit École</span>';
 function viewConfig(){
   return `<section class="panel kiosk">${bibLogo}<h2>Configuration requise</h2>
-    <p class="muted" style="text-align:left">Ouvre le fichier <strong>config.js</strong> à côté de cette page et renseigne l’adresse de ton projet Supabase et sa clé publique (Supabase › Project Settings › API), puis redéploie le site sur Netlify.</p>
+    ${window.supabase ? `<p class="muted" style="text-align:left">Ouvre le fichier <strong>config.js</strong> et renseigne l’adresse de ton projet Supabase et sa clé publique (Supabase › Project Settings › API), puis enregistre-le sur GitHub : le site est republié tout seul.</p>` : `<p class="muted" style="text-align:left"><strong>La bibliothèque Supabase n’est pas chargée</strong> : la publication GitHub n’a pas copié le dossier <code>vendor</code>. Vérifie que le fichier <code>.github/workflows/publier.yml</code> est bien dans le dépôt et que <strong>Settings › Pages › Source</strong> vaut <strong>GitHub Actions</strong>, puis relance « Publier le site » dans l’onglet Actions.</p>`}
     ${window.supabase ? '' : '<div class="note warn" style="text-align:left;margin-top:12px">La bibliothèque Supabase n’a pas pu se charger : vérifie la connexion internet.</div>'}</section>`;
 }
 
@@ -6853,6 +6853,108 @@ document.addEventListener('click', async e => {
     case 'ua-del': if (!canWrite) break; if (armed !== 'ua' + id){ arm('ua' + id); render(); break; } armed = null; try { await uaDel(id); delete z.shown[id]; z.msg = 'Accès retiré.'; } catch(err){ z.msg = 'Suppression impossible.'; } await uaLoad(); render(); break;
     case 'ua-cards': await downloadBlob('acces-utilisateurs.pdf', uaCardsPdf()); break;
   }
+});
+
+/* =====================================================================
+   Kit École : nouveau format de fiche (validation) — une page :
+   en-tête, 1 schéma, 1 consigne, les variables (plus facile / plus difficile)
+   Pour l'instant, une seule fiche par bibliothèque.
+   ===================================================================== */
+const SV = (() => {   // petits outils de dessin, même style que les schémas EPS
+  const C = {ink: '#0F2231', b: '#1E4FD8', r: '#E4572E', v: '#14A38B', l: '#8E5BD0', o: '#FF8A1F', y: '#F5B700', g: '#4A5E6E', line: '#9FB4C5'};
+  const pl = (x, y, c, t) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#fff" stroke-width="2.5"/>${t ? `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${t}</text>` : ''}`;
+  const ar = (x1, y1, x2, y2, k = 0, c = C.ink, dash) => { const mx = (x1 + x2) / 2 - k * (y2 - y1) / 100, my = (y1 + y2) / 2 + k * (x2 - x1) / 100; return `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="2.2" ${dash ? 'stroke-dasharray="6 4"' : ''} marker-end="url(#fl)"/>`; };
+  const tx = (x, y, t, s = 12, c = C.g, w = 700, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" fill="${c}">${t}</text>`;
+  const plot = (x, y) => `<path d="M${x} ${y - 9} L${x + 8} ${y + 6} L${x - 8} ${y + 6}Z" fill="${C.o}"/>`;
+  const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${C.y}" stroke="#8a6a00" stroke-width="1"/>`;
+  const hoop = (x, y, r = 16, c = C.v) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3.5"/>`;
+  const svg = (inner, legend, H = 300) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 ${H + 34}" font-family="Arial, Helvetica, sans-serif"><defs><marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${C.ink}"/></marker></defs><rect x="4" y="4" width="552" height="${H - 8}" rx="14" fill="#EAF4EC" stroke="#9BC7A4" stroke-width="2"/>${inner}<g transform="translate(14 ${H + 18})">${legend.map((l, i) => `<g transform="translate(${i * 136} 0)">${l[0]}<text x="18" y="4" font-size="11.5" fill="${C.ink}">${l[1]}</text></g>`).join('')}</g></svg>`;
+  const L = {
+    eleve: [pl(6, 0, C.b).replace(/r="10"/, 'r="7"'), 'Élève'], autre: [pl(6, 0, C.r).replace(/r="10"/, 'r="7"'), 'Élève (équipe 2)'], chasseur: [pl(6, 0, C.l).replace(/r="10"/, 'r="7"'), 'Chasseur'],
+    plot: [plot(6, 2).replace(/9|8|6/g, m => String(Math.round(m * .7))), 'Plot'], balle: [ball(6, 0), 'Balle'], cerceau: [hoop(6, 0, 7), 'Cerceau'], fleche: [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" marker-end="url(#fl)"/>`, 'Déplacement']
+  };
+  return {C, pl, ar, tx, plot, ball, hoop, svg, L};
+})();
+
+const FICHES1 = {
+  recre: {id: 'n-mur', t: 'Balle au mur', lib: 'Récréation active', cyc: ['c2', 'c3', 'c4'], lieu: 'Cour, contre un mur sans fenêtre', n: '2 à 6 en autonomie', dur: 'Toute la récré',
+    mat: 'Balles de tennis ou balles en mousse, craie', but: 'Lancer, rattraper, réagir vite.',
+    consigne: 'Lance la balle contre le mur, laisse-la rebondir une fois par terre et rattrape-la. Tu réussis : passe au défi suivant. Tu rates : laisse ta place et reviens dans la file.',
+    vars: [['Distance', 'Ligne à 2 m du mur', 'Ligne à 4 m du mur'], ['Balle', 'Grosse balle en mousse', 'Balle de tennis'], ['Règle', 'Un rebond autorisé', 'Sans rebond, ou taper dans les mains avant de rattraper'], ['Groupe', 'Seul, chacun son tour', 'À deux en alternance : on frappe chacun une fois']],
+    secu: 'Mur éloigné des vitres, des portes et des passages.',
+    schema: () => { const {pl, ar, tx, ball, C} = SV; return SV.svg(
+      `<rect x="40" y="26" width="480" height="22" rx="4" fill="#C9A27E" stroke="#8D6B4C"/>${tx(280, 42, 'MUR', 12, '#fff')}`
+      + `<line x1="90" y1="170" x2="470" y2="170" stroke="#fff" stroke-width="5" stroke-dasharray="14 8"/>${tx(486, 175, 'ligne', 11, C.g, 700, 'start')}`
+      + `${pl(280, 200, C.b)}${ball(298, 190)}${ar(290, 186, 300, 54, -8)}${ar(310, 54, 340, 130, 6, C.ink, true)}<circle cx="340" cy="136" r="4" fill="${C.ink}"/>${tx(360, 132, 'rebond', 11, C.g, 700, 'start')}${ar(342, 142, 296, 192, 10, C.ink, true)}`
+      + `${pl(280, 250, C.b)}${pl(250, 250, C.b)}${pl(220, 250, C.b)}${tx(150, 255, 'la file attend', 11)}${tx(280, 282, '2 à 4 m', 11)}`,
+      [SV.L.eleve, SV.L.balle, SV.L.fleche, [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Trajet de la balle']]); }},
+  jeux: {id: 'n-epervier', t: 'L’épervier', lib: 'Jeu traditionnel sportif', cyc: ['c2', 'c3', 'c4'], lieu: 'Cour ou gymnase', n: 'Classe entière (10 à 30)', dur: '15 min',
+    mat: '4 plots ou une craie pour les deux camps', but: 'Courir, esquiver, coopérer.',
+    consigne: 'Au signal « Épervier, sortez ! », traverse jusqu’à l’autre camp sans te faire toucher. Si l’épervier te touche, tu deviens épervier à ton tour : tu tiens la main des autres éperviers. Le dernier libre gagne.',
+    vars: [['Espace', 'Terrain large (25 m)', 'Terrain étroit (12 m)'], ['Éperviers', '1 épervier pour 6 joueurs', 'Un seul épervier au départ'], ['Déplacement', 'En courant', 'À cloche-pied ou en pas chassés'], ['Chaîne', 'Les éperviers chassent seuls', 'Ils se tiennent la main : seuls les bouts de la chaîne touchent']],
+    secu: 'Toucher l’épaule ou le dos, sans pousser ni tirer. Zone dégagée de tout obstacle.',
+    schema: () => { const {pl, ar, tx, plot, C} = SV; const ys = [70, 110, 150, 190, 230];
+      return SV.svg(`<rect x="24" y="24" width="80" height="244" fill="#fff" opacity=".55"/><rect x="456" y="24" width="80" height="244" fill="#fff" opacity=".55"/>${tx(64, 44, 'CAMP A', 11)}${tx(496, 44, 'CAMP B', 11)}`
+        + `${plot(104, 24)}${plot(104, 266)}${plot(456, 24)}${plot(456, 266)}<line x1="104" y1="24" x2="104" y2="268" stroke="#fff" stroke-width="4"/><line x1="456" y1="24" x2="456" y2="268" stroke="#fff" stroke-width="4"/>`
+        + ys.map((y, i) => pl(64, y, C.b) + (i % 2 ? '' : ar(78, y, 440, y + (i - 2) * 6, i === 2 ? 0 : (i ? 8 : -8)))).join('')
+        + `${pl(280, 150, C.l, 'É')}${ar(268, 140, 232, 104, 4, C.l)}${tx(280, 182, 'l’épervier', 11)}${tx(280, 290, '15 à 25 m', 11)}`,
+        [SV.L.eleve, SV.L.chasseur, SV.L.plot, SV.L.fleche]); }},
+  kits: {id: 'n-relais', t: 'Relais-réponses', lib: 'Défi sportif + apprentissage', cyc: ['c2', 'c3', 'c4'], lieu: 'Cour ou gymnase', n: 'Équipes de 4 à 6', dur: '15 à 20 min',
+    mat: '1 plot et 1 pile de cartes-questions par équipe, 1 ardoise et 1 feutre par équipe', but: 'Calculer juste et vite, courir en relais, coopérer.', gen: 'calc',
+    consigne: 'Cours jusqu’au plot, lis une carte, reviens écrire la réponse sur l’ardoise de ton équipe, puis tape dans la main du suivant. Chaque bonne réponse rapporte 1 point.',
+    vars: [['Distance', '10 m', '20 m'], ['Cartes', 'Calculs simples (couleur verte)', 'Calculs plus difficiles (couleur rouge)'], ['Temps', '10 minutes', '5 minutes'], ['Réponse', 'Écrite sur l’ardoise', 'Dite de mémoire à l’arbitre, sans écrire'], ['Déplacement', 'En courant', 'En sautillant, ou en dribblant un ballon']],
+    secu: 'Couloirs séparés d’au moins 2 m ; on revient par le côté.',
+    schema: () => { const {pl, ar, tx, plot, C} = SV; const lanes = [80, 150, 220], cols = [C.b, C.r, C.v];
+      return SV.svg(`<line x1="120" y1="30" x2="120" y2="262" stroke="#fff" stroke-width="5"/>${tx(120, 280, 'DÉPART', 11)}`
+        + lanes.map((y, i) => [0, 1, 2, 3].map(j => pl(92 - j * 22, y, cols[i])).join('') + `<rect x="128" y="${y - 12}" width="26" height="20" rx="3" fill="#fff" stroke="${C.ink}"/>` + plot(450, y) + `<rect x="466" y="${y - 10}" width="30" height="20" rx="3" fill="#fff" stroke="${C.ink}" stroke-width="1.2"/>` + ar(104, y - 14, 438, y - 14, 0) + ar(440, y + 14, 160, y + 14, 0, C.ink, true)).join('')
+        + `${tx(141, 46, 'ardoise', 10.5)}${tx(482, 46, 'cartes', 10.5)}${tx(290, 280, '10 à 20 m', 11)}`,
+        [SV.L.eleve, SV.L.plot, SV.L.fleche, [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Retour']]); }},
+  mat: {id: 'n-animaux', t: 'Le parcours des animaux', lib: 'Maternelle · Agir, s’exprimer, comprendre à travers l’activité physique', cyc: ['mat'], lieu: 'Salle de motricité ou préau', n: 'Groupe de 6 à 12', dur: '20 à 30 min',
+    mat: '1 tapis, 4 cerceaux, 1 banc bas, des plots, des images d’animaux', but: 'Se déplacer de différentes façons, enchaîner des actions.',
+    consigne: 'Traverse chaque atelier en faisant comme l’animal de l’image : le serpent rampe, la grenouille saute dans les cerceaux, l’ours marche à quatre pattes sur le banc, le cheval galope autour des plots.',
+    vars: [['Ateliers', '3 ateliers', '5 ateliers enchaînés'], ['Obstacles', 'Cerceaux serrés, banc au sol', 'Cerceaux plus écartés, banc un peu plus haut'], ['Guidage', 'L’adulte montre chaque animal', 'Les images seules indiquent l’animal'], ['Rythme', 'Sans musique, à son rythme', 'En musique : on s’arrête quand la musique s’arrête']],
+    secu: 'Tapis sous le banc ; un seul enfant à la fois par atelier.',
+    schema: () => { const {pl, ar, tx, hoop, plot, C} = SV;
+      return SV.svg(`<rect x="40" y="60" width="110" height="60" rx="6" fill="#9FB4C5" opacity=".6" stroke="#6F8597"/>${tx(95, 50, '1 · SERPENT', 11)}${tx(95, 140, 'ramper', 10.5, C.g, 400)}`
+        + `${hoop(210, 90)}${hoop(250, 90)}${hoop(290, 90)}${hoop(330, 90)}${tx(270, 50, '2 · GRENOUILLE', 11)}${tx(270, 140, 'sauter pieds joints', 10.5, C.g, 400)}`
+        + `<rect x="400" y="80" width="120" height="18" rx="4" fill="#C9A27E" stroke="#8D6B4C"/>${tx(460, 50, '3 · OURS', 11)}${tx(460, 140, '4 pattes sur le banc', 10.5, C.g, 400)}`
+        + `${plot(440, 230)}${plot(370, 210)}${plot(300, 240)}${plot(230, 210)}${tx(335, 196, '4 · CHEVAL', 11)}${tx(335, 278, 'galoper en slalom', 10.5, C.g, 400)}`
+        + `${pl(40, 232, C.b)}${pl(70, 232, C.b)}${tx(60, 262, 'départ', 10.5)}${ar(60, 214, 60, 128, 0)}${ar(150, 90, 186, 90)}${ar(352, 90, 392, 90)}${ar(500, 106, 470, 218, -8)}${ar(210, 222, 90, 232, -4)}`,
+        [SV.L.eleve, SV.L.cerceau, SV.L.plot, SV.L.fleche]); }}
+};
+const F1_LIBS = {'k-recre': 'recre', 'k-jeux': 'jeux', 'k-kits': 'kits', 'i-mat': 'mat'};
+function fiche1HTML(f){
+  const tags = [f.cyc.map(c => CYC_S[c]).join(' · '), f.n, f.dur].map(t => `<span class="f1tag">${esc(t)}</span>`).join('');
+  return `<article class="fiche1" id="f1-${f.id}"><header class="f1head"><div><small>${esc(f.lib)}</small><h2>${esc(f.t)}</h2><p class="f1but">${esc(f.but)}</p></div><div class="f1tags">${tags}</div></header>
+  <div class="f1grid"><figure class="f1schema">${f.schema()}<figcaption><b>Lieu :</b> ${esc(f.lieu)} · <b>Matériel :</b> ${esc(f.mat)}</figcaption></figure>
+  <div class="f1right"><section class="f1cons"><h3>Consigne</h3><p>${esc(f.consigne)}</p></section>
+  <section class="f1vars"><h3>Variables</h3><table><thead><tr><th></th><th>➖ Plus facile</th><th>➕ Plus difficile</th></tr></thead><tbody>${f.vars.map(v => `<tr><th>${esc(v[0])}</th><td>${esc(v[1])}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table></section>
+  ${f.secu ? `<p class="f1secu"><b>Sécurité :</b> ${esc(f.secu)}</p>` : ''}</div></div>
+  ${f.gen ? `<p class="f1cards"><b>Exemples de cartes :</b> ${kitCards(f.gen, ui.kf.cyc && f.cyc.includes(ui.kf.cyc) ? ui.kf.cyc : 'c3', 6, ui.kf.seed).map(c => `<span>${esc(c.q)} = ${esc(c.r)}</span>`).join('')}</p>` : ''}
+  <footer class="f1foot">${esc(footer())}</footer></article>`;
+}
+function viewFiche1(lib){
+  const f = FICHES1[lib];
+  return `<div class="f1note" role="note"><b>Nouveau format en validation.</b> Une seule fiche est affichée dans cette bibliothèque le temps de valider la présentation : une page, un schéma, une consigne, les variables. Les autres fiches seront mises au même format ensuite.</div>
+  <div class="row" style="margin:0 0 12px"><button class="btn gold" data-act="f1-print" data-lib="${lib}">Imprimer la fiche</button><button class="btn ghost" data-act="f1-word" data-lib="${lib}">Télécharger en Word</button>${lib === 'kits' ? '<button class="btn ghost" data-act="tab" data-tab="apq-maths">Défis APQ maths</button><button class="btn ghost" data-act="tab" data-tab="apq-ang">Défis APQ anglais</button>' : ''}</div>
+  ${fiche1HTML(f)}`;
+}
+async function fiche1Docx(f){
+  const png = await svgToPng(f.schema(), 560, 334), B = [];
+  B.push({t: 'meta', text: f.lib}, {t: 'title', text: f.t});
+  B.push({t: 'p', runs: [{text: f.cyc.map(c => CYC[c]).join(', ') + ' · ' + f.n + ' · ' + f.dur, b: true}]}, {t: 'p', runs: [{text: 'Objectif : ', b: true}, {text: f.but}]});
+  if (png) B.push({t: 'img', png, w: 520, h: 310, alt: 'Schéma : ' + f.t});
+  B.push({t: 'p', runs: [{text: 'Lieu : ', b: true}, {text: f.lieu + '   '}, {text: 'Matériel : ', b: true}, {text: f.mat}]});
+  B.push({t: 'h3', text: 'Consigne'}, {t: 'p', runs: [{text: f.consigne}]});
+  B.push({t: 'h3', text: 'Variables'}, {t: 'table', header: true, widths: [.2, .4, .4], rows: [['', '– Plus facile', '+ Plus difficile'], ...f.vars]});
+  if (f.secu) B.push({t: 'p', runs: [{text: 'Sécurité : ', b: true, color: 'C2362B'}, {text: f.secu}]});
+  return DOCX.build(B, {title: f.t, footer: footer()});
+}
+for (const [page, lib] of Object.entries(F1_LIBS)) KIT_VIEWS[page] = () => viewFiche1(lib);
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  if (t.dataset.act === 'f1-word'){ const f = FICHES1[t.dataset.lib]; await downloadBlob(fileSlug(f.t) + '.docx', await fiche1Docx(f)); }
+  else if (t.dataset.act === 'f1-print'){ const el = document.querySelector('.fiche1'); if (!el) return; el.classList.add('printme'); document.body.classList.add('printing'); const done = () => { el.classList.remove('printme'); document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); window.print(); }
 });
 
 
