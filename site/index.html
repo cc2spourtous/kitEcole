@@ -1024,6 +1024,20 @@ html #subtabs:not([hidden]){display:flex!important;flex-wrap:wrap;gap:4px;backgr
 .offlink{text-align:center;margin:10px 0}
 html.offline #userbar select{display:none}
 @media (max-width:900px){.hgrid,.lbwrap,.envgrid{grid-template-columns:1fr}.lblist{max-height:none}.lbdetail{position:static}.lbbar{position:static}}
+/* ===== Onglets en « intercalaires » : cadre couleur de la famille ===== */
+html #app.framed #subtabs:not([hidden]){background:none;border:0;border-radius:0;padding:0 0 0 0;margin:0;gap:4px;overflow:visible;position:relative;z-index:2;align-items:flex-end}
+#app.framed #subtabs .tab{border:2px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--fam) 8%,var(--surface));color:var(--muted);padding:9px 16px 10px;margin-bottom:-2px}
+#app.framed #subtabs .tab:hover{color:var(--ink);background:color-mix(in srgb,var(--fam) 14%,var(--surface))}
+#app.framed #subtabs .tab[aria-current="page"]{background:var(--surface);color:var(--fam);border-color:var(--fam);position:relative;padding-bottom:12px;font-weight:800}
+#app.framed #view{border:2px solid var(--fam);border-radius:16px;background:var(--surface);padding:18px 20px;position:relative;z-index:1;box-shadow:0 4px 18px color-mix(in srgb,var(--fam) 12%,transparent)}
+#app.framed.first-on #view{border-top-left-radius:0}
+#app.framed #banner:empty{display:none}
+#app.framed .pstrip button[aria-pressed="true"]{color:var(--fam);border-bottom-color:var(--fam)}
+#app.framed .ptitle{color:var(--ink)}
+@media (max-width:700px){#app.framed #subtabs .tab{padding:8px 10px 9px;font-size:13px}#app.framed #view{padding:12px}}
+#app.framed .pstrip{background:none;border:0;border-bottom:2px solid color-mix(in srgb,var(--fam) 25%,var(--line));border-radius:0;padding:0;box-shadow:none}
+#app.framed .pstrip button{background:none!important;box-shadow:none;border-radius:8px 8px 0 0}
+#app.framed .pstrip button[aria-pressed="true"]{background:color-mix(in srgb,var(--fam) 12%,var(--surface))!important;color:var(--fam);border-bottom:3px solid var(--fam)}
 /* ===== Création d’avatar et tutoriel ===== */
 .modal{position:fixed;inset:0;z-index:150;background:rgba(10,22,32,.62);display:grid;place-items:center;padding:16px}
 .mbox{background:var(--surface);color:var(--ink);border-radius:22px;width:min(640px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:16px}

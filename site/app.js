@@ -7078,6 +7078,15 @@ viewLauncher = (f => () => {
   <section class="hbox hfam"><h2>Les familles</h2><div class="famgrid">${fams}</div></section>
   ${OFFLINE ? '' : `<section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameCC2S()}</section>`}</div>`;
 })(viewLauncher);
+/* cadre de couleur de la famille autour de l'onglet actif et de son contenu */
+function applyFam(){
+  const app = $('#app'), sub = $('#subtabs'); if (!app || !sub) return;
+  const sc = SECTIONS.find(s => s.pages.some(p => p[0] === ui.tab)), on = !studentMode() && !sub.hidden && sub.children.length > 0;
+  app.style.setProperty('--fam', (sc && SEC_COL[sc.id]) || 'var(--accent)');
+  app.classList.toggle('framed', on);
+  const first = sub.querySelector('[data-tab]'); app.classList.toggle('first-on', !!(on && first && first.getAttribute('aria-current') === 'page'));
+}
+render = (f => (...a) => { const r = f(...a); try { applyFam(); } catch(e){} return r; })(render);
 
 /* =====================================================================
    Bibliothèques : barre de recherche, filtres (pastilles avec ×), tri,
