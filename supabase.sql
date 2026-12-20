@@ -680,7 +680,7 @@ begin
     'fr', case when player_id = v_pid then to_jsonb(friends) else '[]'::jsonb end)), '{}'::jsonb) into v_prof from profiles;
   v_login := exists (select 1 from user_logins where player_id = v_pid);
   return jsonb_build_object('player_id', v_pid, 'kind', case when v_kind = 'parent' then 'parent' else 'eleve' end, 'login', v_login,
-    'state', (coalesce(v_data, '{}'::jsonb) - 'lad' - 'tests') || jsonb_build_object('steps', v_steps, 'profiles', v_prof));
+    'state', (coalesce(v_data, '{}'::jsonb) #- '{prog,lad}' #- '{prog,tests}' #- '{prog,quizres}' #- '{prog,mesures}' #- '{prog,defis}' #- '{prog,logins}') || jsonb_build_object('steps', v_steps, 'profiles', v_prof));
 end $$;
 
 -- les données des élèves supprimés disparaissent aussi (pas, codes, profils, accès)

@@ -1,95 +1,107 @@
-# CC2S Kit École · version 1.0 (5 décembre 2026)
+# CC2S Kit École · version 1.1 (20 décembre 2026)
 
-Application web pour l'école (maternelle au collège) : activité physique, accompagnement EPS, fiches interdisciplinaires, challenge compteur de pas et santé. Site statique publié par **GitHub Pages**, données dans **Supabase** (une base par client et par environnement). Pas de moteur IA, pas de connexion à des applications tierces.
+Application web pour l'école (maternelle au collège) : sédentarité, activité physique, sport, prévention santé, défis et fiches interdisciplinaires. Site statique publié par **GitHub Pages**, données dans **Supabase**. Pas de moteur IA, pas de connexion à des applications tierces.
 
 ```
 cc2s-kit-ecole/
-├── site/                         le site publié (index.html, app.js, config.js, vidéos, application mobile)
-├── supabase.sql                  TOUTE la base : tables, rôles, sécurité (RLS), accès utilisateurs. Relançable.
-├── scripts/creer-compte-developpeur.sql   compte « cc2sdev » (à lancer une fois par base)
-├── scripts/vendor.mjs            copie locale des bibliothèques (lancé par GitHub)
-├── .github/workflows/publier.yml publication automatique sur GitHub Pages
+├── site/                          le site publié (index.html, app.js, config.js, vidéos, application mobile)
+├── supabase.sql                   base d'une ÉCOLE : tables, rôles, sécurité (RLS), accès utilisateurs. Relançable.
+├── supabase-interface.sql         base INTERFACE commune : validation des fiches. Relançable.
+├── supabase-defi.sql              base d'un DÉFI (CC2S ou inter-écoles) : défis, écoles, scores. Relançable.
+├── scripts/creer-compte-developpeur.sql   compte « cc2sdev » d'une base école
+├── scripts/creer-admin-bases.sql          compte « cc2sdev » des bases interface et défis
+├── scripts/vendor.mjs             copie locale des bibliothèques (lancé par GitHub)
+├── .github/workflows/publier.yml  publication des 3 environnements sur GitHub Pages
+├── .github/workflows/promouvoir.yml  déploiement test → recette → production
 ├── package.json
 ├── SECURITE.md · RGPD.md
 ```
 
 ## Organisation de l'outil
-- **Accueil** : boutons d'accès rapide réglables par chaque utilisateur (vidéo APQ du matin et de l'après-midi, dictée du jour, problème du jour, anglais, course à thème, saisie des pas), les 5 parties du kit et le tableau de bord du challenge.
-- **1. Activités physiques** :
-  - fiches de séances APQ : en extérieur, en classe, course à thème, avec chrono ;
-  - **Récréations actives** : 16 fiches de zones et de jeux en autonomie ;
-  - **Jeux traditionnels sportifs** : 16 fiches ;
-  - **Vidéos minutes actives** : 16 vidéos de Pep et 2 catalogues, avec un filtre par durée (5 min, 7 min 30, plus longues).
-  - Filtres des fiches : cycle, lieu, sans matériel, recherche. Téléchargement en Word.
-- **2. Accompagnement EPS** :
-  - générateur de séances avec schémas ;
-  - **Séances prêtes** : une séance par sport, filtrée selon le sport, le niveau de classe, le matériel disponible, le lieu et la durée ;
-  - **Projets pédagogiques** : cycles EPS, Savoir rouler à vélo, et document « projet pédagogique » en Word.
-- **3. Fiches interdisciplinaires** :
-  - **Routines** maths, français, anglais ;
-  - **Kits défis sportifs + apprentissages** : 12 séances qui font apprendre en bougeant (relais-réponses, course des tables, dictée relais, bingo bouge en anglais…), avec cartes-questions générées selon le cycle ;
-  - défis APQ maths et anglais à projeter ;
-  - **Bibliothèque de fiches** par classe, de la **maternelle** (12 fiches PS-MS-GS) à la 3e, en lien avec les programmes.
-- **4. Challenge compteur de pas** (repris de l'outil Compteur de pas) :
-  - **Saisie des pas**, et **feuilles à lecture automatique** : on imprime une feuille par groupe et par jour, on noircit les chiffres, une photo saisit tous les pas ;
-  - **Résultats** : classements, podium animé et vidéo, historique, médailles ;
-  - **Gestion** : élèves, groupes, composition des groupes, challenges, comptes et codes, **accès utilisateurs** (identifiant + mot de passe, type Élève ou Parent).
-- **5. Santé** :
-  - quiz ;
-  - **kits de sensibilisation** (sommeil, écrans, alimentation, hydratation, sédentarité, activité physique, hygiène, émotions), avec messages par cycle, activités, défi famille et affiche PDF ;
-  - **tests et statistiques** : questionnaires anonymes (sédentarité, activité physique, sport, sommeil, écrans) imprimés en PDF à cases, lus automatiquement depuis une photo, puis consolidés en statistiques par groupe, avec export CSV.
-- **Administration** : réglages, **design et logo de l'école** (6 thèmes de couleurs, nom, sous-titre, logo), programmes scolaires, sauvegardes, boutons d'accès rapide, RGPD, sécurité, confidentialité, **espace développeur**.
+Menu à gauche avec une icône par **famille** ; les **sous-familles** sont des onglets en haut de page ; les sous-sous-familles des onglets juste en dessous.
+
+- **Accueil** : cadre « Accès rapide » (boutons réglables), grands boutons des familles, classement des équipes du challenge de pas, classement de l'école dans le défi CC2S.
+- **Sédentarité** : Routines & pauses actives (bibliothèque) ; Challenge pas (choix des équipes, paramétrage des challenges, saisie des pas et feuilles à lecture automatique, résultats, animations et vidéo MP4, historique, médailles).
+- **APQ & sports** : Récrés actives, Séances APQ, Séances sport (une seule bibliothèque de séances, l'onglet règle le filtre « Type ») ; générateur APQ et vidéos minutes actives ; Cycles complets (et Savoir rouler à vélo).
+- **Prévention santé** : Tests (bibliothèque, impression PDF et lecture automatique, résultats) ; Nutrition, Sédentarité, Addiction aux écrans, Santé mentale, chacun avec 3 rubriques : fiches leçons et exercices, quiz PDF avec fiche réponse lisible par photo, compilation des résultats (plusieurs photos à la fois, affichage, export CSV détaillé).
+- **Défis & challenges** : Challenge pas ; Défis calendrier (période, jours, défis 5 minutes de renforcement, équilibre, cardio, souplesse, calendrier PDF par élève) ; Défis coopération (consigne PDF + feuille de score) ; Défis inter-écoles (choix des défis autorisés, équipes, envoi des scores, résultats et **badges**) ; Défi CC2S (inscription, résultats).
+- **Interdisciplinaires** : Routines école ; Jeux interdisciplinaires & AP ; Leçons interdisciplinaires sur le thème de l'activité physique.
+- **Administration** : Gestion des utilisateurs (élèves, comptes et codes, accès utilisateurs, **données physio et tests anonymes**) ; Interface (logo, couleurs, boutons d'accès rapide, réglages) ; Sauvegarde & restauration ; RGPD et sécurité ; **Validation des fiches** (développeur) ; **Environnements** (développeur).
+
+### Bibliothèques
+Barre de recherche horizontale au-dessus des résultats, filtres (type, niveau de classe, matériel, lieu, durée) et tri. Les filtres choisis s'affichent en pastilles avec une petite croix, comme sur un site d'achat. La liste montre une description ; la fiche choisie s'ouvre dans le cadre de droite (impression sur une page, Word, enregistrement hors ligne).
+
+**Version de démonstration** : 3 fiches par bibliothèque. Une fiche non validée est **grisée** avec la mention « Non validée ». Le développeur la valide depuis la fiche (« Valider cette fiche ») ou depuis Administration › Validation des fiches. La validation est enregistrée dans la base interface, commune à toutes les écoles.
+
+### Mode hors ligne
+Sur l'écran de connexion : « Utiliser hors ligne ». L'accès rapide, les bibliothèques **limitées aux fiches enregistrées** sur l'appareil (bouton « Enregistrer hors ligne » de chaque fiche) et les vidéos enregistrées (APQ & sports › Vidéos minutes actives) restent disponibles sans réseau. Aucune donnée d'élève n'est utilisée hors ligne.
 
 ## Rôles
 | Rôle | Qui | Accès |
 |---|---|---|
-| **Développeur** | compte `cc2sdev` | tout, plus l'espace développeur : clients, environnements, modules ouverts pour l'école |
-| **Gestionnaire école** | directeur, coordinateur | tout, sauf l'espace développeur ; gère les comptes encadrants |
-| **Professeur** | enseignants | tout, sauf les paramétrages (Administration réduite à ses boutons et à la confidentialité) |
+| **Développeur** | compte `cc2sdev` | tout, plus validation des fiches, environnements, clients et modules |
+| **Gestionnaire école** | directeur, coordinateur | tout, sauf les pages développeur ; inscrit l'école aux défis |
+| **Professeur** | enseignants | tout, sauf les paramétrages |
 | Professeur référent, Lecteur | facultatifs | ses groupes seulement, ou consultation |
-| **Utilisateur** | élève ou parent | uniquement le challenge de pas. Élève : sa page, ses pas, les classements et le podium (code à 6 chiffres ou identifiant). Parent : seulement la saisie des pas de son enfant (identifiant + mot de passe, qu'il peut changer). |
+| **Utilisateur** | élève ou parent | uniquement le challenge de pas |
 
-Le développeur peut fermer un module pour une école (Administration › Développeur › Modules ouverts). Il disparaît alors pour tous ses comptes.
+## Bases de données
+| Base | Combien | Script | Contenu |
+|---|---|---|---|
+| École | une par école et par environnement | `supabase.sql` | élèves, pas, résultats anonymes, réglages |
+| Interface | une par environnement | `supabase-interface.sql` | validation des fiches (aucune donnée d'élève) |
+| Défi | une par challenge CC2S ou regroupement inter-écoles, par environnement | `supabase-defi.sql` | défis, écoles inscrites, scores par élève (prénom + initiale) |
 
-## Clients et environnements
-Chaque client (école, circonscription…) a **sa propre base Supabase**, et chaque environnement aussi : `dev` (développement), `test` (recette), `prod` (production). Tout se déclare dans `site/config.js` :
-- le lien `https://votre-compte.github.io/cc2s-kit-ecole/?client=ecole-a&env=test` ouvre la base « test » de « ecole-a » ; ce choix est retenu sur l'appareil ;
-- un client peut aussi avoir son propre nom de domaine (rubrique `domaines`) ;
-- un bandeau **DEV** ou **TEST** s'affiche tant qu'on n'est pas en production.
+Toutes se déclarent dans `site/config.js` (rubriques `clients`, `interface`, `defis`). Le fichier ne contient que des clés publiques.
+
+## Environnements test, recette, production
+| Environnement | Branche GitHub | Adresse |
+|---|---|---|
+| Test | `test` | `https://<compte>.github.io/<dépôt>/test/` |
+| Recette | `recette` | `https://<compte>.github.io/<dépôt>/recette/` |
+| Production | `main` | `https://<compte>.github.io/<dépôt>/` |
+
+L'environnement se déduit de l'adresse ; chacun utilise ses propres bases (`prod`, `recette`, `test` dans `config.js`). Un bandeau TEST ou RECETTE s'affiche hors production.
+
+**Créer les branches (une fois)** : sur GitHub, menu des branches › saisir `test` › « Create branch test from main », puis de même `recette`.
+
+**Déployer** : Administration › Environnements › « Déployer vers recette » ou « Déployer vers production ». La page GitHub de l'action **Promouvoir** s'ouvre : *Run workflow*, choisir le sens, *Run workflow*. La branche cible reçoit exactement le contenu de la source (l'état précédent est sauvegardé par une étiquette `avant-…`), puis le site est republié en 1 à 2 minutes. Aucun jeton n'est stocké dans le site.
 
 ## 0. Tester sur l'ordinateur, sans rien installer
-Double-cliquez sur `site/index.html` (Chrome ou Edge). Le mode local s'ouvre, avec les données dans le navigateur. Le menu **Voir comme** permet de tester chaque rôle : Développeur, Gestionnaire, Professeur, Lecteur, Professeur référent, Élève, Parent.
+Double-cliquez sur `site/index.html` (Chrome ou Edge). Le mode local s'ouvre, avec les données dans le navigateur. Le menu **Voir comme** permet de tester chaque rôle.
 
-## 1. Créer la base d'un client (Supabase)
-1. supabase.com › **New project**, région **Union européenne** (Paris ou Francfort). Un projet par client et par environnement.
-2. **SQL Editor › New query** : collez tout `supabase.sql`, puis **Run**. Le script est relançable sans perte de données.
-3. Ouvrez `scripts/creer-compte-developpeur.sql`, remplacez `CHANGEZ-MOI` par un mot de passe solide (12 caractères au moins), collez-le dans le SQL Editor et lancez-le. **Ne publiez pas** ce fichier une fois le mot de passe écrit dedans.
-4. **Authentication › Sign In / Providers › Email** : désactivez « Confirm email », ou réglez un SMTP (voir le Kit Triathlon).
-5. **Project Settings › API** : notez l'adresse du projet et la clé `anon` / `public` (jamais la clé `service_role`).
+## 1. Créer la base d'une école (Supabase)
+1. supabase.com › **New project**, région **Union européenne**. Un projet par école et par environnement.
+2. **SQL Editor › New query** : collez tout `supabase.sql`, puis **Run** (relançable sans perte de données).
+3. `scripts/creer-compte-developpeur.sql` : remplacez le mot de passe, lancez-le. **Ne publiez pas** ce fichier rempli.
+4. **Authentication › Sign In / Providers › Email** : désactivez « Confirm email », ou réglez un SMTP.
+5. **Project Settings › API** : notez l'adresse du projet et la clé `anon` / `public` (jamais `service_role`).
 
-## 2. Déclarer le client dans `site/config.js`
-Ajoutez un bloc dans `clients`, avec l'adresse et la clé publique de chaque environnement. Le fichier ne contient aucun secret.
+## 2. Base interface et bases de défis
+1. Un projet Supabase pour l'interface (et un par défi), région UE.
+2. SQL Editor : `supabase-interface.sql` (ou `supabase-defi.sql`), puis `scripts/creer-admin-bases.sql` avec un vrai mot de passe.
+3. Authentication : désactivez « Allow new users to sign up ».
+4. Déclarez l'adresse et la clé `anon` dans `config.js` : rubrique `interface`, ou une ligne dans `defis` avec `key` (court, sans espace), `nom`, `type` (`cc2s` ou `inter`).
+5. Le développeur se connecte à la base interface depuis Administration › Validation des fiches, et à une base de défis depuis Défis › Défi CC2S (ou Inter-écoles) pour **lancer un défi** : nom, mesure (pas, minutes, points, km), dates, code d'inscription, écoles autorisées.
 
-## 3. Publier sur GitHub
-1. Créez un dépôt (par exemple `cc2s-kit-ecole`). En offre GitHub gratuite, GitHub Pages exige un dépôt **public**. Ce n'est pas un problème : il ne contient aucun secret.
-2. Déposez tout le contenu du dossier, y compris `.github`. Utilisez **Add file › Upload files**, ou GitHub Desktop pour les vidéos (79 Mo).
-3. **Settings › Pages › Build and deployment › Source : GitHub Actions**.
-4. L'onglet **Actions** montre « Publier le site » : il copie les bibliothèques (aucune requête vers des serveurs tiers) et publie le dossier `site`. Comptez 1 à 2 minutes.
-5. Dans chaque projet Supabase, **Authentication › URL Configuration** : Site URL = l'adresse GitHub Pages.
+## 3. Inscrire une école à un défi
+Le gestionnaire ouvre Défis › Défi CC2S (ou Inter-écoles), coche les équipes qui participent, saisit le code donné par CC2S et clique « Inscrire l'école ». Puis « Envoyer les scores » : pour un défi en pas, les pas saisis entre les dates du défi sont additionnés automatiquement ; sinon on saisit les valeurs. Les résultats (écoles, meilleurs élèves) et les **badges** (podium, meilleure moyenne, plus grand nombre de participants, meilleur score individuel, plus de 20 participants) s'affichent dans « Résultats ».
 
-Pour une mise à jour, modifiez les fichiers dans GitHub : la publication est automatique.
+## 4. Publier sur GitHub
+1. Déposez tout le contenu du dossier, y compris `.github`.
+2. **Settings › Pages › Source : GitHub Actions**.
+3. L'onglet **Actions** montre « Publier le site » : il publie `main` à la racine, `recette` dans `/recette/` et `test` dans `/test/` (une branche absente est ignorée).
+4. Dans chaque projet Supabase école, **Authentication › URL Configuration** : Site URL = l'adresse du site.
 
-## 4. Premier démarrage d'une école
-1. Le développeur se connecte (**Connexion encadrant**, identifiant `cc2sdev` et son mot de passe), puis règle les modules ouverts pour l'école.
-2. Le gestionnaire de l'école crée son compte (Connexion encadrant › Créer un compte). Le développeur lui donne le rôle **Gestionnaire école** dans Challenge › Gestion › Comptes et codes.
-3. Le gestionnaire règle le **design et le logo**, ajoute les professeurs (rôle Professeur), les élèves et les groupes.
-4. Pour les élèves et les parents :
-   - **Comptes et codes** : codes à 6 chiffres et cartes PDF ;
-   - **Accès utilisateurs** : identifiant + mot de passe, en type Élève ou Parent. Le mot de passe n'est affiché qu'une fois : imprimez les cartes tout de suite.
+### Mise à jour depuis la version 1.0
+- Remplacez `site/app.js`, `site/index.html`, `site/sw.js` et les deux fichiers de `.github/workflows/`.
+- **`site/config.js`** : gardez vos adresses et clés, mais reprenez du nouveau modèle les rubriques `interface`, `defis`, `depot` et tout le bloc « Choix du client et de l'environnement » en bas du fichier. Renommez l'environnement `dev` en `test` (l'ancien nom reste accepté).
+- Relancez `supabase.sql` dans chaque base école (correction : les résultats anonymes et les jetons de défi ne sont jamais envoyés aux comptes élèves et parents).
 
 ## 5. Lecture automatique des feuilles (LAD)
-- **Questionnaires santé** : Santé › Tests et statistiques › Créer le PDF. Il produit une feuille anonyme par élève, avec un code de feuille et des cases à noircir.
-- **Relevés de pas** : Challenge › Saisie › Feuilles à lecture automatique. Il produit une feuille par groupe et par jour : chaque élève noircit ses 3 chiffres (arrondi à la centaine).
+- **Questionnaires et tests physiques** : Prévention santé › Tests › Impression et lecture. Questionnaire : une feuille anonyme par élève. Test physique (ex. chaise) : une feuille de mesures anonymes, une ligne par numéro d'élève (3 chiffres).
+- **Quiz** : Prévention santé › (thème) › Quiz › « Fiches réponses (PDF) » : une fiche par élève, cases A à D. Lecture dans « Compilation des résultats ».
+- **Relevés de pas** : Sédentarité › Challenge pas › Saisie des pas › Feuilles à lecture automatique. Il produit une feuille par groupe et par jour : chaque élève noircit ses 3 chiffres (arrondi à la centaine).
 - **Lecture** : photographiez les feuilles avec un téléphone ou un scanner, à plat et en entier, les 4 carrés noirs visibles. Puis cliquez sur **Choisir des photos**.
   - Les images sont analysées sur l'appareil, rien n'est envoyé.
   - Les réponses incertaines (deux cases, trait léger) s'affichent en orange pour vérification avant l'enregistrement.

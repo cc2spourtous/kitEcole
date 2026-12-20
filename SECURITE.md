@@ -16,9 +16,24 @@
 - Journal d'audit : rôles, suppressions d'élèves, accès créés, purges.
 - Une base par client : aucune école ne peut voir les données d'une autre.
 
+**Base interface (validation des fiches)**
+- Lecture publique, écriture réservée aux comptes de la table `admins` (RLS). Pas d'inscription libre.
+
+**Bases de défis**
+- Aucun accès direct aux tables : tout passe par des fonctions contrôlées (`defis_list`, `defi_register`, `defi_submit`, `defi_results`, `defi_save`).
+- Inscription d'une école avec le code du défi (stocké chiffré, bcrypt), limitée à 5 essais par 15 minutes ; liste d'écoles autorisées possible.
+- L'école reçoit un jeton aléatoire secret, conservé dans sa propre base ; la base du défi n'en garde qu'une empreinte SHA-256.
+- Seuls les administrateurs CC2S lancent, modifient ou ferment un défi.
+
+**Déploiement test → recette → production**
+- Aucun jeton GitHub dans le site : le déploiement se lance depuis GitHub (action « Promouvoir »), par une personne ayant accès au dépôt.
+- Avant chaque déploiement, l'état précédent est sauvegardé par une étiquette Git `avant-…` (retour arrière possible).
+
 ## À faire une fois
 - [ ] Projets Supabase en **région UE**. **MFA** sur les comptes Supabase et GitHub.
-- [ ] Mot de passe solide pour `cc2sdev`, différent dans chaque base. Ne jamais publier `creer-compte-developpeur.sql` une fois rempli.
+- [ ] Mot de passe solide pour `cc2sdev`, différent dans chaque base. Ne jamais publier `creer-compte-developpeur.sql` ni `creer-admin-bases.sql` une fois remplis.
+- [ ] Bases interface et défis : désactiver « Allow new users to sign up ».
+- [ ] GitHub : n'ajouter comme collaborateurs du dépôt que les personnes qui peuvent déployer (elles seules lancent « Promouvoir »).
 - [ ] Supabase › Authentication : mots de passe de 12 caractères au moins. Désactiver « Allow new users to sign up » une fois les comptes encadrants créés (les nouveaux comptes restent de toute façon « en attente »).
 - [ ] Ne jamais communiquer la clé `service_role`. La régénérer immédiatement si elle a circulé.
 - [ ] Signer l'accord de sous-traitance (DPA) de Supabase.
