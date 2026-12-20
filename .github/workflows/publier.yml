@@ -1,34 +1,64 @@
-# Publication automatique du site sur GitHub Pages à chaque modification de la branche main.
+# Publication des 3 environnements sur GitHub Pages :
+#   branche main    → https://<compte>.github.io/<dépôt>/          (production)
+#   branche recette → https://<compte>.github.io/<dépôt>/recette/  (recette)
+#   branche test    → https://<compte>.github.io/<dépôt>/test/     (test)
+# Une branche absente est simplement ignorée.
 # Réglage une fois : dépôt › Settings › Pages › Source : « GitHub Actions ».
 name: Publier le site
 on:
   push:
-    branches: [main]
+    branches: [main, recette, test]
   workflow_dispatch: {}
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
-  construire:
+  # GitHub Pages n'accepte de publier que depuis main : une modification de test ou recette relance la publication depuis main
+  relancer:
+    if: github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publier.yml --ref main --repo "${{ github.repository }}"
+  construire:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      # Copie locale des bibliothèques et des polices : le site n'appelle aucun serveur tiers (RGPD)
-      - run: npm install --no-audit --no-fund
-      - run: node scripts/vendor.mjs
+      - name: Récupérer et préparer les 3 branches
+        env:
+          DEPOT: ${{ github.repository }}
+          JETON: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p _site
+          for b in main recette test; do
+            if git ls-remote --exit-code --heads "https://x-access-token:${JETON}@github.com/${DEPOT}.git" "$b" >/dev/null; then
+              git clone --depth 1 --branch "$b" "https://x-access-token:${JETON}@github.com/${DEPOT}.git" "src-$b"
+              # Copie locale des bibliothèques et des polices : le site n'appelle aucun serveur tiers (RGPD)
+              (cd "src-$b" && npm install --no-audit --no-fund && node scripts/vendor.mjs)
+              if [ "$b" = main ]; then cp -r "src-$b/site/." _site/; else mkdir -p "_site/$b" && cp -r "src-$b/site/." "_site/$b/"; fi
+              echo "✓ $b publié"
+            else
+              echo "– branche $b absente : ignorée"
+            fi
+          done
+          touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
   publier:
     needs: construire
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
