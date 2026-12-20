@@ -1,0 +1,53 @@
+# Déploiement d'un environnement vers le suivant, lancé depuis l'onglet Actions
+# (ou depuis Administration › Environnements dans l'application) :
+#   test → recette        : la branche recette reçoit exactement le contenu de test
+#   recette → production  : la branche main reçoit exactement le contenu de recette
+# Aucun jeton n'est stocké dans le site : seule une personne ayant accès au dépôt peut lancer l'action.
+name: Promouvoir
+on:
+  workflow_dispatch:
+    inputs:
+      sens:
+        description: Déploiement
+        required: true
+        type: choice
+        options:
+          - "test → recette"
+          - "recette → production"
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: promouvoir
+  cancel-in-progress: false
+jobs:
+  promouvoir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Copier la branche source vers la branche cible
+        env:
+          SENS: ${{ inputs.sens }}
+        run: |
+          set -e
+          case "$SENS" in
+            "test → recette") src=test; dst=recette ;;
+            "recette → production") src=recette; dst=main ;;
+            *) echo "Sens inconnu"; exit 1 ;;
+          esac
+          git fetch origin "$src"
+          # sauvegarde de l'état précédent de la cible (retour arrière possible)
+          if git ls-remote --exit-code --heads origin "$dst" >/dev/null; then
+            git fetch origin "$dst"
+            tag="avant-${dst}-$(date -u +%Y%m%d-%H%M%S)"
+            git tag "$tag" "origin/$dst" && git push origin "$tag"
+            echo "Sauvegarde : étiquette $tag"
+          fi
+          git push --force origin "origin/${src}:refs/heads/${dst}"
+          echo "✓ $src copié vers $dst"
+      - name: Republier le site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publier.yml --ref main --repo "${{ github.repository }}"
