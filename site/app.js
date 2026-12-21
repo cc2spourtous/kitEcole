@@ -6070,6 +6070,9 @@ const DESIGNS = {
 ui.dz = {msg: ''};
 const design = () => Object.assign({theme: 'cc2s', nom: '', sous: '', logo: ''}, (state.prog && state.prog.design) || {});
 let _lastDesign = '';
+/* bandeau « KIT ÉCOLE » en majuscules sur fond de couleur (nom sans le préfixe CC2S) */
+function kitBanner(nom){ const w = String(nom || 'Kit École').replace(/^\s*CC2S\s*/i, '').trim().toUpperCase().split(/\s+/), a = w.shift() || 'KIT';
+  return `<span class="kitban" aria-label="${esc(nom)}"><b>${esc(a)}</b>${w.length ? ` <em>${esc(w.join(' '))}</em>` : ''}</span>`; }
 function applyDesign(){
   const d = design(), D = DESIGNS[d.theme] || DESIGNS.cc2s, key = JSON.stringify([d.theme, d.nom, d.sous, d.logo.length]);
   if (key === _lastDesign) return; _lastDesign = key;
@@ -6077,8 +6080,9 @@ function applyDesign(){
   r.setProperty('--accent', D.accent); r.setProperty('--gold', D.gold); r.setProperty('--side', D.side); r.setProperty('--bg', D.bg); r.setProperty('--c-cur', D.accent);
   const nom = d.nom || KIT.nom, sous = d.sous || 'Activité physique, santé et apprentissages';
   const logo = d.logo ? `<img class="schlogo" src="${esc(d.logo)}" alt="Logo de l’école">` : '';
-  const b = document.querySelector('.brand'); if (b) b.innerHTML = `${logo}<span class="bib" aria-hidden="true"><i></i><i></i><i></i><i></i>${esc(nom)}</span><span class="brand-sub">${esc(sous)}</span>`;
-  bibLogo = `${logo ? `<span class="klogo">${logo}</span>` : ''}<span class="bib" aria-hidden="true"><i></i><i></i><i></i><i></i>${esc(nom)}</span><span class="bibsub">${esc(sous)}</span>`;
+  const ban = kitBanner(nom);
+  const b = document.querySelector('.brand'); if (b) b.innerHTML = `<img class="cc2slogo" src="img/cc2s-logo.png" width="150" alt="CC2S · Coach consultant · Santé et sport pour tous">${ban}${logo}<span class="brand-sub">${esc(sous)}</span>`;
+  bibLogo = `<img class="cc2slogo k" src="img/cc2s-logo.png" width="180" alt="CC2S">${ban}${logo ? `<span class="klogo">${logo}</span>` : ''}<span class="bibsub">${esc(sous)}</span>`;
   document.title = nom + (KIT_ENV !== 'prod' ? ' [' + KIT_ENV.toUpperCase() + ']' : '');
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', D.accent);
 }
@@ -7102,10 +7106,10 @@ viewLauncher = (f => () => {
   const fams = SECTIONS.filter(sc => sc.id !== 'home').map(sc => { const pg = sc.pages.find(p => tabs.has(p[0])); if (!pg) return '';
     return `<button class="famtile" data-act="sec" data-sec="${sc.id}" style="--c:${SEC_COL[sc.id]}"><span class="famic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[sc.id]}</svg></span><strong>${esc(sc.label)}</strong><small>${esc(FAM_DESC[sc.id] || '')}</small></button>`; }).join('');
   return `${OFFLINE ? '<div class="offbar">Mode hors ligne : accès rapide, bibliothèques et fiches enregistrées sur cet appareil.</div>' : ''}
-  <div class="hgrid"><section class="hbox hquick">${quickBar() || '<h2>Accès rapide</h2><p class="muted">Réglez vos boutons dans Administration › Interface.</p>'}</section>
+  <div class="hlayout${OFFLINE ? ' solo' : ''}"><div class="hmain"><section class="hbox hquick">${quickBar() || '<h2>Accès rapide</h2><p class="muted">Réglez vos boutons dans Administration › Interface.</p>'}</section>
   ${agendaBox()}
-  <section class="hbox hfam"><h2>Les familles</h2><div class="famgrid">${fams}</div></section>
-  ${OFFLINE ? '' : `<section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameCC2S()}</section>`}</div>`;
+  <section class="hbox hfam"><h2>Les familles</h2><div class="famgrid">${fams}</div></section></div>
+  ${OFFLINE ? '' : `<aside class="hside"><section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameCC2S()}</section></aside>`}</div>`;
 })(viewLauncher);
 /* Agenda de l'accueil : défi sport et défi santé du jour (calendrier enregistré) */
 function agendaBox(){
@@ -7787,7 +7791,7 @@ const F2IC = {consigne: '<path d="M3 12h4l3-6 4 12 3-6h4" fill="none" stroke="cu
 const f2card = (k, cls, title, body) => `<section class="f2card ${cls}"><h3><span class="f2ic"><svg viewBox="0 0 24 24" aria-hidden="true">${F2IC[k]}</svg></span><b>${title}</b></h3>${body}</section>`;
 function fiche2HTML(it){
   const f = f2(it), panel = (n, cls, title, sch, cap) => `<section class="f2panel ${cls}"><h3><span class="f2num">${n}.</span>${esc(title)}</h3><figure>${sch}</figure>${cap ? `<p class="f2cap">${esc(cap)}</p>` : ''}</section>`;
-  return `<article class="fiche2" id="f2-${f.id}"><header class="f2head"><div class="f2tit"><small>${esc(f.rub)}</small><h2>${esc(f.t)}</h2><p>${esc(f.sous)}</p><i></i></div><img class="f2logo" src="${LOGO}" alt="CC2S · Coach consultant · Santé &amp; sport pour tous"></header>
+  return `<article class="fiche2" id="f2-${f.id}"><header class="f2head"><div class="f2tit"><small>${esc(f.rub)}</small><h2>${esc(f.t)}</h2><p>${esc(f.sous)}</p><i></i></div><img class="f2logo" src="${LOGO}" width="150" alt="CC2S · Coach consultant · Santé &amp; sport pour tous"></header>
   <p class="f2tags">${f.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>
   <div class="f2grid">${panel(1, 'p1', 'Situation de base', f.base, f.baseTxt)}
   <div class="f2cards">${f2card('consigne', 'c-cons', 'Consigne', `<p class="f2big">${esc(f.consigne)}</p>`)}${f2card('rot', 'c-rot', 'Rotation', `<p>${esc(f.rot)}</p>`)}${f2card('vars', 'c-vars', 'Variables', `<ul>${f.vars.map(v => `<li>${esc(v)}</li>`).join('')}</ul>${f.reg ? `<p class="f2reg">${esc(f.reg)}</p>` : ''}`)}</div>
@@ -8463,4 +8467,4 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
 })();
 
 /* version affichée en bas de l'écran */
-;(function(){ var t = 'Version 1.1 du 21/12/2026 à 20:13'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; d.setAttribute('aria-label', t); document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
+;(function(){ var t = 'Version 1.1 du 21/12/2026 à 22:22'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
