@@ -82,15 +82,16 @@ function normalize(d){
     if (d.prog.lad && typeof d.prog.lad === 'object'){ const L = d.prog.lad, o = {seq: Math.max(0, Math.min(1000000, parseInt(L.seq) || 0)), s: {}, read: Array.isArray(L.read) ? L.read.filter(Number.isInteger).slice(-3000) : []};
       for (const [k, m] of Object.entries(L.s || {}).slice(-3000)){ if (!/^\d{1,7}$/.test(k) || !m || typeof m !== 'object') continue; const x = {k: m.k === 'p' ? 'p' : 'q', at: String(m.at || '').slice(0, 10), d: /^\d{4}-\d{2}-\d{2}$/.test(m.d) ? m.d : ''};
         x.k = ['q','p','r','m'].includes(m.k) ? m.k : 'q';
+        if (typeof m.pid === 'string' && (m.k === 'q' || m.k === 'r')) x.pid = m.pid.slice(0, 40);
         if (x.k === 'q'){ x.q = String(m.q || '').slice(0, 12); x.g = String(m.g || '').slice(0, 40); x.n = parseInt(m.n) || 0; }
         else if (x.k === 'r'){ x.quiz = String(m.quiz || '').slice(0, 30); x.g = String(m.g || '').slice(0, 40); x.n = parseInt(m.n) || 0; }
-        else if (x.k === 'm'){ x.test = String(m.test || '').slice(0, 30); x.g = String(m.g || '').slice(0, 40); x.n0 = parseInt(m.n0) || 1; x.c = Math.min(20, parseInt(m.c) || 0); }
+        else if (x.k === 'm'){ x.test = String(m.test || '').slice(0, 30); x.g = String(m.g || '').slice(0, 40); x.n0 = parseInt(m.n0) || 1; x.c = Math.min(20, parseInt(m.c) || 0); if (Array.isArray(m.p)) x.p = m.p.map(String).slice(0, 20); }
         else { x.t = String(m.t || '').slice(0, 40); x.p = Array.isArray(m.p) ? m.p.map(String).slice(0, 20) : []; } o.s[k] = x; }
       s.prog.lad = o; }
-    if (Array.isArray(d.prog.tests)) s.prog.tests = d.prog.tests.filter(r => r && typeof r.q === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({sid: Number.isInteger(r.sid) ? r.sid : undefined, q: r.q.slice(0, 12), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 6 ? v : null), src: ['lad','main'].includes(r.src) ? r.src : 'main'}));
-    if (Array.isArray(d.prog.quizres)) s.prog.quizres = d.prog.quizres.filter(r => r && typeof r.quiz === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({sid: Number.isInteger(r.sid) ? r.sid : undefined, quiz: r.quiz.slice(0, 30), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 4 ? v : null), score: Math.max(0, parseInt(r.score) || 0)}));
-    if (Array.isArray(d.prog.mesures)) s.prog.mesures = d.prog.mesures.filter(r => r && typeof r.test === 'string' && Array.isArray(r.vals)).slice(-5000).map(r => ({sid: Number.isInteger(r.sid) ? r.sid : undefined, test: r.test.slice(0, 30), g: String(r.g || '').slice(0, 40), d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', vals: r.vals.filter(v => typeof v === 'number' && isFinite(v) && v >= 0 && v < 100000).slice(0, 200)}));
-    if (d.prog.cal && typeof d.prog.cal === 'object'){ const c = d.prog.cal; s.prog.cal = {debut: /^\d{4}-\d{2}-\d{2}$/.test(c.debut) ? c.debut : '', fin: /^\d{4}-\d{2}-\d{2}$/.test(c.fin) ? c.fin : '', jours: Array.isArray(c.jours) ? c.jours.slice(0, 7).map(x => x ? 1 : 0) : [1,1,1,1,1,0,0], defis: Array.isArray(c.defis) ? c.defis.map(String).slice(0, 20) : [], tid: String(c.tid || '').slice(0, 40)}; }
+    if (Array.isArray(d.prog.tests)) s.prog.tests = d.prog.tests.filter(r => r && typeof r.q === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({pid: typeof r.pid === 'string' ? r.pid.slice(0, 40) : undefined, sid: Number.isInteger(r.sid) ? r.sid : undefined, q: r.q.slice(0, 12), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 6 ? v : null), src: ['lad','main'].includes(r.src) ? r.src : 'main'}));
+    if (Array.isArray(d.prog.quizres)) s.prog.quizres = d.prog.quizres.filter(r => r && typeof r.quiz === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({pid: typeof r.pid === 'string' ? r.pid.slice(0, 40) : undefined, sid: Number.isInteger(r.sid) ? r.sid : undefined, quiz: r.quiz.slice(0, 30), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 4 ? v : null), score: Math.max(0, parseInt(r.score) || 0)}));
+    if (Array.isArray(d.prog.mesures)) s.prog.mesures = d.prog.mesures.filter(r => r && typeof r.test === 'string' && Array.isArray(r.vals)).slice(-5000).map(r => ({p: Array.isArray(r.p) && r.p.length === r.vals.length ? r.p.map(x => typeof x === 'string' ? x.slice(0, 40) : null) : undefined, sid: Number.isInteger(r.sid) ? r.sid : undefined, test: r.test.slice(0, 30), g: String(r.g || '').slice(0, 40), d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', vals: r.vals.filter(v => typeof v === 'number' && isFinite(v) && v >= 0 && v < 100000).slice(0, 200)}));
+    if (d.prog.cal && typeof d.prog.cal === 'object'){ const c = d.prog.cal; s.prog.cal = {debut: /^\d{4}-\d{2}-\d{2}$/.test(c.debut) ? c.debut : '', fin: /^\d{4}-\d{2}-\d{2}$/.test(c.fin) ? c.fin : '', jours: Array.isArray(c.jours) ? c.jours.slice(0, 7).map(x => x ? 1 : 0) : [1,1,1,1,1,0,0], defis: Array.isArray(c.defis) ? c.defis.map(String).slice(0, 20) : [], sante: Array.isArray(c.sante) ? c.sante.map(String).slice(0, 20) : [], tid: String(c.tid || '').slice(0, 40)}; }
     if (d.prog.defis && typeof d.prog.defis === 'object'){ s.prog.defis = {}; for (const [k, v] of Object.entries(d.prog.defis).slice(0, 50)) if (v && /^[0-9a-f-]{36}$/i.test(String(v.token)) && /^[a-z0-9_-]{1,40}:[A-Za-z0-9_-]{1,64}$/.test(k)) s.prog.defis[k] = {token: v.token, teams: Array.isArray(v.teams) ? v.teams.map(String).slice(0, 50) : [], pseudo: !!v.pseudo, sent: Number.isFinite(v.sent) ? v.sent : 0, vals: v.vals && typeof v.vals === 'object' ? Object.fromEntries(Object.entries(v.vals).slice(0, 2000).filter(([, x]) => typeof x === 'number' && isFinite(x))) : {}}; }
     if (Array.isArray(d.prog.projets)) s.prog.projets = d.prog.projets.filter(p => p && typeof p.titre === 'string').slice(-30).map(p => ({titre: p.titre.slice(0, 90), classes: String(p.classes || '').slice(0, 80), periode: String(p.periode || '').slice(0, 60), dom: ['eps','sante','inter','challenge','ap'].includes(p.dom) ? p.dom : 'eps', obj: Array.isArray(p.obj) ? p.obj.filter(Number.isInteger).slice(0, 10) : [], seances: Math.max(1, Math.min(30, parseInt(p.seances) || 8)), part: String(p.part || '').slice(0, 120), eval: String(p.eval || '').slice(0, 200)}));
     if (d.prog.logins && typeof d.prog.logins === 'object'){ s.prog.logins = {}; for (const [k, l] of Object.entries(d.prog.logins)) if (l && typeof l.u === 'string' && typeof l.h === 'string' && s.players.some(p => p.id === k)) s.prog.logins[k] = {u: l.u.slice(0, 40), s: String(l.s || '').slice(0, 20), h: l.h.slice(0, 64), k: l.k === 'parent' ? 'parent' : 'eleve', d: l.d ? 1 : 0}; }
@@ -6524,11 +6525,13 @@ function frameOps(id, title, sub){
 function ladReg(){ state.prog = state.prog || {}; const L = state.prog.lad = state.prog.lad || {seq: 0, s: {}}; L.s = L.s || {}; return L; }
 function ladNew(meta){ const L = ladReg(); L.seq = ((L.seq || 0) % 1000000) + 1; let id = L.seq; while (L.s[id]) id = (id % 1000000) + 1; L.seq = id; L.s[id] = Object.assign({at: todayISO()}, meta);
   const keys = Object.keys(L.s); if (keys.length > 3000) keys.sort((a, b) => (L.s[a].at || '').localeCompare(L.s[b].at || '')).slice(0, keys.length - 3000).forEach(k => delete L.s[k]); return id; }
-function questionnairePdf(qk, group, count, d){
-  const Q = QUESTIONNAIRES[qk], lay = qLayout(Q), pages = [];
-  for (let n = 1; n <= count; n++){
-    const id = ladNew({k: 'q', q: qk, g: group, n, d});
-    const o = frameOps(id, 'Questionnaire : ' + Q.t, `${group ? 'Groupe : ' + group + ' · ' : ''}Feuille n° ${n} · ${d.split('-').reverse().join('/')} · anonyme`);
+function questionnairePdf(qk, group, count, d, people){
+  const Q = QUESTIONNAIRES[qk], lay = qLayout(Q), pages = [], list = people && people.length ? people : null;
+  for (let n = 1; n <= (list ? list.length : count); n++){
+    const p = list && list[n - 1], g = p ? (group || pTeamName(p)) : group;
+    const id = ladNew(p ? {k: 'q', q: qk, g, n, d, pid: p.id} : {k: 'q', q: qk, g, n, d});
+    const o = frameOps(id, 'Questionnaire : ' + Q.t, p ? `${g ? g + ' · ' : ''}${d.split('-').reverse().join('/')}` : `${group ? 'Groupe : ' + group + ' · ' : ''}Feuille n° ${n} · ${d.split('-').reverse().join('/')} · anonyme`);
+    if (p) o.push(...nameBand(p.name));
     o.push(PD.txt(62, 126, 9.5, false, 'Noircis complètement UNE seule case par question, avec un crayon foncé. Ne plie pas la feuille.', '0.2 0.2 0.2'));
     lay.forEach((q, i) => { q.lines.forEach((l, j) => o.push(PD.txt(62, q.y + j * 14, 11, true, (j ? '' : (i + 1) + '. ') + l)));
       q.choices.forEach(c => { o.push('0 0 0 RG 1 w', PD.circ(c.x, c.y, BR), PD.txt(c.x + BR + 5, c.y + 3.5, 9.5, false, c.label)); }); });
@@ -6537,8 +6540,8 @@ function questionnairePdf(qk, group, count, d){
   }
   return makePdf(pages);
 }
-function stepsPdf(tid, dates){
-  const team = state.teams.find(t => t.id === tid), ps = state.players.filter(p => !tid || inTeam(p, tid)).sort((a, b) => byName(a.name, b.name)), pages = [];
+function stepsPdf(tid, dates, people){
+  const team = state.teams.find(t => t.id === tid), ps = (people || state.players.filter(p => !tid || inTeam(p, tid))).slice().sort((a, b) => byName(a.name, b.name)), pages = [];
   for (const d of dates) for (let s = 0; s < Math.max(1, ps.length); s += STEP_ROWS){
     const chunk = ps.slice(s, s + STEP_ROWS), id = ladNew({k: 'p', t: tid, d, p: chunk.map(p => p.id)});
     const o = frameOps(id, 'Relevé des pas du ' + d.split('-').reverse().join('/'), (team ? team.name + ' · ' : '') + 'Noircir un chiffre par colonne (arrondi à la centaine). Exemple : 8 400 pas = 0 · 8 · 4');
@@ -6551,6 +6554,31 @@ function stepsPdf(tid, dates){
   }
   return makePdf(pages);
 }
+/* Nom de l'élève en haut de la feuille (zone hors lecture) */
+function nameBand(name){ return ['0.93 0.95 0.98 rg', PD.rect(PW - 250, 70, 190, 40, true), '0.2 0.3 0.6 RG 1.2 w', PD.rect(PW - 250, 70, 190, 40, false), PD.txt(PW - 242, 84, 8, false, 'Élève', '0.35 0.35 0.45'), PD.txt(PW - 242, 102, 14, true, name.length > 22 ? name.slice(0, 21) + '…' : name), '0 0 0 rg', '0 0 0 RG 1 w']; }
+const pTeamName = p => (state.teams.find(t => inTeam(p, t.id)) || {}).name || '';
+const pName = pid => { const p = pid && pById(pid); return p ? p.name : ''; };
+/* ---------- Sélection des individus (feuilles nominatives) ---------- */
+function whoState(k){ ui.who = ui.who || {}; return ui.who[k] = ui.who[k] || {tid: '', off: [], anon: false}; }
+function whoList(k){ const z = whoState(k); return state.players.filter(p => !z.tid || inTeam(p, z.tid)).sort((a, b) => byName(a.name, b.name)); }
+function whoSel(k){ const z = whoState(k); return whoList(k).filter(p => !z.off.includes(p.id)); }
+function whoGroup(k){ const z = whoState(k), t = state.teams.find(x => x.id === z.tid); return t ? t.name : ''; }
+function whoPicker(k, o){
+  o = o || {}; const z = whoState(k), L = whoList(k), n = L.filter(p => !z.off.includes(p.id)).length;
+  const anonBox = o.anon ? `<label class="chk2"><input type="checkbox" data-whoanon="${k}" ${z.anon ? 'checked' : ''}> Feuilles anonymes (sans nom)</label>` : '';
+  if (o.anon && z.anon) return `<div class="whobox">${anonBox}${o.anonFields || ''}</div>`;
+  return `<div class="whobox"><div class="row" style="align-items:flex-end;gap:10px"><label class="fl2">Groupe<select class="in" data-whotid="${k}"><option value="">Tous les élèves</option>${state.teams.map(t => `<option value="${t.id}" ${z.tid === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <button class="btn ghost sm" data-act="who-all" data-k="${k}">Tout cocher</button><button class="btn ghost sm" data-act="who-none" data-k="${k}">Tout décocher</button>${anonBox}</div>
+    ${L.length ? `<div class="wholist">${L.map(p => `<label class="whop ${z.off.includes(p.id) ? '' : 'on'}"><input type="checkbox" data-whop="${k}" value="${p.id}" ${z.off.includes(p.id) ? '' : 'checked'}> ${esc(p.name)}</label>`).join('')}</div>` : '<p class="muted">Aucun élève dans ce groupe. Ajoutez des élèves dans Administration › Gestion des utilisateurs.</p>'}
+    <p class="whocount"><b>${n}</b> élève${n > 1 ? 's' : ''} sélectionné${n > 1 ? 's' : ''} → <b>${o.per ? Math.ceil(n / o.per) || 0 : n}</b> ${o.per ? 'feuille' + (Math.ceil(n / o.per) > 1 ? 's' : '') + ' (' + o.per + ' élèves par feuille' + (o.perLbl || '') + ')' : 'fiche' + (n > 1 ? 's' : '') + ', une par élève, avec son nom en haut'}</p></div>`;
+}
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.whotid){ const z = whoState(t.dataset.whotid); z.tid = t.value; render(); }
+  else if (t.dataset.whop){ const z = whoState(t.dataset.whop); z.off = t.checked ? z.off.filter(x => x !== t.value) : [...z.off, t.value]; render(); }
+  else if (t.dataset.whoanon){ whoState(t.dataset.whoanon).anon = t.checked; render(); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return;
+  if (t.dataset.act === 'who-all'){ const z = whoState(t.dataset.k), ids = whoList(t.dataset.k).map(p => p.id); z.off = z.off.filter(x => !ids.includes(x)); render(); }
+  else if (t.dataset.act === 'who-none'){ const z = whoState(t.dataset.k); z.off = [...new Set([...z.off, ...whoList(t.dataset.k).map(p => p.id)])]; render(); } });
 /* ---------- Lecture d'une image ---------- */
 function solveH(src, dst){   // homographie page -> image (4 points)
   const A = [], b = [];
@@ -6656,11 +6684,11 @@ function ladDropZone(){
 function ladReview(){
   const z = ui.lad, ok = z.items.filter(it => !it.err && !it.saved);
   return `<div class="ladlist">${z.items.map((it, n) => { if (it.err) return `<div class="ladit err"><b>${esc(it.name)}</b> : ${esc(it.err)}</div>`;
-    if (it.kind === 'q'){ const Q = QUESTIONNAIRES[it.meta.q]; return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Q.t)}</b> · ${esc(it.meta.g || 'sans groupe')} · feuille ${it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
+    if (it.kind === 'q'){ const Q = QUESTIONNAIRES[it.meta.q]; return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Q.t)}</b> · ${it.meta.pid ? `<b class="ladname">${esc(pName(it.meta.pid) || 'élève supprimé')}</b> · ` : ''}${esc(it.meta.g || 'sans groupe')}${it.meta.pid ? '' : ' · feuille ' + it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
       <div class="ladans">${it.ans.map((a, i) => `<label class="${a.st}">${i + 1}. <select class="in" data-ladq="${n}" data-i="${i}">${['—', ...Q.qs[i][1]].map((c, j) => `<option value="${j - 1}" ${(a.v == null ? -1 : a.v) === j - 1 ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>`).join('')}</div></div>`; }
-    if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Qz ? Qz.t : 'Quiz')}</b> · ${esc(it.meta.g || 'sans groupe')} · feuille ${it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
+    if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Qz ? Qz.t : 'Quiz')}</b> · ${it.meta.pid ? `<b class="ladname">${esc(pName(it.meta.pid) || 'élève supprimé')}</b> · ` : ''}${esc(it.meta.g || 'sans groupe')}${it.meta.pid ? '' : ' · feuille ' + it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
       <div class="ladans">${it.ans.map((a, i) => `<label class="${a.st}">${i + 1}. <select class="in" data-ladq="${n}" data-i="${i}">${['—', 'A', 'B', 'C', 'D'].slice(0, ((Qz && Qz.qs[i] && Qz.qs[i].c.length) || 4) + 1).map((c, j) => `<option value="${j - 1}" ${(a.v == null ? -1 : a.v) === j - 1 ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`).join('')}</div></div>`; }
-    if (it.kind === 'm'){ const Tt = libItem(it.meta.test); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Tt ? Tt.t : 'Test')}</b> · ${esc(it.meta.g || 'sans groupe')}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}<div class="ladans">${it.rows.map((r, i) => `<label class="${r.st}">n° ${r.n} <input class="in num" data-ladp="${n}" data-i="${i}" value="${r.val == null ? '' : r.val}" inputmode="numeric" style="width:80px"></label>`).join('')}</div></div>`; }
+    if (it.kind === 'm'){ const Tt = libItem(it.meta.test); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Tt ? Tt.t : 'Test')}</b> · ${esc(it.meta.g || 'sans groupe')}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}<div class="ladans">${it.rows.map((r, i) => `<label class="${r.st}">${r.pid ? esc(pName(r.pid) || 'élève supprimé') : 'n° ' + r.n} <input class="in num" data-ladp="${n}" data-i="${i}" value="${r.val == null ? '' : r.val}" inputmode="numeric" style="width:80px"></label>`).join('')}</div></div>`; }
     return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>Pas du ${esc(it.meta.d.split('-').reverse().join('/'))}</b>${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}<div class="ladans">${it.rows.map((r, i) => { const p = pById(r.pid); return p ? `<label class="${r.st}">${esc(p.name)} <input class="in num" data-ladp="${n}" data-i="${i}" value="${r.val == null ? '' : r.val}" inputmode="numeric" style="width:90px"></label>` : ''; }).join('')}</div></div>`; }).join('')}</div>
   <p class="muted" style="font-size:12.5px">Les réponses <span class="doute">orange</span> sont incertaines (deux cases noircies ou trait léger) : vérifiez-les avant d’enregistrer.</p>
   <div class="row"><button class="btn gold" data-act="lad-save" ${ok.length && canWrite ? '' : 'disabled'}>Enregistrer ${ok.length} feuille${ok.length > 1 ? 's' : ''}</button><button class="btn ghost" data-act="lad-clear">Vider la liste</button></div>`;
@@ -6699,10 +6727,10 @@ function viewFeuilles(){
   const z = ui.lad; if (!z.date) z.date = todayISO();
   return `<p class="muted" style="margin:0 0 12px;max-width:80ch">Imprimez une feuille de relevé par groupe et par jour. Chaque élève (ou l’adulte) noircit les chiffres lus sur le podomètre ; une photo de la feuille suffit ensuite pour saisir tous les pas.</p>
   <section class="panel"><h2>Imprimer les feuilles de relevé</h2><div class="fgrid">
-  <label class="fl2">Groupe<select class="in" data-ladk="tid"><option value="">Tous les élèves</option>${state.teams.map(t => `<option value="${t.id}" ${z.tid === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
   <label class="fl2">À partir du<input class="in" type="date" data-ladk="date" value="${esc(z.date)}"></label>
   <label class="fl2">Nombre de jours<select class="in" data-ladk="days">${[1, 2, 3, 4, 5, 7].map(n => `<option value="${n}" ${+z.days === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
-  <div class="row" style="margin-top:10px"><button class="btn gold" data-act="lad-ppdf" ${canWrite && state.players.length ? '' : 'disabled'}>Créer le PDF</button></div></section>${ladDropZone()}`;
+  <h3 style="margin:14px 0 6px">Élèves</h3>${whoPicker('pas', {per: STEP_ROWS, perLbl: ' et par jour'})}
+  <div class="row" style="margin-top:10px"><button class="btn gold" data-act="lad-ppdf" ${canWrite && whoSel('pas').length ? '' : 'disabled'}>Créer le PDF</button></div></section>${ladDropZone()}`;
 }
 Object.assign(KIT_VIEWS, {'k-tests': viewTests, 'k-stats': viewStats, 'k-feuilles': viewFeuilles});
 document.addEventListener('change', async e => {
@@ -6723,23 +6751,23 @@ document.addEventListener('change', async e => {
 });
 function csvTests(){
   const z = ui.lad, Q = QUESTIONNAIRES[z.sq], L = testsList().filter(r => r.q === z.sq && (!z.sg || (r.g || '') === z.sg));
-  const q = s => '"' + String(s).replace(/"/g, '""') + '"', head = ['date', 'groupe', 'feuille', ...Q.qs.map((x, i) => 'Q' + (i + 1))];
-  return '﻿' + [head.map(q).join(';'), ...L.map(r => [r.d, r.g || '', r.n || '', ...Q.qs.map((x, i) => r.a[i] == null ? '' : Q.qs[i][1][r.a[i]])].map(q).join(';'))].join('\r\n');
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"', head = ['date', 'groupe', 'élève', 'feuille', ...Q.qs.map((x, i) => 'Q' + (i + 1))];
+  return '﻿' + [head.map(q).join(';'), ...L.map(r => [r.d, r.g || '', pName(r.pid), r.n || '', ...Q.qs.map((x, i) => r.a[i] == null ? '' : Q.qs[i][1][r.a[i]])].map(q).join(';'))].join('\r\n');
 }
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return; const z = ui.lad;
   switch (t.dataset.act){
     case 'lad-qpdf': { if (!canWrite) break; const b = questionnairePdf(z.q, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('questionnaire-' + fileSlug(QUESTIONNAIRES[z.q].t + ' ' + z.group) + '.pdf', b) || 'PDF créé.'; render(); break; }
-    case 'lad-ppdf': { if (!canWrite) break; const ds = Array.from({length: +z.days || 1}, (_, i) => addDays(z.date || todayISO(), i)); const b = stepsPdf(z.tid, ds); touch(); z.msg = await downloadBlob('releve-pas-' + (z.date || todayISO()) + '.pdf', b) || 'PDF créé.'; render(); break; }
+    case 'lad-ppdf': { if (!canWrite) break; const ds = Array.from({length: +z.days || 1}, (_, i) => addDays(z.date || todayISO(), i)); const b = stepsPdf(whoState('pas').tid, ds, whoSel('pas')); touch(); z.msg = await downloadBlob('releve-pas-' + (z.date || todayISO()) + '.pdf', b) || 'PDF créé.'; render(); break; }
     case 'lad-man': z.man = z.man ? null : QUESTIONNAIRES[z.q].qs.map(() => -1); render(); break;
     case 'lad-mansave': { if (!canWrite) break; state.prog = state.prog || {}; state.prog.tests = testsList().concat([{q: z.q, g: z.group.trim(), d: z.date || todayISO(), a: z.man.map(v => v < 0 ? null : v), src: 'main'}]); touch(); z.man = QUESTIONNAIRES[z.q].qs.map(() => -1); z.msg = 'Réponse enregistrée.'; render(); break; }
     case 'lad-clear': z.items = []; z.msg = ''; render(); break;
     case 'lad-save': {
       if (!canWrite) break; let nq = 0, np = 0; state.prog = state.prog || {};
       for (const it of z.items){ if (it.err || it.saved) continue;
-        if (it.kind === 'q'){ state.prog.tests = testsList().filter(r => r.sid !== it.id).concat([{sid: it.id, q: it.meta.q, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a: it.ans.map(a => a.v), src: 'lad'}]); nq++; }
-        else if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz), a = it.ans.map(x => x.v); state.prog.quizres = (state.prog.quizres || []).filter(r => r.sid !== it.id).concat([{sid: it.id, quiz: it.meta.quiz, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a, score: Qz ? a.filter((v, i) => Qz.qs[i] && v === Qz.qs[i].a).length : 0}]); nq++; }
-        else if (it.kind === 'm'){ state.prog.mesures = (state.prog.mesures || []).filter(r => r.sid !== it.id).concat([{sid: it.id, test: it.meta.test, g: it.meta.g || '', d: it.meta.d, vals: it.rows.map(r => r.val).filter(v => v != null)}]); nq++; }
+        if (it.kind === 'q'){ state.prog.tests = testsList().filter(r => r.sid !== it.id).concat([Object.assign({sid: it.id, q: it.meta.q, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a: it.ans.map(a => a.v), src: 'lad'}, it.meta.pid ? {pid: it.meta.pid} : {})]); nq++; }
+        else if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz), a = it.ans.map(x => x.v); state.prog.quizres = (state.prog.quizres || []).filter(r => r.sid !== it.id).concat([Object.assign({sid: it.id, quiz: it.meta.quiz, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a, score: Qz ? a.filter((v, i) => Qz.qs[i] && v === Qz.qs[i].a).length : 0}, it.meta.pid ? {pid: it.meta.pid} : {})]); nq++; }
+        else if (it.kind === 'm'){ state.prog.mesures = (state.prog.mesures || []).filter(r => r.sid !== it.id).concat([(() => { const rr = it.rows.filter(r => r.val != null); return Object.assign({sid: it.id, test: it.meta.test, g: it.meta.g || '', d: it.meta.d, vals: rr.map(r => r.val)}, rr.some(r => r.pid) ? {p: rr.map(r => r.pid || null)} : {}); })()]); nq++; }
         else { it.rows.forEach(r => { if (r.val != null && pById(r.pid) && allowedPlayer(pById(r.pid))) setSteps(r.pid, it.meta.d, r.val); }); const L = ladReg(); L.read = (L.read || []).concat([it.id]).slice(-3000); np++; }
         it.saved = true; }
       touch(); z.msg = `${nq + np} feuille(s) enregistrée(s).`; render(); break; }
@@ -7012,8 +7040,8 @@ document.addEventListener('click', async e => {
 SECTIONS.splice(0, SECTIONS.length,
   {id: 'home', label: 'Accueil', short: 'Accueil', pages: [['accueil', 'Accueil']]},
   {id: 'sed', label: 'Sédentarité', short: 'Sédentarité', pages: [
-    ['s-routines', 'Routines & pauses actives'],
-    ['u-teams', 'Challenge pas', null, 'Choix des équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Paramétrage des challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Feuilles à lecture automatique', 'u-teams'], ['classement', 'Résultats', 'u-teams'], ['podium', 'Animations et vidéo MP4', 'u-teams'], ['historique', 'Historique', 'u-teams'], ['medailles', 'Médailles', 'u-teams']]},
+    ['s-routines', 'Routines & pauses actives'], ['s-videos', 'Vidéos routine'], ['s-jeux', 'Jeux contre la sédentarité'],
+    ['u-teams', 'Compteur de pas', null, 'Choix des équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Paramétrage des challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Feuilles à lecture automatique', 'u-teams'], ['classement', 'Résultats', 'u-teams'], ['podium', 'Animations et vidéo MP4', 'u-teams'], ['historique', 'Historique', 'u-teams'], ['medailles', 'Médailles', 'u-teams']]},
   {id: 'apqs', label: 'APQ & sports', short: 'APQ & sports', pages: [
     ['a-recre', 'Récrés actives'], ['a-apq', 'Séances APQ'], ['apq', 'Générateur APQ', 'a-apq'], ['apq-videos', 'Vidéos minutes actives', 'a-apq'],
     ['a-sport', 'Séances sport'], ['seances', 'Générateur de séances', 'a-sport'], ['a-cycles', 'Cycles complets'], ['cycles', 'Planificateur de cycle', 'a-cycles'], ['srav', 'Savoir rouler à vélo', 'a-cycles']]},
@@ -7037,7 +7065,7 @@ SECTIONS.splice(0, SECTIONS.length,
     ['m-valid', 'Validation des fiches'], ['m-deploy', 'Environnements', null, 'Test, recette, production'], ['k-dev', 'Clients et modules', 'm-deploy']]}
 );
 ALL_PAGES.splice(0, ALL_PAGES.length, ...SECTIONS.flatMap(sc => sc.pages.map(p => p[0])), 'moi', 'profil');
-const V2_SHARED = ['s-routines', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
+const V2_SHARED = ['s-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
 ALLOW.referent.push(...V2_SHARED, 'h-tests-imp', 'h-nutri-r', 'h-sed-r', 'h-ecran-r', 'h-mental-r');
 ALLOW.lecteur.push(...V2_SHARED);
 Object.assign(IC, {
@@ -7075,9 +7103,19 @@ viewLauncher = (f => () => {
     return `<button class="famtile" data-act="sec" data-sec="${sc.id}" style="--c:${SEC_COL[sc.id]}"><span class="famic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[sc.id]}</svg></span><strong>${esc(sc.label)}</strong><small>${esc(FAM_DESC[sc.id] || '')}</small></button>`; }).join('');
   return `${OFFLINE ? '<div class="offbar">Mode hors ligne : accès rapide, bibliothèques et fiches enregistrées sur cet appareil.</div>' : ''}
   <div class="hgrid"><section class="hbox hquick">${quickBar() || '<h2>Accès rapide</h2><p class="muted">Réglez vos boutons dans Administration › Interface.</p>'}</section>
+  ${agendaBox()}
   <section class="hbox hfam"><h2>Les familles</h2><div class="famgrid">${fams}</div></section>
   ${OFFLINE ? '' : `<section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameCC2S()}</section>`}</div>`;
 })(viewLauncher);
+/* Agenda de l'accueil : défi sport et défi santé du jour (calendrier enregistré) */
+function agendaBox(){
+  const today = todayISO(), days = []; for (let i = 0, d = today; i < 14 && days.length < 5; i++, d = addDays(d, 1)){ const wd = (parseISO(d).getDay() + 6) % 7; if (wd < 5 || d === today) days.push(d); }
+  const items = days.map(d => ({d, e: typeof defisDuJour === 'function' ? defisDuJour(d) : null})), any = items.some(x => x.e);
+  const card = (x, big) => { const e = x.e, lbl = x.d === today ? 'Aujourd’hui' : dayLabel(x.d).replace(/ \d{4}$/, '');
+    return `<div class="agday ${x.d === today ? 'today' : ''}"><div class="agd">${esc(lbl)}</div>${e && e.x ? `<div class="agsp" style="--c:${e.x.col}"><small>Défi sport</small><b>${esc(e.x.t)}</b><span>${esc(e.x.dose)}</span></div>` : ''}${e && e.s ? `<div class="agsa"><small>Défi santé</small><b>${esc(e.s.t)}</b>${big ? `<span>${esc(e.s.txt)}</span>` : ''}</div>` : ''}${!e ? '<div class="muted agnone">Pas de défi</div>' : `<button class="btn ${big ? 'gold' : 'ghost'} sm agdia" data-act="dia-day" data-d="${x.d}">▶ Diaporama</button>`}</div>`; };
+  return `<section class="hbox hagenda"><h2>Agenda des défis</h2>${any ? `<div class="aggrid">${items.map((x, i) => card(x, i === 0)).join('')}</div>` : `<p class="muted">Aucun défi programmé cette semaine.</p>`}
+  ${OFFLINE ? '' : `<button class="btn ghost sm" data-act="tab" data-tab="d-cal">${any ? 'Modifier le calendrier des défis' : 'Programmer les défis du jour'}</button>`}</section>`;
+}
 /* cadre de couleur de la famille autour de l'onglet actif et de son contenu */
 function applyFam(){
   const app = $('#app'), sub = $('#subtabs'); if (!app || !sub) return;
@@ -7146,6 +7184,7 @@ function libDetail(it){
   const actions = `<div class="row lbact"><button class="btn gold sm" data-act="lb-print">Imprimer</button><button class="btn ghost sm" data-act="lb-word" data-id="${it.id}">Word</button>
     ${it.type === 'quiz' ? `<button class="btn ghost sm" data-act="lq-pdf" data-id="${it.id}">Quiz PDF</button><button class="btn ghost sm" data-act="qz-rep" data-id="${it.id}">Fiches réponses (PDF)</button>` : ''}
     ${it.type === 'test' ? `<button class="btn ghost sm" data-act="ts-pdf" data-id="${it.id}">Feuilles PDF</button>` : ''}
+    ${it.type === 'jsed' || it.dia ? `<button class="btn gold sm" data-act="dia-open" data-id="${it.id}">▶ Lancer le diaporama</button>` : ''}
     ${it.type === 'coop' ? `<button class="btn ghost sm" data-act="cp-pdf" data-id="${it.id}">Consigne + feuille de score (PDF)</button>` : ''}
     <button class="btn ghost sm" data-act="lb-off" data-id="${it.id}" aria-pressed="${saved}">${saved ? '✓ Disponible hors ligne' : 'Enregistrer hors ligne'}</button>
     ${isDev() && !OFFLINE ? `<button class="btn ${ok ? 'ghost' : 'gold'} sm" data-act="lb-valid" data-id="${it.id}">${ok ? 'Retirer la validation' : 'Valider cette fiche'}</button>` : ''}</div>`;
@@ -7232,35 +7271,62 @@ LIB.push(
     vjeu: [['Exercices', ['10 squats', '10 sauts écarts', '20 s de gainage', '20 montées de genoux', 'chaise contre le mur']], ['Temps', ['30 s', '45 s', '1 min']], ['Choix du coin', ['dans l’ordre', 'au dé']]], vreg: ['Élève fatigué : il fait la moitié des répétitions.', 'Groupe en avance : il ajoute 5 répétitions.'],
     defi: 'Faire les 4 coins deux fois de suite sans s’arrêter.', secu: 'Chemin libre entre les tables ; pas de course dans la classe.', lieux: ['classe'], schema: () => SCH2.classe({corners: ['SQUATS', 'SAUTS', 'GAINAGE', 'GENOUX']})}),
   /* --- APQ & sports › récrés actives --- */
-  FROM1('recre', {id: 'rc-mur', type: 'recre', mats: ['balles', 'craie'], lieux: ['cour'], min: 15}),
-  FI2({id: 'rc-marelle', type: 'recre', t: 'Marelles géantes', resume: 'Marelle classique et marelle escargot tracées à la craie, en autonomie.', cyc: ['mat', 'c2', 'c3'], mats: ['craie'], lieux: ['cour'], min: 15, n: '2 à 6 par marelle', dur: 'Toute la récré', but: 'Sauter à cloche-pied, viser, compter.',
-    dispo: ['Une marelle de 1 à 6 (plus le ciel) et une marelle escargot tracées à la craie.', 'Un palet (sac lesté) par marelle ; les joueurs en file.'], consigne: 'Lance le palet dans la bonne case, saute jusqu’au ciel et reviens sans marcher sur les lignes.',
-    vjeu: [['Sauts', ['cloche-pied', 'pieds joints', 'en alternant les pieds']], ['Cases', ['nombres', 'tables de 2', 'mots en anglais']], ['Palet', ['sac lesté', 'caillou plat', 'bouchon']]], vreg: ['Petits : on peut poser les deux pieds dans les doubles cases.', 'Grands : interdit de poser le palet de la main, on le pousse du pied.'],
-    defi: 'Faire toute la marelle de 1 à 6 sans erreur.', schema: () => SCH2.marelle()}),
-  FI2({id: 'rc-cerceaux', type: 'recre', t: 'Défis cerceaux', resume: 'Zone de cerceaux en libre-service avec des défis de plus en plus difficiles.', cyc: ['mat', 'c2', 'c3'], mats: ['cerceaux'], lieux: ['cour'], min: 10, n: 'En autonomie', dur: '10 min et plus', but: 'Coordination, rythme, persévérance.',
-    dispo: ['Une caisse de cerceaux près d’une zone délimitée.', 'Une affiche avec 4 défis numérotés.'], consigne: 'Choisis un défi, réussis-le 3 fois, puis passe au défi suivant.',
-    vjeu: [['Défi', ['faire tourner le cerceau à la taille', 'au bras', 'le faire rouler et courir à côté', 'sauter dans des cerceaux au sol']], ['Cerceau', ['grand', 'petit']], ['À deux', ['seul', 'se passer le cerceau en roulant']]], vreg: ['Trop dur : on commence par le cerceau au bras.', 'Trop facile : on compte les tours (record).'],
-    defi: 'Garder le cerceau 20 tours à la taille.', schema: () => SCH2.zone({hoops: true})}),
-  /* --- APQ --- */
-  FROM1('apq', {id: 'aq-relais', type: 'apq', mats: ['plots', 'balles'], lieux: ['cour', 'salle'], min: 15}),
-  FI2({id: 'aq-parcours', type: 'apq', t: 'Le parcours express', resume: '5 ateliers courts enchaînés pour bouger 10 minutes sans temps mort.', cyc: ['c2', 'c3', 'c4'], mats: ['plots', 'cerceaux', 'cordes'], lieux: ['cour', 'salle'], min: 10, n: '5 groupes', dur: '10 min', but: 'Enchaîner des efforts courts et variés.',
-    dispo: ['5 ateliers en boucle, un groupe par atelier.', 'Changement d’atelier toutes les 2 minutes au signal.'], consigne: 'Fais l’atelier jusqu’au signal, puis va à l’atelier suivant.',
-    vjeu: [['Ateliers', ['slalom entre les plots', 'sauts dans les cerceaux', 'corde à sauter', 'gainage', 'course aller-retour']], ['Temps', ['1 min', '2 min']], ['Musique', ['sans', 'en musique, on change quand elle s’arrête']]], vreg: ['Groupe en difficulté : moins de plots, cerceaux plus serrés.', 'Groupe à l’aise : on compte les passages réussis.'],
-    defi: 'Faire le tour complet des 5 ateliers deux fois.', schema: () => SCH2.ateliers([['SLALOM', 'entre les plots'], ['CERCEAUX', 'pieds joints'], ['CORDE', 'sauts'], ['GAINAGE', '20 s'], ['ALLER-RETOUR', 'en courant']])}),
-  FI2({id: 'aq-jacques', type: 'apq', t: 'Jacques a dit sportif', resume: 'Consignes motrices données par un meneur : on n’obéit que si « Jacques a dit ».', cyc: ['mat', 'c2', 'c3'], mats: ['aucun'], lieux: ['classe', 'cour', 'salle'], min: 5, n: 'Classe entière', dur: '5 min', but: 'Bouger, écouter, réagir.',
-    dispo: ['Les élèves en cercle ou dispersés, face au meneur.', 'Chacun a assez de place pour lever les bras sans toucher son voisin.'], consigne: 'Fais le geste seulement si le meneur dit « Jacques a dit ».',
-    vjeu: [['Gestes', ['sauter', 'toucher ses pieds', 'tourner', 's’asseoir', 'cloche-pied']], ['Langue', ['français', 'anglais : Simon says']], ['Meneur', ['adulte', 'élève']]], vreg: ['Celui qui se trompe fait 3 sauts et revient dans le jeu.', 'Les plus rapides deviennent meneurs.'],
-    defi: 'Rester dans le jeu pendant 10 consignes de suite.', schema: () => SCH2.cercle()}),
-  /* --- séances sport --- */
-  FROM1('jeux', {id: 'sp-epervier', type: 'sport', mats: ['plots'], lieux: ['cour', 'gymnase'], min: 15}),
-  FI2({id: 'sp-capitaines', type: 'sport', t: 'La balle aux capitaines', resume: 'Jeu collectif de passes : on marque en passant le ballon à son capitaine.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'plots'], lieux: ['cour', 'gymnase'], min: 20, n: '2 équipes de 5 à 8', dur: '20 min', but: 'Faire des passes, se démarquer, défendre sans contact.',
-    dispo: ['Terrain de 20 × 15 m, une zone de 2 × 3 m à chaque bout.', 'Un capitaine dans la zone de chaque équipe ; les autres joueurs sur le terrain.'], consigne: 'Fais des passes à ton équipe pour donner le ballon au capitaine dans sa zone : 1 point.',
-    vjeu: [['Ballon', ['ballon mousse', 'ballon de handball taille 1', 'frisbee']], ['Déplacement', ['sans marcher avec le ballon', '3 pas autorisés', 'dribble autorisé']], ['Zone', ['grande', 'petite']]], vreg: ['L’équipe qui mène de 3 points joue avec un joueur de moins.', 'Le capitaine qui marque revient sur le terrain : un autre joueur le remplace.'],
-    defi: 'Marquer après au moins 5 passes réussies.', secu: 'Ballon mousse ; aucun contact, on intercepte seulement le ballon.', schema: () => SCH2.zone({teams: true, capt: true, ball: true})}),
-  FI2({id: 'sp-passes10', type: 'sport', t: 'Passes à 10', resume: 'Réussir 10 passes de suite sans que l’autre équipe intercepte.', cyc: ['c2', 'c3', 'c4'], mats: ['balles'], lieux: ['cour', 'gymnase'], min: 15, n: '2 équipes de 4 à 6', dur: '15 min', but: 'Se démarquer, coopérer, faire des passes précises.',
-    dispo: ['Une zone de 15 × 15 m par match.', 'Deux équipes avec chasubles ; un ballon.'], consigne: 'Faites 10 passes de suite dans votre équipe sans que le ballon tombe ou soit pris.',
-    vjeu: [['Passes', ['à la main', 'au pied', 'en rebond']], ['Règle', ['interdit de rendre au passeur', 'tout le monde doit toucher le ballon']], ['Zone', ['grande', 'petite']]], vreg: ['Équipe qui gagne trop : 12 passes au lieu de 10.', 'Équipe en difficulté : 6 passes suffisent.'],
-    defi: 'Réussir 3 fois les 10 passes dans le match.', secu: 'Ballon mousse ; pas de contact.', schema: () => SCH2.zone({teams: true, ball: true})}),
+  /* Récrés actives : premiers jeux (marquage au sol) */
+  FI2({id: 'rc-mur', type: 'recre', t: 'Balle au mur en équipe', resume: 'Par équipe en colonne face au mur : le premier lance la balle contre le mur et file derrière, le suivant doit la rattraper. Objectif 10 passes.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'craie'], lieux: ['cour'], min: 15, n: 'Équipes de 4 à 6', dur: '10 à 15 min', but: 'Lancer, rattraper, se replacer vite, coopérer.',
+    dispo: ['Chaque équipe en colonne face au mur, derrière une ligne tracée à 3 m.', 'Le premier a la balle ; une colonne par portion de mur (3 m de large).'],
+    consigne: 'Lance la balle contre le mur et file derrière ta colonne : le suivant doit la rattraper.', vjeu: [['Distance', ['2 m', '3 m', '4 m']], ['Balle', ['grosse balle mousse', 'balle de tennis', 'ballon de handball']], ['Lancer', ['à deux mains', 'à une main', 'avec un rebond au sol avant le mur']], ['Rattraper', ['à deux mains', 'après un rebond', 'sans rebond']]],
+    vreg: ['La balle tombe souvent : on recule moins loin ou on autorise un rebond.', 'Équipe à l’aise : lancer de la main faible ou à 4 m.'],
+    defi: 'Réussir 10 passes de suite sans faire tomber la balle.', secu: 'Une colonne par portion de mur, assez espacées pour ne pas se gêner.',
+    schema: () => { const {pl, ar, tx, ball, C} = SV; let g = `<rect x="30" y="22" width="500" height="22" fill="#B9A58A" stroke="#8C7A60"/>` + tx(280, 38, 'MUR', 11, '#fff') + `<path d="M30 130H530" stroke="#fff" stroke-width="3" stroke-dasharray="10 7"/>` + tx(520, 124, 'ligne à 3 m', 10.5, C.g, 700, 'end');
+      [[150, C.b], [410, C.r]].forEach(([x, c]) => { for (let i = 0; i < 4; i++) g += pl(x, 150 + i * 32, c, i === 0 ? '1' : i === 1 ? '2' : ''); g += ball(x + 13, 142) + ar(x + 6, 140, x + 20, 48, -8) + ar(x + 22, 50, x + 20, 176, -14, C.ink, true) + ar(x - 14, 150, x - 18, 262, 22); });
+      return SV.svg(g, [SV.L.eleve, SV.L.autre, [ball(6, 0), 'Balle'], SV.L.fleche, [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Trajet de la balle']]); }}),
+  FI2({id: 'rc-chenille', type: 'recre', t: 'La chenille au ballon', resume: 'Deux équipes en colonne partent en même temps : le dernier remonte en tête avec le ballon, puis le ballon redescend de main en main jusqu’au dernier. La chenille avance jusqu’à l’arrivée.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'craie', 'plots'], lieux: ['cour'], min: 15, n: '2 équipes de 5 à 8', dur: '10 à 15 min', but: 'Courir, se passer le ballon, s’organiser en équipe.',
+    dispo: ['Marquage au sol : une ligne de départ, une ligne d’arrivée à 20 m et un couloir par équipe.', 'Chaque équipe en colonne derrière la ligne de départ, le ballon chez le dernier.'],
+    consigne: 'Le dernier court se placer en tête avec le ballon ; le ballon repasse de main en main jusqu’au dernier, qui repart à son tour.',
+    vjeu: [['Passe', ['de main en main', 'au-dessus de la tête', 'entre les jambes', 'en alternant dessus / dessous']], ['Distance', ['15 m', '20 m', '30 m']], ['Écart entre élèves', ['bras tendus', '1 pas', '2 pas']]],
+    vreg: ['Le ballon tombe : on le ramasse et on reprend la passe là où il est tombé.', 'Une équipe a beaucoup d’avance : elle passe le ballon au-dessus de la tête.'],
+    defi: 'Arriver la première avec tous les joueurs derrière la ligne d’arrivée.', secu: 'Couloirs séparés d’au moins 3 m ; on court sur le côté de sa colonne.',
+    schema: () => { const {pl, ar, tx, ball, plot, C} = SV; let g = `<path d="M70 40V260M500 40V260" stroke="#fff" stroke-width="4"/><path d="M70 150H500" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>` + tx(70, 32, 'DÉPART', 11) + tx(500, 32, 'ARRIVÉE', 11) + plot(70, 278) + plot(500, 278);
+      [[95, C.b], [205, C.r]].forEach(([y, c]) => { const xs = [100, 130, 160, 190, 220]; xs.forEach(x => g += pl(x, y, c)); g += ball(100, y - 14) + ar(98, y + 14, 250, y + 14, 12) + tx(250, y + 34, '1. le dernier remonte en tête', 10.5, C.g, 400, 'start') + ar(214, y - 16, 112, y - 16, -8, C.ink, true) + tx(160, y - 26, '2. passes jusqu’au dernier', 10.5, C.g, 400); });
+      return SV.svg(g, [SV.L.eleve, SV.L.autre, [ball(6, 0), 'Ballon'], SV.L.fleche, SV.L.plot]); }}),
+  FI2({id: 'rc-adresse', type: 'recre', t: 'Adresse contre le mur', resume: 'Cibles tracées sur le mur et lignes de lancer au sol : chacun vise une cible et marque des points.', cyc: ['mat', 'c2', 'c3', 'c4'], mats: ['balles', 'craie'], lieux: ['cour'], min: 15, n: 'Groupes de 3 à 5', dur: '10 à 15 min', but: 'Viser, doser la force du lancer, compter ses points.',
+    dispo: ['Marquage : 3 cibles à la craie sur le mur (1, 2 et 3 points) et 3 lignes de lancer au sol à 2 m, 3 m et 4 m.', 'Chaque groupe en file derrière une ligne, une balle par joueur.'],
+    consigne: 'Derrière ta ligne, vise une cible : petite et haute = 3 points, moyenne = 2, grande = 1.',
+    vjeu: [['Ligne de lancer', ['2 m', '3 m', '4 m']], ['Lancer', ['à deux mains', 'main droite / main gauche', 'à rebond']], ['Cibles', ['cercles', 'carrés de couleur', 'lettres ou nombres à atteindre']]],
+    vreg: ['Trop difficile : on avance d’une ligne.', 'Trop facile : on recule, ou seule la cible annoncée compte.'],
+    defi: 'Atteindre 10 points en 5 lancers.', secu: 'On ramasse sa balle seulement quand tout le groupe a lancé.',
+    schema: () => { const {pl, ar, tx, ball, C} = SV; let g = `<rect x="30" y="18" width="500" height="92" fill="#B9A58A" stroke="#8C7A60"/>` + tx(48, 34, 'MUR', 11, '#fff', 700, 'start');
+      g += `<circle cx="160" cy="70" r="30" fill="none" stroke="#fff" stroke-width="3"/>` + tx(160, 75, '1', 14, '#fff') + `<circle cx="290" cy="60" r="20" fill="none" stroke="${C.y}" stroke-width="3"/>` + tx(290, 65, '2', 14, C.y) + `<circle cx="400" cy="46" r="12" fill="none" stroke="${C.r}" stroke-width="3"/>` + tx(400, 51, '3', 12, C.r);
+      [[150, '2 m'], [195, '3 m'], [240, '4 m']].forEach(([y, l]) => g += `<path d="M60 ${y}H500" stroke="#fff" stroke-width="3" stroke-dasharray="10 7"/>` + tx(510, y + 4, l, 10.5, C.g, 700, 'start'));
+      g += pl(150, 168, C.b) + pl(290, 214, C.b) + pl(400, 258, C.b) + pl(430, 258, C.b) + ball(160, 154) + ar(150, 156, 160, 100, -6, C.ink, true) + ar(290, 200, 290, 82, 8, C.ink, true) + ar(400, 244, 400, 60, -6, C.ink, true);
+      return SV.svg(g, [SV.L.eleve, [ball(6, 0), 'Balle'], [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Lancer'], [`<path d="M-4 0H14" stroke="#9FB4C5" stroke-width="3" stroke-dasharray="5 3"/>`, 'Ligne au sol']]); }}),
+  /* --- APQ & sports : premières séances --- */
+  FI2({id: 'aq-relais', type: 'apq', t: 'Le relais 20 m', resume: 'Relais classique sur 20 m : un relayeur tous les 5 m. Le dernier qui franchit la ligne se replace en premier relayeur, les autres restent sur place.', cyc: ['c2', 'c3', 'c4'], mats: ['plots', 'balles'], lieux: ['cour', 'gymnase'], min: 15, n: 'Équipes de 4 (un par plot)', dur: '10 à 15 min', but: 'Courir vite, transmettre le témoin, enchaîner sans temps mort.',
+    dispo: ['Par équipe, un couloir de 20 m : un plot de départ puis un plot tous les 5 m, la ligne d’arrivée 5 m après le dernier relayeur.', 'Un relayeur sur chaque plot ; le premier a le témoin (ou une balle).'],
+    consigne: 'Cours jusqu’au relayeur suivant et donne-lui le témoin dans la main. Le dernier franchit la ligne puis revient se placer en premier relayeur.',
+    vjeu: [['Témoin', ['témoin', 'balle', 'foulard']], ['Déplacement', ['course', 'pas chassés', 'course arrière', 'sauts à cloche-pied']], ['Distance entre relayeurs', ['4 m', '5 m', '6 m']]],
+    vreg: ['L’équipe qui gagne recule son premier relayeur d’un plot.', 'Le témoin tombe : on le ramasse et on repart de l’endroit de la chute.'],
+    defi: 'Faire 3 tours (chaque relayeur repasse en tête) en moins de 2 minutes.', secu: 'Couloirs séparés de 3 m ; on reste dans son couloir après avoir donné le témoin.',
+    schema: () => { const {pl, ar, tx, plot, C} = SV; let g = `<path d="M480 40V262" stroke="#fff" stroke-width="4"/>` + tx(480, 32, 'ARRIVÉE', 11);
+      [[95, C.b], [205, C.r]].forEach(([y, c]) => { [80, 180, 280, 380].forEach((x, i) => g += plot(x, y + 22) + pl(x, y, c, String(i + 1))); g += ar(92, y - 4, 168, y - 4, -6) + ar(392, y - 4, 486, y - 4, -6) + ar(486, y + 30, 84, y + 32, -14, C.ink, true); });
+      g += tx(80, 270, '0 m', 10.5) + tx(180, 270, '5 m', 10.5) + tx(280, 270, '10 m', 10.5) + tx(380, 270, '15 m', 10.5) + tx(480, 280, '20 m', 10.5) + tx(285, 150, 'le dernier revient en 1er relayeur', 10.5, C.g, 400);
+      return SV.svg(g, [SV.L.eleve, SV.L.autre, SV.L.plot, SV.L.fleche, [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Replacement']]); }}),
+  FI2({id: 'aq-hiphop', type: 'apq', t: 'Hip-hop statues', resume: 'On danse librement en musique ; au signal, Leehan montre une figure au tableau et tout le monde se fige dans la même posture.', cyc: ['mat', 'c2', 'c3', 'c4'], mats: ['aucun'], lieux: ['classe', 'salle', 'cour'], min: 3, sec: 180, n: 'Classe entière', dur: '3 min', but: 'Danser, bouger tout le corps, tenir l’équilibre et reproduire une posture.',
+    dispo: ['Les élèves dispersés dans l’espace, face au tableau ou à l’écran.', 'Le diaporama projeté : chronomètre et figure de Leehan.'],
+    consigne: 'Danse en musique. Au bip, regarde Leehan et fige-toi dans sa figure jusqu’au bip suivant !', ex: 'hiphop', dia: true,
+    vjeu: [['Musique', ['hip-hop lent', 'hip-hop rapide', 'sans musique, au clap']], ['Figure', ['montrée par Leehan', 'annoncée à l’oral', 'choisie par un élève']], ['Statue', ['5 s', '10 s', 'sur un pied']]],
+    vreg: ['Un élève bouge pendant la statue : il fait la figure suivante en premier, devant la classe.', 'Trop facile : statue sur un pied ou les yeux fermés.'],
+    defi: 'Tenir 5 statues de suite sans bouger.', schema: () => SCH2.zone()}),
+  FI2({id: 'sp-tirs', type: 'sport', t: 'Tirs au but en rotation', resume: 'Une colonne avec un ballon, un joueur sans ballon devant le but : le premier de la colonne lui passe, il tire. Le tireur récupère le ballon et rejoint la colonne, le passeur devient tireur.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'plots'], lieux: ['cour', 'gymnase'], min: 15, n: 'Groupes de 4 à 6 par but', dur: '10 à 15 min', but: 'Passer, contrôler, tirer, s’organiser en rotation.',
+    dispo: ['Un but (ou deux plots) ; une colonne à 10 m avec les ballons.', 'Un joueur sans ballon placé devant le but, à 5–6 m.'],
+    consigne: 'Le premier de la colonne passe au tireur, qui tire au but. Le tireur récupère le ballon et rejoint la colonne ; le passeur devient tireur.',
+    vjeu: [['Sport', ['football (pied)', 'handball (main)', 'basket (panier)']], ['Passe', ['au sol', 'à rebond', 'en l’air']], ['Tir', ['après un contrôle', 'en une touche', 'pied ou main faible']], ['Gardien', ['sans', 'un gardien qui tourne à chaque tir']]],
+    vreg: ['Le but est trop facile : on rétrécit le but avec deux plots ou on ajoute un gardien.', 'Les passes ratent : on rapproche la colonne.'],
+    defi: 'Marquer 10 buts en équipe en 3 minutes.', secu: 'On ne tire que quand le but est libre ; on récupère le ballon sur le côté, pas devant le but.',
+    schema: () => { const {pl, ar, tx, ball, plot, C} = SV; let g = `<rect x="490" y="110" width="20" height="80" fill="none" stroke="#fff" stroke-width="5"/>` + tx(500, 102, 'BUT', 11);
+      [110, 80, 50].forEach((x, i) => g += pl(x, 150, C.b, i === 0 ? 'P' : '') + ball(x + 4, 166)); g += pl(370, 150, C.r, 'T') + plot(140, 180);
+      g += ar(122, 146, 358, 142, -6, C.ink, true) + tx(240, 128, '1. passe', 10.5, C.g, 400) + ar(382, 150, 488, 150, 0, C.ink, true) + tx(440, 140, '2. tir', 10.5, C.g, 400) + ar(500, 200, 30, 200, -18) + tx(270, 262, '3. le tireur récupère et rejoint la colonne', 10.5, C.g, 400) + ar(116, 136, 360, 120, -14) + tx(240, 88, '4. le passeur devient tireur', 10.5, C.g, 400);
+      return SV.svg(g, [[pl(6, 0, C.b).replace(/r="10"/, 'r="7"'), 'Colonne (P = passeur)'], [pl(6, 0, C.r).replace(/r="10"/, 'r="7"'), 'Tireur'], [ball(6, 0), 'Ballon'], SV.L.fleche, [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Ballon']]); }}),
   /* --- défis coopération --- */
   FI2({id: 'cp-velo', type: 'coop', t: '1 heure de vélo dans la semaine', resume: 'Toute la classe cumule 1 heure de vélo (ou de vélo d’appartement) en une semaine.', cyc: ['c2', 'c3', 'c4'], mats: ['velo', 'chrono'], lieux: ['exterieur', 'cour'], min: 60, n: 'La classe', dur: '1 semaine', but: 'Coopérer pour un objectif commun, bouger hors de l’école.',
     dispo: ['Objectif de la classe : 60 minutes au total (ou plus selon l’effectif).', 'Une feuille de score affichée en classe ; chaque élève y note ses minutes.', 'À l’école, la cour sert de piste (vélo ou draisienne en maternelle).'], consigne: 'Fais du vélo et note tes minutes : tous ensemble, on atteint l’objectif de la classe.',
@@ -7368,13 +7434,15 @@ function quizPdf2(it){
 /* Fiche réponse générique (lisible par photo) : 20 questions maximum, A à D */
 const rPos = i => ({x: i < 10 ? 110 : 340, y: 210 + (i % 10) * 44});
 const rBub = (i, j) => { const p = rPos(i); return [p.x + 40 + j * 34, p.y]; };
-function reponsesPdf(it, group, count, d){
-  const pages = [];
-  for (let n = 1; n <= count; n++){
-    const id = ladNew({k: 'r', quiz: it.id, g: group, n, d});
-    const o = frameOps(id, 'Fiche réponse', `${it.t}${group ? ' · ' + group : ''} · feuille n° ${n}`);
+function reponsesPdf(it, group, count, d, people){
+  const pages = [], list = people && people.length ? people : null;
+  for (let n = 1; n <= (list ? list.length : count); n++){
+    const p = list && list[n - 1], g = p ? (group || pTeamName(p)) : group;
+    const id = ladNew(p ? {k: 'r', quiz: it.id, g, n, d, pid: p.id} : {k: 'r', quiz: it.id, g, n, d});
+    const o = frameOps(id, 'Fiche réponse', p ? `${it.t}${g ? ' · ' + g : ''}` : `${it.t}${group ? ' · ' + group : ''} · feuille n° ${n}`);
+    if (p) o.push(...nameBand(p.name));
     o.push(PD.txt(62, 130, 9.5, false, 'Noircis complètement UNE case par question avec un crayon foncé. Ne plie pas la feuille.', '0.2 0.2 0.2'));
-    o.push(PD.txt(62, 150, 10, false, 'Nom ou initiales (facultatif) : _______________________', '0.2 0.2 0.2'));
+    if (!p) o.push(PD.txt(62, 150, 10, false, 'Nom ou initiales (facultatif) : _______________________', '0.2 0.2 0.2'));
     it.qs.forEach((q, i) => { const p = rPos(i); o.push(PD.txt(p.x, p.y + 4, 11, true, (i + 1) + '.')); q.c.forEach((c, j) => { const [bx, by] = rBub(i, j); o.push('0 0 0 RG 1 w', PD.circ(bx, by, BR), PD.txt(bx - 3.4, by + 3.6, 8.5, false, ABCD[j], '0.55 0.55 0.55')); }); });
     o.push(PD.txt(62, PH - 20, 7.5, false, footer(), '0.5 0.5 0.5'));
     pages.push(o);
@@ -7386,13 +7454,14 @@ function readR(meta, S){
   return {kind: 'r', ans: Qz.qs.map((q, i) => pickOne(q.c.map((c, j) => { const [x, y] = rBub(i, j); return S(x, y, BR * .55); })))};
 }
 /* Feuille de mesures anonyme (3 chiffres par ligne) */
-function mesuresPdf(it, group, count, d){
-  const pages = [];
-  for (let s = 0; s < count; s += STEP_ROWS){
-    const nb = Math.min(STEP_ROWS, count - s), id = ladNew({k: 'm', test: it.id, g: group, d, n0: s + 1, c: nb});
-    const o = frameOps(id, it.t, `${group ? group + ' · ' : ''}${d.split('-').reverse().join('/')} · anonyme : un numéro par élève · unité : ${it.unite}`);
+function mesuresPdf(it, group, count, d, people){
+  const pages = [], list = people && people.length ? people.slice().sort((a, b) => byName(a.name, b.name)) : null, tot = list ? list.length : count;
+  for (let s = 0; s < tot; s += STEP_ROWS){
+    const nb = Math.min(STEP_ROWS, tot - s), chunk = list ? list.slice(s, s + nb) : null;
+    const id = ladNew(chunk ? {k: 'm', test: it.id, g: group, d, n0: s + 1, c: nb, p: chunk.map(p => p.id)} : {k: 'm', test: it.id, g: group, d, n0: s + 1, c: nb});
+    const o = frameOps(id, it.t, `${group ? group + ' · ' : ''}${d.split('-').reverse().join('/')} · ${chunk ? '' : 'anonyme : un numéro par élève · '}unité : ${it.unite}`);
     ['Centaines', 'Dizaines', 'Unités'].forEach((h, g) => { o.push(PD.txt(stepBubX(g, 0) - 4, 140, 8, true, h)); for (let k = 0; k < 10; k++) o.push(PD.txt(stepBubX(g, k) - 2.2, 154, 7, false, String(k), '0.4 0.4 0.4')); });
-    for (let i = 0; i < nb; i++){ const y = stepRowY(i); o.push('0.85 0.85 0.85 RG 0.5 w', `40 ${pdfNum(PH - y - 13)} m ${pdfNum(PW - 40)} ${pdfNum(PH - y - 13)} l S`, '0 0 0 RG 0.8 w', PD.txt(48, y + 3, 10, true, 'Élève n° ' + (s + i + 1)));
+    for (let i = 0; i < nb; i++){ const y = stepRowY(i); o.push('0.85 0.85 0.85 RG 0.5 w', `40 ${pdfNum(PH - y - 13)} m ${pdfNum(PW - 40)} ${pdfNum(PH - y - 13)} l S`, '0 0 0 RG 0.8 w', PD.txt(44, y + 3, chunk ? 9.5 : 10, true, chunk ? (chunk[i].name.length > 22 ? chunk[i].name.slice(0, 21) + '…' : chunk[i].name) : 'Élève n° ' + (s + i + 1)));
       for (let g = 0; g < 3; g++) for (let k = 0; k < 10; k++) o.push(PD.circ(stepBubX(g, k), y, 4.4)); }
     o.push(PD.txt(62, PH - 20, 7.5, false, footer(), '0.5 0.5 0.5'));
     pages.push(o);
@@ -7402,7 +7471,7 @@ function mesuresPdf(it, group, count, d){
 function readM(meta, S){
   const rows = Array.from({length: meta.c || 0}, (_, i) => { const y = stepRowY(i), dg = [0, 1, 2].map(g => pickOne(Array.from({length: 10}, (_, k) => S(stepBubX(g, k), y, 2.8))));
     const val = dg.every(x => x.v == null) ? null : dg.reduce((s2, x, g) => s2 + (x.v || 0) * [100, 10, 1][g], 0);
-    return {n: (meta.n0 || 1) + i, val, st: dg.every(x => x.st === 'vide') ? 'vide' : dg.some(x => x.st !== 'ok') ? 'doute' : 'ok'}; });
+    return {n: (meta.n0 || 1) + i, pid: meta.p ? meta.p[i] : undefined, val, st: dg.every(x => x.st === 'vide') ? 'vide' : dg.some(x => x.st !== 'ok') ? 'doute' : 'ok'}; });
   return {kind: 'm', rows: rows.filter(r => r.st !== 'vide')};
 }
 function testHTML(it){
@@ -7437,7 +7506,8 @@ function viewQuizLib(th){
 }
 function quizPrintPanel(th){
   const z = ui.hq, sel = (ui.lb['q-' + th] || {}).sel; if (!z.date) z.date = todayISO();
-  return `<section class="panel" style="margin-top:14px"><h2>Préparer les fiches réponses</h2><div class="fgrid"><label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre de fiches<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label><label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
+  return `<section class="panel" style="margin-top:14px"><h2>Préparer les fiches réponses</h2><div class="fgrid"><label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
+  ${whoPicker('quiz', {anon: true, anonFields: `<div class="fgrid"><label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre de fiches<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label></div>`})}
   <datalist id="lad-groups">${state.teams.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
   <p class="muted" style="font-size:12.5px">Le bouton « Fiches réponses (PDF) » de la fiche sélectionnée utilise ces réglages. Chaque fiche porte un code : elle ne peut être lue que dans cette école.</p>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>`;
 }
@@ -7446,45 +7516,52 @@ function viewCompil(th){
   const z = ui.hq; if (!z.quizPicked || !quizzes.some(q => q.id === z.quiz)) z.quiz = (quizzes.find(q => res.some(r => r.quiz === q.id)) || quizzes[0] || {}).id;
   const Qz = libItem(z.quiz), R = res.filter(r => r.quiz === z.quiz), groups = [...new Set(R.map(r => r.g))].sort(), RG = R.filter(r => !z.cg || r.g === (z.cg === '__none' ? '' : z.cg));
   const avg = RG.length ? RG.reduce((s2, r) => s2 + r.score, 0) / RG.length : 0;
-  return `<p class="muted lbintro">Sélectionnez une ou plusieurs photos de fiches réponses : elles sont lues sur cet appareil, puis vous vérifiez et enregistrez. Les résultats sont anonymes (groupe et numéro de feuille).</p>
+  return `<p class="muted lbintro">Sélectionnez une ou plusieurs photos de fiches réponses : elles sont lues sur cet appareil, puis vous vérifiez et enregistrez. Chaque réponse est rattachée à l’élève dont le nom figure sur la fiche (ou au numéro de feuille pour une fiche anonyme).</p>
   ${ladDropZone()}
   <section class="panel"><h2>Résultats</h2><div class="fgrid"><label class="fl2">Quiz<select class="in" data-hqk="quiz">${quizzes.map(q => `<option value="${q.id}" ${z.quiz === q.id ? 'selected' : ''}>${esc(q.t)} (${res.filter(r => r.quiz === q.id).length})</option>`).join('')}</select></label>
   <label class="fl2">Groupe<select class="in" data-hqk="cg"><option value="">Tous</option>${groups.map(g => `<option value="${esc(g || '__none')}" ${z.cg === (g || '__none') ? 'selected' : ''}>${esc(g || 'Sans groupe')}</option>`).join('')}</select></label></div>
   ${RG.length && Qz ? `<div class="kpis"><div class="kpi" style="--c:#14A38B"><b>${RG.length}</b><span>fiches lues</span></div><div class="kpi" style="--c:#1E4FD8"><b>${avg.toFixed(1)} / ${Qz.qs.length}</b><span>score moyen</span></div><div class="kpi" style="--c:#F5B700"><b>${Math.round(RG.filter(r => r.score >= Qz.qs.length / 2).length / RG.length * 100)} %</b><span>au moins la moitié juste</span></div></div>
   ${Qz.qs.map((q, i) => { const v = RG.filter(r => r.a[i] != null), ok = v.filter(r => r.a[i] === q.a).length, p = v.length ? Math.round(ok / v.length * 100) : 0; return `<div class="sbar"><span class="sl">${i + 1}. ${esc(q.q.length > 60 ? q.q.slice(0, 58) + '…' : q.q)}</span><span class="st"><i style="width:${p}%;background:${p >= 70 ? '#14A38B' : p >= 40 ? '#F5B700' : '#E5486B'}"></i></span><span class="sv">${p} % juste</span></div>`; }).join('')}
+  ${RG.some(r => r.pid) ? `<h3>Résultats par élève</h3><table class="tbl"><tr><th>Élève</th><th>Groupe</th><th>Date</th><th>Score</th></tr>${RG.filter(r => r.pid).sort((a, b) => byName(pName(a.pid), pName(b.pid))).map(r => `<tr><td>${esc(pName(r.pid) || 'élève supprimé')}</td><td>${esc(r.g)}</td><td>${r.d.split('-').reverse().join('/')}</td><td><b>${r.score}</b> / ${Qz.qs.length}</td></tr>`).join('')}</table>` : ''}
   <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="hq-csv">Export détaillé (CSV)</button></div>` : '<div class="empty"><strong>Aucune fiche lue pour ce quiz</strong>Ajoutez des photos de fiches réponses ci-dessus.</div>'}</section>`;
 }
 function csvQuiz(){
   const z = ui.hq, Qz = libItem(z.quiz), R = ((state.prog && state.prog.quizres) || []).filter(r => r.quiz === z.quiz && (!z.cg || r.g === z.cg)), q = s2 => '"' + String(s2).replace(/"/g, '""') + '"';
-  return '\ufeff' + [['date', 'groupe', 'feuille', 'score', ...Qz.qs.map((_, i) => 'Q' + (i + 1)), ...Qz.qs.map((_, i) => 'Q' + (i + 1) + ' juste')].map(q).join(';'), ...R.map(r => [r.d, r.g, r.n, r.score, ...r.a.map(v => v == null ? '' : ABCD[v]), ...r.a.map((v, i) => v === Qz.qs[i].a ? 1 : 0)].map(q).join(';'))].join('\r\n');
+  return '\ufeff' + [['date', 'groupe', 'élève', 'feuille', 'score', ...Qz.qs.map((_, i) => 'Q' + (i + 1)), ...Qz.qs.map((_, i) => 'Q' + (i + 1) + ' juste')].map(q).join(';'), ...R.map(r => [r.d, r.g, pName(r.pid), r.n, r.score, ...r.a.map(v => v == null ? '' : ABCD[v]), ...r.a.map((v, i) => v === Qz.qs[i].a ? 1 : 0)].map(q).join(';'))].join('\r\n');
 }
 function viewTestsRes(){
   const M = (state.prog && state.prog.mesures) || [], tests = LIB.filter(x => x.type === 'test' && x.kind === 'mesure');
   const blocks = tests.map(t => { const rows = M.filter(m => m.test === t.id); if (!rows.length) return ''; const byG = {}; rows.forEach(r => (byG[r.g || 'Sans groupe'] = byG[r.g || 'Sans groupe'] || []).push(...r.vals));
-    return `<h3>${esc(t.t)}</h3><table class="tbl"><tr><th>Groupe</th><th>Élèves</th><th>Moyenne</th><th>Min</th><th>Max</th></tr>${Object.entries(byG).map(([g, v]) => `<tr><td>${esc(g)}</td><td>${v.length}</td><td>${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)} ${esc(t.unite)}</td><td>${Math.min(...v)}</td><td>${Math.max(...v)}</td></tr>`).join('')}</table>`; }).join('');
+    const per = {}; rows.filter(r => r.p).forEach(r => r.p.forEach((pid, i) => { if (pid && r.vals[i] != null) per[pid] = {v: r.vals[i], d: r.d, g: r.g}; }));
+    const perT = Object.keys(per).length ? `<details open><summary>Par élève (dernière mesure)</summary><table class="tbl"><tr><th>Élève</th><th>Groupe</th><th>Date</th><th>Résultat</th></tr>${Object.entries(per).sort((a, b) => byName(pName(a[0]), pName(b[0]))).map(([pid, x]) => `<tr><td>${esc(pName(pid) || 'élève supprimé')}</td><td>${esc(x.g || pTeamName(pById(pid) || {}))}</td><td>${x.d.split('-').reverse().join('/')}</td><td><b>${x.v}</b> ${esc(t.unite)}</td></tr>`).join('')}</table></details>` : '';
+    return `<h3>${esc(t.t)}</h3>${perT}<table class="tbl"><tr><th>Groupe</th><th>Élèves</th><th>Moyenne</th><th>Min</th><th>Max</th></tr>${Object.entries(byG).map(([g, v]) => `<tr><td>${esc(g)}</td><td>${v.length}</td><td>${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)} ${esc(t.unite)}</td><td>${Math.min(...v)}</td><td>${Math.max(...v)}</td></tr>`).join('')}</table>`; }).join('');
   ui.lad.sq = ui.lad.sq || 'sed';
-  return viewStats() + `<section class="panel"><h2>Tests physiques (anonymes)</h2>${blocks || '<p class="muted">Aucun résultat de test physique pour l’instant.</p>'}</section>`;
+  const TL = testsList().filter(r => r.pid && r.q === ui.lad.sq), Qs = QUESTIONNAIRES[ui.lad.sq];
+  const perQ = TL.length ? `<section class="panel"><h2>Réponses par élève · ${esc(Qs.t)}</h2><div style="overflow:auto"><table class="tbl"><tr><th>Élève</th><th>Date</th>${Qs.qs.map((_, i) => `<th>Q${i + 1}</th>`).join('')}</tr>${TL.slice().sort((a, b) => byName(pName(a.pid), pName(b.pid))).map(r => `<tr><td>${esc(pName(r.pid) || 'élève supprimé')}</td><td>${r.d.split('-').reverse().join('/')}</td>${Qs.qs.map((q, i) => `<td>${r.a[i] == null ? '—' : esc(q[1][r.a[i]])}</td>`).join('')}</tr>`).join('')}</table></div></section>` : '';
+  return viewStats() + perQ + `<section class="panel"><h2>Tests physiques</h2>${blocks || '<p class="muted">Aucun résultat de test physique pour l’instant.</p>'}</section>`;
 }
 function viewTestsImp(){
   const tests = LIB.filter(x => x.type === 'test'), z = ui.hq; if (!z.date) z.date = todayISO(); z.test = z.test || tests[0].id;
   return `<section class="panel"><h2>Imprimer des feuilles de test</h2><div class="fgrid"><label class="fl2">Test<select class="in" data-hqk="test">${tests.map(t => `<option value="${t.id}" ${z.test === t.id ? 'selected' : ''}>${esc(t.t)}</option>`).join('')}</select></label>
-  <label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre d’élèves<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label><label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
+  <label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
   <datalist id="lad-groups">${state.teams.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
+  <h3 style="margin:14px 0 6px">Élèves</h3>${whoPicker('test', Object.assign({anon: true, anonFields: `<div class="fgrid"><label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre d’élèves<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label></div>`}, (libItem(z.test) || {}).kind === 'mesure' ? {per: STEP_ROWS} : {}))}
   <div class="row" style="margin-top:10px"><button class="btn gold" data-act="ts-pdf" data-id="${z.test}" ${canWrite ? '' : 'disabled'}>Créer le PDF</button></div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>${ladDropZone()}`;
 }
 /* Données physio : saisie anonyme par groupe */
 ui.phy = {test: '', g: '', d: '', vals: '', msg: ''};
 function viewPhysio(){
   const z = ui.phy, tests = LIB.filter(x => x.type === 'test' && x.kind === 'mesure'); z.test = z.test || (tests[0] || {}).id; if (!z.d) z.d = todayISO();
-  return `<div class="f1note"><b>Données anonymes.</b> Les mesures physiologiques et les résultats des tests sont des données de santé : elles sont enregistrées <b>sans nom</b>, par groupe, pour produire des statistiques. Rien n’est rattaché au profil d’un élève.</div>
+  return `<div class="f1note"><b>Données sensibles.</b> Les mesures et résultats de tests rattachés à un élève ne sont visibles que des encadrants de l’école (jamais des élèves ni des parents). Informez les familles ; cochez « anonymes » pour des statistiques sans nom.</div>
   <section class="panel"><h2>Saisir des résultats</h2><div class="fgrid"><label class="fl2">Test ou mesure<select class="in" data-phyk="test">${tests.map(t => `<option value="${t.id}" ${z.test === t.id ? 'selected' : ''}>${esc(t.t)}</option>`).join('')}</select></label>
   <label class="fl2">Groupe<input class="in" data-phyk="g" maxlength="40" value="${esc(z.g)}" list="lad-groups"></label><label class="fl2">Date<input class="in" type="date" data-phyk="d" value="${esc(z.d)}"></label></div>
   <datalist id="lad-groups">${state.teams.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
-  <label class="fl2" style="display:block;margin-top:8px">Valeurs (une par élève, séparées par des espaces ou des retours à la ligne)<textarea class="in" rows="3" data-phyk="vals" placeholder="45 62 38 71 …">${esc(z.vals)}</textarea></label>
+  <h3 style="margin:14px 0 6px">Élèves</h3>${whoPicker('phy', {anon: true, anonFields: `<label class="fl2" style="display:block;margin-top:8px">Valeurs (une par élève, séparées par des espaces ou des retours à la ligne)<textarea class="in" rows="3" data-phyk="vals" placeholder="45 62 38 71 …">${esc(z.vals)}</textarea></label>`})}
+  ${whoState('phy').anon ? '' : `<div class="dfman">${whoSel('phy').map(p => `<label>${esc(p.name)} <input class="in num" data-phyv="${p.id}" inputmode="decimal" value="${esc((z.pv || {})[p.id] || '')}" style="width:80px"></label>`).join('')}</div>`}
   <div class="row" style="margin-top:8px"><button class="btn gold" data-act="phy-save" ${canWrite ? '' : 'disabled'}>Enregistrer</button><button class="btn ghost" data-act="tab" data-tab="h-tests-imp">Imprimer des feuilles à lecture automatique</button></div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>${viewTestsRes().replace(/^[\s\S]*?(<section class="panel"><h2>Tests physiques)/, '$1')}`;
 }
 Object.assign(KIT_VIEWS, {
-  'h-tests': () => viewLibrary('h-tests', {types: ['test'], intro: 'Bibliothèque de tests : questionnaires et tests physiques. Les résultats sont <b>anonymes</b>, par groupe.'}),
+  'h-tests': () => viewLibrary('h-tests', {types: ['test'], intro: 'Bibliothèque de tests : questionnaires et tests physiques. Feuilles nominatives (une par élève sélectionné, son nom en haut) ou anonymes.'}),
   'h-tests-imp': viewTestsImp, 'h-tests-res': viewTestsRes, 'm-physio': viewPhysio
 });
 for (const th of Object.keys(H_THEMES)){
@@ -7495,21 +7572,160 @@ for (const th of Object.keys(H_THEMES)){
 document.addEventListener('change', e => {
   const t = e.target; if (!t || !t.dataset) return;
   if (t.dataset.hqk){ if (t.dataset.hqk === 'quiz') ui.hq.quizPicked = true; ui.hq[t.dataset.hqk] = t.dataset.hqk === 'count' ? Math.max(1, Math.min(60, +t.value || 1)) : t.value; render(); }
+  else if (t.dataset.phyv){ ui.phy.pv = ui.phy.pv || {}; ui.phy.pv[t.dataset.phyv] = t.value; }
   else if (t.dataset.phyk){ ui.phy[t.dataset.phyk] = t.value; if (t.tagName === 'SELECT') render(); }
 });
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset, z = ui.hq;
   switch (d.act){
     case 'lq-pdf': { const it = libItem(d.id); await downloadBlob('quiz-' + fileSlug(it.t) + '.pdf', quizPdf2(it)); break; }
-    case 'qz-rep': { if (!canWrite){ z.msg = 'Lecture seule.'; render(); break; } const it = libItem(d.id); const b = reponsesPdf(it, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('fiches-reponses-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; render(); break; }
-    case 'ts-pdf': { if (!canWrite) break; const it = libItem(d.id);
-      if (it.kind === 'qcm'){ const b = questionnairePdf(it.q, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
-      else { const b = mesuresPdf(it, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
+    case 'qz-rep': { if (!canWrite){ z.msg = 'Lecture seule.'; render(); break; } const it = libItem(d.id); const W = whoState('quiz'); if (!W.anon && !whoSel('quiz').length){ z.msg = 'Sélectionnez au moins un élève.'; render(); break; }
+      const b = W.anon ? reponsesPdf(it, z.group.trim(), z.count, z.date || todayISO()) : reponsesPdf(it, whoGroup('quiz'), 0, z.date || todayISO(), whoSel('quiz')); touch(); z.msg = await downloadBlob('fiches-reponses-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; render(); break; }
+    case 'ts-pdf': { if (!canWrite) break; const it = libItem(d.id), W = whoState('test'), ppl = W.anon ? null : whoSel('test'), grp = W.anon ? z.group.trim() : whoGroup('test');
+      if (ppl && !ppl.length){ z.msg = 'Sélectionnez au moins un élève.'; render(); break; }
+      if (it.kind === 'qcm'){ const b = questionnairePdf(it.q, grp, z.count, z.date || todayISO(), ppl); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
+      else { const b = mesuresPdf(it, grp, z.count, z.date || todayISO(), ppl); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
       render(); break; }
     case 'hq-csv': await downloadBlob('resultats-' + fileSlug((libItem(z.quiz) || {}).t || 'quiz') + '.csv', new Blob([csvQuiz()], {type: 'text/csv'})); break;
-    case 'phy-save': { if (!canWrite) break; const p = ui.phy, vals = p.vals.split(/[\s;,]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => isFinite(x) && x >= 0 && x < 100000);
+    case 'phy-save': { if (!canWrite) break; const p = ui.phy;
+      if (!whoState('phy').anon){ const ent = whoSel('phy').map(x => [x.id, parseFloat(String((p.pv || {})[x.id] || '').replace(',', '.'))]).filter(([, v]) => isFinite(v) && v >= 0 && v < 100000);
+        if (!ent.length){ p.msg = 'Aucune valeur.'; render(); break; } state.prog = state.prog || {}; state.prog.mesures = (state.prog.mesures || []).concat([{test: p.test, g: whoGroup('phy'), d: p.d, vals: ent.map(e => e[1]), p: ent.map(e => e[0])}]); touch(); p.pv = {}; p.msg = ent.length + ' résultat(s) enregistré(s).'; render(); break; }
+      const vals = p.vals.split(/[\s;,]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => isFinite(x) && x >= 0 && x < 100000);
       if (!vals.length){ p.msg = 'Aucune valeur.'; render(); break; } state.prog = state.prog || {}; state.prog.mesures = (state.prog.mesures || []).concat([{test: p.test, g: p.g.trim(), d: p.d, vals}]); touch(); p.vals = ''; p.msg = vals.length + ' valeur(s) enregistrée(s), sans nom.'; render(); break; }
   }
+});
+
+/* =====================================================================
+   Sédentarité : jeux de 2 minutes en classe (diaporama + chronomètre)
+   et bibliothèque de vidéos routine
+   ===================================================================== */
+LIB_TYPES.jsed = 'Jeu contre la sédentarité';
+const LEE = n => 'img/leehan/' + n + '.webp';
+const JS = (o) => FI2(Object.assign({type: 'jsed', img: 'accueil', cyc: ['c2', 'c3', 'c4'], mats: ['aucun'], lieux: ['classe'], min: 2, dur: '2 min', sec: 120, schema: () => SCH2.classe({pairs: true})}, o));
+LIB.push(
+  JS({id: 'js-mime', img: 'boxe', t: 'Le mime en miroir', n: 'Binômes', resume: 'Par deux, l’un mime une action, l’autre la reproduit en miroir. On échange à la moitié.', but: 'Se lever, bouger tout le corps, se concentrer.',
+    dispo: ['Par deux, debout face à face entre les tables, chaise rentrée.', 'A mime, B est le miroir ; on échange au signal.'],
+    consigne: 'A mime une action, B la refait en miroir au même moment.', swap: 60, swapTxt: 'On échange les rôles !',
+    vjeu: [['Actions', ['se brosser les dents', 'jouer de la guitare', 'nager', 'grimper à une échelle', 'faire du vélo']], ['Vitesse', ['au ralenti', 'normale', 'en accéléré']]],
+    vreg: ['Le miroir décroche : A ralentit.', 'Binôme très à l’aise : B doit deviner l’action à la fin.'], defi: 'Faire deviner 3 actions à son camarade en 2 minutes.'}),
+  JS({id: 'js-assisdebout', img: 'squat', t: 'Assis-debout à l’envers', n: 'Binômes', resume: 'L’enseignant annonce « assis » ou « debout » : A obéit, B fait l’inverse. On échange à la moitié.', but: 'Se lever souvent, renforcer les jambes, être attentif.',
+    dispo: ['Par deux, chacun devant sa chaise.', 'A obéit, B fait l’inverse.'],
+    consigne: '« Assis » ou « debout » : A obéit, B fait le contraire !', swap: 60, swapTxt: 'On échange : A fait l’inverse !',
+    vjeu: [['Annonces', ['assis / debout', 'debout sur un pied', 'accroupi']], ['Rythme', ['lent', 'rapide', 'pièges : « assis… pas encore ! »']]],
+    vreg: ['Trop facile : on enchaîne plus vite.', 'Fatigue : on alterne avec « bras en l’air ».'], defi: 'Aucune erreur dans le binôme pendant 30 secondes.'}),
+  JS({id: 'js-jacques', img: 'soleil', t: 'Jacques a dit express', n: 'Classe entière', resume: 'Chacun debout à sa place : on ne fait le geste que si « Jacques a dit ».', but: 'Bouger et rester attentif.',
+    dispo: ['Chaque élève debout à côté de sa chaise.', 'L’enseignant (ou un élève) est Jacques.'],
+    consigne: 'Fais le geste seulement si tu entends « Jacques a dit ».', schema: () => SCH2.classe(),
+    vjeu: [['Gestes', ['toucher ses pieds', 'sauter sur place', 'tourner sur soi', 'se mettre en chaise contre le mur']], ['Meneur', ['l’enseignant', 'un élève']]],
+    vreg: ['Un élève se trompe : il fait 3 sauts et continue.', 'Trop facile : deux consignes à la fois.'], defi: 'Toute la classe sans erreur pendant 5 consignes.'}),
+  JS({id: 'js-chifoumi', img: 'squat', t: 'Chifoumi des postures', n: 'Binômes', resume: 'Pierre-feuille-ciseaux avec tout le corps : accroupi, bras écartés ou fente.', but: 'Se lever, renforcer les jambes, s’amuser.',
+    dispo: ['Par deux, face à face entre les tables.', 'Pierre = accroupi · Feuille = debout bras écartés · Ciseaux = fente avant.'],
+    consigne: '1, 2, 3 : prends ta posture ! Le gagnant marque 1 point.',
+    vjeu: [['Postures', ['pierre : accroupi', 'feuille : bras écartés', 'ciseaux : fente avant']], ['Formule', ['en 3 points', 'le perdant fait 3 sauts', 'on change de partenaire']]],
+    vreg: ['Fente difficile : ciseaux = jambes écartées.', 'Bruit : on joue en silence, résultat avec les doigts.'], defi: 'Gagner 5 manches avant la fin du chrono.'}),
+  JS({id: 'js-devine', img: 'boxe', t: 'Devine mon sport', n: 'Binômes', resume: 'Par deux : l’un mime un sport, l’autre devine. On échange à chaque bonne réponse.', but: 'Bouger, découvrir des sports, coopérer.',
+    dispo: ['Par deux, debout entre les tables.', 'Le mime n’a pas le droit de parler.'],
+    consigne: 'Mime un sport sans parler : ton camarade doit le deviner !',
+    vjeu: [['Sports', ['tennis', 'natation', 'basket', 'ski', 'boxe', 'tir à l’arc']], ['Aide', ['aucune', 'première lettre', 'catégorie (balle, eau, neige…)']]],
+    vreg: ['Mime trop difficile : on donne la catégorie.', 'Binôme rapide : sports moins connus.'], defi: 'Faire deviner 4 sports en 2 minutes.'}),
+  JS({id: 'js-chaine', img: 'etoile', t: 'La chaîne des gestes', n: 'Classe entière', resume: 'Chaque rang ajoute un geste à la suite ; toute la classe refait toute la chaîne.', but: 'Bouger et mémoriser.',
+    dispo: ['Tout le monde debout à sa place.', 'On ajoute un geste par rang ou par table.'],
+    consigne: 'Refais toute la chaîne de gestes, puis ajoute le tien !', schema: () => SCH2.classe(),
+    vjeu: [['Gestes', ['clap', 'saut', 'tour sur soi', 'toucher le sol', 'bras en l’air']], ['Ordre', ['par rang', 'par table', 'au hasard']]],
+    vreg: ['Chaîne trop longue : on recommence à 1 geste.', 'Trop facile : on accélère.'], defi: 'Une chaîne de 8 gestes sans erreur.'})
+);
+
+/* Exemples affichés dans le diaporama */
+const CASCADE = ['The little cat is sleeping on the red sofa.', 'I like to play football with my friends after school.', 'My sister has got a blue bike and a green kite.', 'Today it is sunny so we can play outside.', 'We drink water and eat an apple at break time.', 'The big dog runs fast in the park every morning.', 'On Monday I go to the swimming pool with my class.', 'Can you jump, turn and touch your toes?'];
+const STATUES = [['Sun', 'le soleil', 'bras grands ouverts', 'soleil'], ['Star', 'l’étoile', 'bras et jambes écartés', 'etoile'], ['Bird', 'l’oiseau', 'sur un pied, bras en ailes', 'equilibre'], ['Boxer', 'le boxeur', 'poings en garde, un coup devant', 'boxe'], ['Runner', 'le coureur', 'genou levé, bras qui courent', 'genou'], ['Chair', 'la chaise', 'jambes fléchies, bras devant', 'squat'], ['Statue', 'la statue', 'immobile, bras le long du corps', 'neutre'], ['Hello', 'bonjour', 'mains ouvertes, sourire', 'accueil']];
+const HIPHOP = [['Freeze étoile', 'bras et jambes écartés', 'etoile'], ['Le boxeur', 'poing en avant, l’autre en garde', 'boxe'], ['Knee up', 'genou levé, bras qui swinguent', 'genou'], ['Le flamant', 'sur un pied, bras à l’horizontale', 'equilibre'], ['Low freeze', 'jambes fléchies, bras devant', 'squat'], ['Sunshine', 'bras grands ouverts', 'soleil'], ['Le salut', 'mains ouvertes vers le public', 'accueil'], ['La pose', 'droit comme un robot', 'neutre']];
+LIB.push(
+  JS({id: 'js-cascade', img: 'accueil', t: 'Lecture en cascade', n: 'Classe entière', cyc: ['c2', 'c3', 'c4'], resume: 'Une phrase en anglais s’affiche : chaque élève lit un mot à son tour, dans l’ordre des places, en se levant.', but: 'Se lever souvent, lire en anglais, être attentif à son tour.',
+    dispo: ['Les élèves assis à leur place ; l’ordre de passage suit les places (rang par rang).', 'La phrase en anglais est projetée au tableau.'],
+    consigne: 'À ton tour, lève-toi, lis UN mot de la phrase et rassieds-toi.', ex: 'cascade', schema: () => SCH2.classe(),
+    vjeu: [['Sens', ['dans l’ordre des places', 'à l’envers', 'un rang sur deux']], ['Phrase', ['courte', 'longue', 'question']], ['Mouvement', ['se lever', 'se lever et lever les bras', 'se lever et tourner sur soi']]],
+    vreg: ['Un élève hésite : son voisin l’aide à voix basse.', 'Trop facile : on accélère, ou on lit la phrase à l’envers.'], defi: 'Lire 3 phrases sans erreur et sans pause.'}),
+  JS({id: 'js-statue', img: 'soleil', t: 'Statues en anglais', n: 'Classe entière', cyc: ['c2', 'c3', 'c4'], resume: 'Jacques a dit en anglais : un mot s’affiche (Sun, Bird, Star…), on prend la posture. Une erreur = un point perdu, mais on continue.', but: 'Bouger, apprendre du vocabulaire anglais, être attentif.',
+    dispo: ['Chaque élève debout à côté de sa chaise.', 'Le mot et la posture s’affichent au tableau ; l’enseignant dit « Simon says… ».'],
+    consigne: '« Simon says » + le mot : prends la posture ! Sans « Simon says », ne bouge pas.', ex: 'statue', schema: () => SCH2.classe(),
+    vjeu: [['Mots', ['Sun', 'Star', 'Bird', 'Boxer', 'Runner', 'Chair', 'Statue']], ['Aide', ['mot + image', 'mot seul', 'mot dit à l’oral seulement']], ['Rythme', ['lent', 'rapide']]],
+    vreg: ['Un élève se trompe : il perd un point mais continue à jouer.', 'Trop facile : l’image disparaît, il ne reste que le mot.'], defi: 'Terminer le jeu en ayant perdu moins de 2 points.'}),
+  JS({id: 'js-buzz', img: 'genou', t: 'Le chiffre buzz', n: 'Classe entière', cyc: ['c2', 'c3', 'c4'], resume: 'Chacun à son tour se lève et dit le nombre suivant ; à la place du chiffre buzz ou de ses multiples, on dit « BUZZ ! ».', but: 'Se lever, compter, réviser les tables de multiplication.',
+    dispo: ['Les élèves assis à leur place ; l’ordre de passage suit les places.', 'Le chiffre buzz est affiché au tableau.'],
+    consigne: 'À ton tour, lève-toi et dis le nombre suivant. Multiple du chiffre buzz ? Dis « BUZZ ! »', ex: 'buzz', schema: () => SCH2.classe(),
+    vjeu: [['Chiffre buzz', ['2', '3', '4', '5', '10']], ['Règle', ['multiples seulement', 'multiples ou nombres qui contiennent le chiffre', 'en anglais']], ['Sens', ['en montant', 'en descendant depuis 50']]],
+    vreg: ['Erreur : on recommence à 1 depuis l’élève suivant.', 'Trop facile : deux chiffres buzz à la fois.'], defi: 'Arriver jusqu’à 40 sans erreur.'})
+);
+/* ---------- Diaporama plein écran avec chronomètre (personnage Leehan) ---------- */
+ui.dia = null; let diaT = null;
+const diaList = () => { const cur = ui.dia && libItem(ui.dia.id), ty = cur ? cur.type : 'jsed'; return LIB.filter(x => x.type === ty && (ty === 'jsed' || x.dia) && (!OFFLINE || offList().includes(x.id))); };
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const D5IMG = {gainage: 'squat', squats: 'squat', chaise: 'squat', fentes: 'genou', pont: 'squat', pompes: 'boxe', flamant: 'equilibre', arbre: 'equilibre', ligne: 'equilibre', yeux: 'equilibre', avion: 'equilibre', sauts: 'etoile', genoux: 'genou', corde: 'etoile', pieds: 'neutre', chat: 'neutre', papillon: 'accueil'};
+function diaBip(f, ms){ try { const A = window.AudioContext || window.webkitAudioContext, a = diaBip.a = diaBip.a || new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); setTimeout(() => o.stop(), ms); } catch(e){} }
+const diaItem = () => ui.dia && (ui.dia.virt || libItem(ui.dia.id));
+function diaOpen(id, virt){ const it = virt || libItem(id); if (!it) return; clearInterval(diaT); ui.dia = {id, virt: virt || null, left: it.sec || 120, run: false, k: 0, buzz: 5}; diaDraw(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+/* Diaporama du défi du jour (agenda de l'accueil) */
+function diaDefi(d){ const e = (typeof defisDuJour === 'function' && defisDuJour(d)) || (ui.cal && calPlan(ui.cal).find(x => x.d === d)); if (!e) return;
+  diaOpen('defi-' + d, {t: e.x ? e.x.t : e.s.t, tag: 'Défi du jour · ' + (d === todayISO() ? 'aujourd’hui' : dayLabel(d).replace(/ \d{4}$/, '')), consigne: e.x ? e.x.dose : e.s.txt, sec: e.x ? 300 : 0, img: e.x ? (D5IMG[e.x.id] || 'accueil') : 'accueil', sante: e.x && e.s ? e.s : null}); }
+function diaClose(){ clearInterval(diaT); ui.dia = null; const el = $('#dia'); if (el) el.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+function diaEx(it, z){
+  if (it.ex === 'cascade'){ const ph = CASCADE[z.k % CASCADE.length].split(' ');
+    return {img: it.img, html: `<div class="dia-ex dia-cascade">${ph.map((w, i) => `<span><small>${i + 1}</small>${esc(w)}</span>`).join('')}</div>`, next: 'Phrase suivante'}; }
+  if (it.ex === 'statue'){ const s = STATUES[z.k % STATUES.length];
+    return {img: s[3], html: `<div class="dia-ex dia-statue"><b lang="en">${esc(s[0])}</b><span>${esc(s[1])} · ${esc(s[2])}</span></div>`, next: 'Mot suivant'}; }
+  if (it.ex === 'hiphop'){ const f = HIPHOP[z.k % HIPHOP.length];
+    return {img: f[2], html: `<div class="dia-ex dia-statue"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`, next: 'Figure suivante'}; }
+  if (it.ex === 'buzz'){ const n = z.buzz;
+    return {img: it.img, html: `<div class="dia-ex dia-buzz"><span>Chiffre buzz</span><b>${n}</b><small>${[1, 2, 3, 4].map(k => k * n).join(' · ')} … → BUZZ !</small></div>`, next: 'Changer de chiffre'}; }
+  return null;
+}
+function diaDraw(){
+  const z = ui.dia; if (!z) return; const it = diaItem(), L = z.virt ? [] : diaList(), i = L.findIndex(x => x.id === z.id), sec = it.sec || 0, ex = diaEx(it, z);
+  let el = $('#dia'); if (!el){ el = document.createElement('div'); el.id = 'dia'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Diaporama'); document.body.appendChild(el); }
+  const showSwap = it.swap && z.left <= sec - it.swap && z.left > sec - it.swap - 6, img = (ex && ex.img) || it.img || 'accueil';
+  el.className = ex ? 'has-ex' : ''; el.innerHTML = `<div class="dia-top"><span class="dia-tag">${esc(it.tag || (it.type === 'jsed' ? 'Jeu de 2 minutes · ' : (LIB_TYPES[it.type] || '') + ' · ') + (it.n || ''))}</span><span class="dia-nav">${z.virt ? '' : `<button data-act="dia-prev" ${i <= 0 ? 'disabled' : ''} aria-label="Jeu précédent">‹</button><b>${i + 1} / ${L.length}</b><button data-act="dia-next" ${i >= L.length - 1 ? 'disabled' : ''} aria-label="Jeu suivant">›</button>`}<button data-act="dia-fs" aria-label="Plein écran">⛶</button><button data-act="dia-close" aria-label="Fermer">✕</button></span></div>
+  <div class="dia-body"><img class="dia-lee" src="${LEE(img)}" alt="Leehan : ${esc((ex && ex.img) || 'posture')}">
+  <div class="dia-main"><h1 class="dia-t">${esc(it.t)}</h1><p class="dia-c">${esc(it.consigne)}</p>
+  ${ex ? ex.html + `<button class="btn ghost dia-exb" data-act="dia-ex">${ex.next} ›</button>` : ''}
+  ${it.sante ? `<div class="dia-sante"><small>Défi santé du jour</small><b>${esc(it.sante.t)}</b><span>${esc(it.sante.txt)}</span></div>` : ''}
+  ${sec ? `<div class="dia-clock ${z.left === 0 ? 'end' : z.left <= 10 ? 'warn' : ''}"><span id="dia-time">${z.left === 0 ? 'Terminé !' : mmss(z.left)}</span><i style="width:${(1 - z.left / sec) * 100}%"></i></div>
+  <p class="dia-swap ${showSwap ? 'on' : ''}" aria-live="assertive">${showSwap ? esc(it.swapTxt || 'On échange !') : ''}</p>
+  <div class="dia-btns"><button class="btn gold" data-act="dia-go">${z.run ? 'Pause' : z.left === 0 ? 'Rejouer' : z.left < sec ? 'Reprendre' : 'Démarrer'}</button><button class="btn ghost" data-act="dia-reset">Remettre à ${mmss(sec)}</button><button class="btn ghost" data-act="dia-plus">+30 s</button></div>` : ''}</div></div>
+  <p class="dia-help">Espace : démarrer / pause${ex ? ' · Entrée : exemple suivant' : ''}${z.virt ? '' : ' · ← → : jeu précédent / suivant'} · Échap : fermer</p>`;
+}
+function diaTick(){
+  const z = ui.dia; if (!z || !z.run) return; const it = diaItem(), sec = it.sec || 120;
+  z.left = Math.max(0, z.left - 1);
+  if (it.swap && z.left === sec - it.swap) diaBip(660, 250);
+  if (it.ex === 'hiphop' && z.left > 0 && (sec - z.left) % 15 === 0){ z.k++; diaBip(740, 300); }
+  if (z.left > 0 && z.left <= 3) diaBip(880, 120);
+  if (z.left === 0){ z.run = false; clearInterval(diaT); diaBip(520, 700); }
+  diaDraw();
+}
+function diaGo(){ const z = ui.dia, it = diaItem(); if (!z || !it.sec) return; if (z.left === 0) z.left = it.sec; z.run = !z.run; clearInterval(diaT); if (z.run) diaT = setInterval(diaTick, 1000); diaDraw(); }
+function diaNextEx(){ const z = ui.dia, it = diaItem(); if (!z || !it.ex) return; if (it.ex === 'buzz'){ const c = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter(n => n !== z.buzz); z.buzz = c[Math.floor(Math.random() * c.length)]; } else z.k++; diaDraw(); }
+function diaStep(k){ if (!ui.dia || ui.dia.virt) return; const L = diaList(), i = L.findIndex(x => x.id === ui.dia.id) + k; if (L[i]) diaOpen(L[i].id); }
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return;
+  switch (t.dataset.act){
+    case 'dia-open': diaOpen(t.dataset.id); break;
+    case 'dia-day': diaDefi(t.dataset.d); break;
+    case 'dia-close': diaClose(); break;
+    case 'dia-go': diaGo(); break;
+    case 'dia-ex': diaNextEx(); break;
+    case 'dia-reset': if (ui.dia){ ui.dia.run = false; clearInterval(diaT); ui.dia.left = diaItem().sec || 120; diaDraw(); } break;
+    case 'dia-plus': if (ui.dia){ ui.dia.left += 30; diaDraw(); } break;
+    case 'dia-prev': diaStep(-1); break;
+    case 'dia-next': diaStep(1); break;
+    case 'dia-fs': { const el = $('#dia'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el && el.requestFullscreen) el.requestFullscreen().catch(() => {}); break; }
+  } });
+document.addEventListener('keydown', e => { if (!ui.dia) return;
+  if (e.key === 'Escape'){ e.preventDefault(); diaClose(); }
+  else if (e.key === ' ' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')){ e.preventDefault(); diaGo(); }
+  else if (e.key === 'Enter'){ e.preventDefault(); diaNextEx(); }
+  else if (e.key === 'ArrowRight') diaStep(1); else if (e.key === 'ArrowLeft') diaStep(-1); });
+Object.assign(KIT_VIEWS, {
+  's-jeux': () => viewLibrary('s-jeux', {types: ['jsed'], intro: 'Jeux de 2 minutes à faire en classe pour se lever et bouger. Chaque jeu se lance en <b>diaporama</b> : nom du jeu, consigne et chronomètre, à projeter au tableau.'}),
+  's-videos': () => `<p class="muted lbintro">Bibliothèque de vidéos routine : pauses actives à projeter en classe, filtrées par durée.</p>${apqVideosView()}`
 });
 
 /* =====================================================================
@@ -7523,30 +7739,42 @@ const DEF5 = {
   cardio: {nom: 'Cardio', col: '#1E4FD8', l: [['sauts', 'Sauts écarts', '5 × 20'], ['genoux', 'Montées de genoux', '5 × 30 s'], ['corde', 'Corde à sauter', '5 × 30 s']]},
   soupl: {nom: 'Souplesse', col: '#8E5BD0', l: [['pieds', 'Toucher ses pieds', '5 × 15 s'], ['chat', 'Le chat et la vache', '10 fois'], ['papillon', 'Le papillon', '5 × 20 s']]}
 };
+/* Défis santé du jour */
+const DEFSAN = [['eau', 'Boire de l’eau', 'Remplace les boissons sucrées par de l’eau toute la journée.'], ['fruit', 'Un fruit à la récré', 'Apporte un fruit ou un légume pour ta collation.'],
+  ['ecran', 'Zéro écran le matin', 'Pas d’écran avant l’école ce matin.'], ['dodo', 'Au lit à l’heure', 'Couche-toi avant 21 h, sans écran dans la chambre.'],
+  ['escalier', 'Toujours à pied', 'Prends les escaliers et marche dès que tu peux.'], ['dents', 'Dents brossées', 'Brosse-toi les dents matin et soir, 2 minutes.'],
+  ['gentil', 'Un mot gentil', 'Dis un mot gentil à 3 personnes aujourd’hui.'], ['dehors', '30 minutes dehors', 'Joue ou marche dehors au moins 30 minutes.'], ['petitdej', 'Petit-déjeuner', 'Prends un petit-déjeuner avant de venir à l’école.']];
+const DSAN = id => { const x = DEFSAN.find(y => y[0] === id); return x ? {id: x[0], t: x[1], txt: x[2]} : null; };
 const D5 = id => { for (const [c, C] of Object.entries(DEF5)){ const x = C.l.find(y => y[0] === id); if (x) return {c, col: C.col, id: x[0], t: x[1], dose: x[2]}; } return null; };
 const JSEM7 = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 ui.cal = null;
-function calCfg(){ if (!ui.cal){ const s0 = (state.prog && state.prog.cal) || {}; ui.cal = Object.assign({debut: todayISO(), fin: addDays(todayISO(), 13), jours: [1, 1, 1, 1, 1, 0, 0], defis: ['gainage', 'flamant', 'squats', 'arbre', 'sauts'], tid: '', msg: ''}, s0); } return ui.cal; }
+function calCfg(){ if (!ui.cal){ const s0 = (state.prog && state.prog.cal) || {}; ui.cal = Object.assign({debut: todayISO(), fin: addDays(todayISO(), 13), jours: [1, 1, 1, 1, 1, 0, 0], defis: ['gainage', 'flamant', 'squats', 'arbre', 'sauts'], sante: ['eau', 'ecran', 'fruit', 'dodo', 'escalier'], tid: '', msg: ''}, s0); } return ui.cal; }
 function calDays(z){ const out = []; let d = z.debut; for (let i = 0; i < 120 && d <= z.fin; i++, d = addDays(d, 1)){ const wd = (parseISO(d).getDay() + 6) % 7; if (z.jours[wd]) out.push(d); } return out; }
-function calPlan(z){ const ds = calDays(z); return ds.map((d, i) => ({d, x: D5(z.defis[i % Math.max(1, z.defis.length)])})).filter(e => e.x); }
+function calPlan(z){ const ds = calDays(z), S = z.sante || []; return ds.map((d, i) => ({d, x: D5(z.defis[i % Math.max(1, z.defis.length)]), s: S.length ? DSAN(S[i % S.length]) : null})).filter(e => e.x || e.s); }
+/* Défis du jour (calendrier enregistré) pour l'accueil */
+function defisDuJour(d){ const c = state.prog && state.prog.cal; if (!c || !c.debut) return null; const z = Object.assign({sante: []}, c); return calPlan(z).find(e => e.d === d) || null; }
 function viewCal(){
   const z = calCfg(), plan = calPlan(z);
-  return `<p class="muted lbintro">Un défi de 5 minutes par jour pendant une période : renforcement, équilibre, cardio, souplesse. Chaque élève reçoit son calendrier à cocher.</p>
-  <section class="panel"><h2>1. Période</h2><div class="fgrid"><label class="fl2">Du<input class="in" type="date" data-calk="debut" value="${z.debut}"></label><label class="fl2">Au<input class="in" type="date" data-calk="fin" value="${z.fin}"></label>
-  <label class="fl2">Pour<select class="in" data-calk="tid"><option value="">Tous les élèves</option>${state.teams.map(t => `<option value="${t.id}" ${z.tid === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label></div>
+  return `<p class="muted lbintro">Un défi sport de 5 minutes et un défi santé par jour pendant une période. Une fois enregistré, le calendrier s’affiche dans l’agenda de l’accueil, avec un diaporama pour chaque défi du jour.</p>
+  <section class="panel"><h2>1. Période</h2><div class="fgrid"><label class="fl2">Du<input class="in" type="date" data-calk="debut" value="${z.debut}"></label><label class="fl2">Au<input class="in" type="date" data-calk="fin" value="${z.fin}"></label></div>
   <div class="row" style="margin-top:8px">${JSEM7.map((j, i) => `<label class="chk2"><input type="checkbox" data-calj="${i}" ${z.jours[i] ? 'checked' : ''}> ${j}</label>`).join('')}</div></section>
   <section class="panel"><h2>2. Choix des défis 5 minutes</h2>${Object.entries(DEF5).map(([c, C]) => `<div class="d5cat"><b style="color:${C.col}">${C.nom}</b><div class="d5row">${C.l.map(([id, t, dose]) => `<button class="d5 ${z.defis.includes(id) ? 'on' : ''}" data-act="cal-def" data-id="${id}" style="--c:${C.col}" aria-pressed="${z.defis.includes(id)}">${esc(t)}<small>${esc(dose)}</small></button>`).join('')}</div></div>`).join('')}
   <p class="muted" style="font-size:12.5px">Les défis choisis s’enchaînent dans l’ordre de sélection, un par jour.</p></section>
-  <section class="panel"><h2>3. Calendrier <small class="muted">${plan.length} jour${plan.length > 1 ? 's' : ''}</small></h2><div class="calgrid">${plan.map(e => `<div class="calday" style="--c:${e.x.col}"><small>${esc(dayLabel(e.d).replace(/ \d{4}$/, ''))}</small><b>${esc(e.x.t)}</b><span>${esc(e.x.dose)}</span></div>`).join('') || '<p class="muted">Aucun jour : vérifiez la période et les jours cochés.</p>'}</div>
-  <div class="row" style="margin-top:12px"><button class="btn gold" data-act="cal-pdf" ${plan.length ? '' : 'disabled'}>Calendriers individuels (PDF, 1 page par élève)</button>${canWrite ? '<button class="btn ghost" data-act="cal-save">Enregistrer ce calendrier</button>' : ''}</div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>`;
+  <section class="panel"><h2>3. Défis santé du jour</h2><div class="d5row">${DEFSAN.map(([id, t, txt]) => `<button class="d5 ${(z.sante || []).includes(id) ? 'on' : ''}" data-act="cal-san" data-id="${id}" style="--c:#E5486B" aria-pressed="${(z.sante || []).includes(id)}">${esc(t)}<small>${esc(txt)}</small></button>`).join('')}</div>
+  <p class="muted" style="font-size:12.5px">Facultatif : un défi santé s’ajoute chaque jour au défi sport. Les deux s’affichent dans l’agenda de l’accueil une fois le calendrier enregistré.</p></section>
+  <section class="panel"><h2>4. Calendrier <small class="muted">${plan.length} jour${plan.length > 1 ? 's' : ''}</small></h2><div class="calgrid">${plan.map(e => `<div class="calday" style="--c:${e.x ? e.x.col : "#E5486B"}"><small>${esc(dayLabel(e.d).replace(/ \d{4}$/, ''))}</small>${e.x ? `<b>${esc(e.x.t)}</b><span>${esc(e.x.dose)}</span>` : ''}${e.s ? `<span class="calsan">♥ ${esc(e.s.t)}</span>` : ''}</div>`).join('') || '<p class="muted">Aucun jour : vérifiez la période et les jours cochés.</p>'}</div>
+  <div class="row" style="margin-top:12px">${canWrite ? '<button class="btn gold" data-act="cal-save">Enregistrer ce calendrier</button>' : ''}${plan.length ? `<button class="btn ghost" data-act="dia-day" data-d="${plan[0].d}">▶ Voir le diaporama du premier jour</button>` : ''}</div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>`;
 }
 function calPdf(z){
   const plan = calPlan(z), ps = state.players.filter(p => !z.tid || inTeam(p, z.tid)).sort((a, b) => byName(a.name, b.name)), who = ps.length ? ps : [{name: '____________________'}], pages = [];
-  for (const p of who){
-    const o = [PD.txt(50, 60, 9, false, design().nom || KIT.nom, '0.4 0.4 0.4'), PD.txt(50, 86, 18, true, 'Mon calendrier de défis 5 minutes'), PD.txt(50, 108, 12, false, p.name + '   ·   du ' + z.debut.split('-').reverse().join('/') + ' au ' + z.fin.split('-').reverse().join('/'))];
-    const cols = 3, cw = (PW - 100) / cols, ch = 64; plan.slice(0, 33).forEach((e, i) => { const x = 50 + (i % cols) * cw, y = 130 + Math.floor(i / cols) * (ch + 8);
-      o.push(`${hexRgb(e.x.col)} RG 1.2 w`, PD.rect(x, y, cw - 8, ch, false), PD.txt(x + 8, y + 16, 9, false, dayLabel(e.d).replace(/ \d{4}$/, ''), '0.35 0.35 0.35'), PD.txt(x + 8, y + 34, 11, true, e.x.t), PD.txt(x + 8, y + 50, 9.5, false, e.x.dose, '0.3 0.3 0.3'), '0.3 0.3 0.3 RG 1 w', PD.rect(x + cw - 32, y + 22, 16, 16, false)); });
-    o.push(PD.txt(50, PH - 40, 9.5, false, 'Coche la case quand tu as relevé le défi du jour.', '0.3 0.3 0.3'), PD.txt(50, PH - 24, 7.5, false, footer(), '0.5 0.5 0.5'));
+  const cols = 3, cw = (PW - 100) / cols, ch = z.sante && z.sante.length ? 78 : 64, per = cols * Math.floor((PH - 60 - 130) / (ch + 8));
+  for (const p of who) for (let s0 = 0; s0 < Math.max(1, plan.length); s0 += per){
+    const o = [PD.txt(50, 60, 9, false, design().nom || KIT.nom, '0.4 0.4 0.4'), PD.txt(50, 86, 18, true, 'Mon calendrier de défis'), PD.txt(50, 108, 12, false, p.name + '   ·   du ' + z.debut.split('-').reverse().join('/') + ' au ' + z.fin.split('-').reverse().join('/'))];
+    plan.slice(s0, s0 + per).forEach((e, i) => { const x = 50 + (i % cols) * cw, y = 130 + Math.floor(i / cols) * (ch + 8), col = e.x ? e.x.col : '#E5486B';
+      o.push(`${hexRgb(col)} RG 1.2 w`, PD.rect(x, y, cw - 8, ch, false), PD.txt(x + 8, y + 16, 9, false, dayLabel(e.d).replace(/ \d{4}$/, ''), '0.35 0.35 0.35'));
+      if (e.x) o.push(PD.txt(x + 8, y + 34, 11, true, e.x.t), PD.txt(x + 8, y + 50, 9.5, false, e.x.dose, '0.3 0.3 0.3'), '0.3 0.3 0.3 RG 1 w', PD.rect(x + cw - 32, y + 22, 16, 16, false));
+      if (e.s){ const ys = e.x ? y + 66 : y + 34; o.push(PD.txt(x + 8, ys, 9.5, true, 'Santé : ' + e.s.t, '0.75 0.2 0.35'), '0.3 0.3 0.3 RG 1 w', PD.rect(x + cw - 32, ys - 11, 14, 14, false)); } });
+    o.push(PD.txt(50, PH - 40, 9.5, false, 'Coche la case quand tu as relevé le défi du jour' + (z.sante && z.sante.length ? ' (sport et santé).' : '.'), '0.3 0.3 0.3'), PD.txt(50, PH - 24, 7.5, false, footer(), '0.5 0.5 0.5'));
     pages.push(o);
   }
   return makePdf(pages);
@@ -7680,9 +7908,10 @@ document.addEventListener('change', e => { const t = e.target; if (!t || !t.data
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset;
   switch (d.act){
+    case 'cal-san': { const z = calCfg(); z.sante = z.sante || []; z.sante = z.sante.includes(d.id) ? z.sante.filter(x => x !== d.id) : [...z.sante, d.id]; render(); break; }
     case 'cal-def': { const z = calCfg(); z.defis = z.defis.includes(d.id) ? z.defis.filter(x => x !== d.id) : [...z.defis, d.id]; render(); break; }
     case 'cal-pdf': await downloadBlob('calendriers-defis.pdf', calPdf(calCfg())); break;
-    case 'cal-save': { if (!canWrite) break; const z = calCfg(); state.prog = state.prog || {}; state.prog.cal = {debut: z.debut, fin: z.fin, jours: z.jours.slice(), defis: z.defis.slice(), tid: z.tid}; touch(); z.msg = 'Calendrier enregistré.'; render(); break; }
+    case 'cal-save': { if (!canWrite) break; const z = calCfg(); state.prog = state.prog || {}; state.prog.cal = {debut: z.debut, fin: z.fin, jours: z.jours.slice(), defis: z.defis.slice(), sante: (z.sante || []).slice(), tid: z.tid}; touch(); z.msg = 'Calendrier enregistré.'; render(); break; }
     case 'cp-pdf': { const it = libItem(d.id); await downloadBlob('defi-' + fileSlug(it.t) + '.pdf', coopPdf(it)); break; }
     case 'df-join': { const k = d.k, [key, id] = k.split(':'), code = (ui.df.code[k] || '').trim(); if (!code){ ui.df.msg = 'Saisissez le code d’inscription.'; render(); break; }
       const r = await defiClient(key).rpc('defi_register', {p_defi: id, p_code: code, p_client: CFG.client || 'demo', p_nom: design().nom || CFG.clientNom || 'École'});
@@ -7748,7 +7977,7 @@ function viewDeploy(){
   <section class="panel"><h2>Bases de l’environnement « ${esc(KIT_ENV)} »</h2><table class="tbl"><tr><th>Base</th><th>Adresse</th></tr><tr><td>École (${esc(CFG.clientNom || CFG.client || '')})</td><td>${esc(isLocal ? 'mode local' : (CFG.supabaseUrl || '—'))}</td></tr><tr><td>Interface</td><td>${esc(DB_I ? DB_I.url : 'non déclarée')}</td></tr>${(CFG.defis || []).map(b => `<tr><td>Défis : ${esc(b.nom)} (${esc(b.type)})</td><td>${esc(b.url || 'non déclarée')}</td></tr>`).join('')}</table></section>`;
 }
 /* ---- Mode hors ligne ---- */
-const OFF_PAGES = ['accueil', 's-routines', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
+const OFF_PAGES = ['accueil', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
 viewKiosk = (f => () => f() + `<div class="offlink"><button class="link" data-act="off-on">Utiliser hors ligne (accès rapide et fiches enregistrées)</button></div>`)(viewKiosk);
 async function videoOffline(id, on){
   const c = await caches.open('kit-media'), urls = ['videos/' + id + '.mp4', 'videos/' + id + '.jpg'];

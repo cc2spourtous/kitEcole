@@ -1038,6 +1038,66 @@ html #app.framed #subtabs:not([hidden]){background:none;border:0;border-radius:0
 #app.framed .pstrip{background:none;border:0;border-bottom:2px solid color-mix(in srgb,var(--fam) 25%,var(--line));border-radius:0;padding:0;box-shadow:none}
 #app.framed .pstrip button{background:none!important;box-shadow:none;border-radius:8px 8px 0 0}
 #app.framed .pstrip button[aria-pressed="true"]{background:color-mix(in srgb,var(--fam) 12%,var(--surface))!important;color:var(--fam);border-bottom:3px solid var(--fam)}
+/* sélection des individus */
+.whobox{display:grid;gap:8px}
+.wholist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.whop{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:14px;color:var(--muted);cursor:pointer}
+.whop.on{color:var(--ink);background:color-mix(in srgb,var(--fam,var(--accent)) 9%,var(--surface));border-color:color-mix(in srgb,var(--fam,var(--accent)) 45%,transparent)}
+.whocount{margin:2px 0 0;font-size:13.5px}
+.ladname{color:var(--fam,var(--accent))}
+/* diaporama des jeux 2 minutes */
+#dia{position:fixed;inset:0;z-index:200;background:#0F2231;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:3vh 4vw;text-align:center}
+#dia .dia-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+#dia .dia-tag{background:#8E5BD0;border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+#dia .dia-nav{display:flex;gap:8px;align-items:center}
+#dia .dia-nav button{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:20px;cursor:pointer}
+#dia .dia-nav button:disabled{opacity:.3;cursor:default}
+#dia .dia-t{font:800 clamp(34px,6vw,84px)/1.05 var(--f-display);margin:0;color:#FFD34D}
+#dia .dia-c{font:600 clamp(22px,3.2vw,46px)/1.25 var(--f-body);margin:0;max-width:26ch}
+#dia .dia-clock{position:relative;font:800 clamp(80px,17vw,230px)/1 var(--f-display);font-variant-numeric:tabular-nums;padding:0 .2em 18px;min-width:3.2em}
+#dia .dia-clock i{position:absolute;left:0;bottom:0;height:10px;background:#14A38B;border-radius:5px;transition:width .9s linear}
+#dia .dia-clock::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;border-radius:5px;background:rgba(255,255,255,.15);z-index:-1}
+#dia .dia-clock.warn{color:#FF8A1F}#dia .dia-clock.warn i{background:#FF8A1F}
+#dia .dia-clock.end{color:#FFD34D;font-size:clamp(60px,11vw,150px)}
+#dia .dia-swap{min-height:1.3em;margin:0;font:800 clamp(22px,3vw,40px) var(--f-display);color:#FFD34D;opacity:0;transition:opacity .2s}
+#dia .dia-swap.on{opacity:1}
+#dia .dia-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#dia .dia-btns .btn{font-size:20px;padding:14px 26px}
+#dia .dia-btns .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
+#dia .dia-help{position:absolute;bottom:10px;margin:0;font-size:13px;opacity:.55}
+/* agenda de l'accueil */
+.hagenda{grid-column:1/-1}
+.aggrid{display:grid;grid-template-columns:1.6fr repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.agday{border:2px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start;background:var(--surface)}
+.agday.today{border-color:#1E4FD8;background:color-mix(in srgb,#1E4FD8 6%,var(--surface))}
+.agd{font:800 14px var(--f-display);text-transform:capitalize}.agday.today .agd{color:#1E4FD8;font-size:16px}
+.agsp,.agsa{border-left:4px solid var(--c,#E5486B);border-radius:6px;padding:4px 8px;background:var(--field);display:grid;gap:1px;font-size:13px}
+.agsa{--c:#E5486B}.agsp small,.agsa small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.agday.today .agsp b,.agday.today .agsa b{font-size:16px}
+.agnone{font-size:13px}
+.calsan{color:#C0284E;font-weight:700}
+@media (max-width:900px){.aggrid{grid-template-columns:1fr 1fr}.aggrid .agday.today{grid-column:1/-1}}
+/* diaporama : personnage Leehan et exemples */
+#dia .dia-body{display:grid;grid-template-columns:minmax(160px,30vw) minmax(0,1fr);gap:3vw;align-items:center;width:100%;max-width:1500px}
+#dia .dia-lee{max-height:74vh;max-width:100%;justify-self:center;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+#dia .dia-main{display:flex;flex-direction:column;align-items:center;gap:1.8vh}
+#dia .dia-ex{background:#fff;color:#0F2231;border-radius:22px;padding:2vh 2.4vw;max-width:100%}
+#dia .dia-cascade{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;font:800 clamp(26px,3.6vw,54px)/1.15 var(--f-display)}
+#dia .dia-cascade span{position:relative;padding:6px 12px 4px;border-bottom:4px solid #1E4FD8}
+#dia .dia-cascade small{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font:700 13px var(--f-body);color:#fff;background:#1E4FD8;border-radius:99px;padding:1px 7px}
+#dia .dia-statue{display:grid;gap:6px}#dia .dia-statue b{font:800 clamp(60px,10vw,140px)/1 var(--f-display);color:#1E4FD8}#dia .dia-statue span{font-size:clamp(16px,1.8vw,24px);color:#4A5E6E}
+#dia .dia-buzz{display:grid;gap:4px}#dia .dia-buzz span{font:700 20px var(--f-body);color:#4A5E6E}#dia .dia-buzz b{font:800 clamp(90px,14vw,200px)/1 var(--f-display);color:#E4572E}#dia .dia-buzz small{font-size:clamp(16px,1.8vw,26px);font-weight:700}
+#dia .dia-exb{color:#fff;border-color:rgba(255,255,255,.45);background:none;font-size:18px}
+#dia .dia-sante{background:#FCE4EB;color:#7A1430;border-radius:16px;padding:12px 20px;display:grid;gap:2px;max-width:40ch}#dia .dia-sante small{text-transform:uppercase;font-weight:700;font-size:12px}#dia .dia-sante b{font-size:clamp(20px,2.4vw,32px)}
+.agdia{justify-self:start;margin-top:2px}
+@media (max-width:800px){#dia .dia-body{grid-template-columns:1fr}#dia .dia-lee{max-height:28vh}}
+#dia{padding:68px 4vw 40px;overflow:auto;justify-content:flex-start}
+#dia .dia-body{margin:auto 0}
+#dia.has-ex .dia-t{font-size:clamp(28px,4.2vw,60px)}
+#dia.has-ex .dia-c{font-size:clamp(18px,2.2vw,32px)}
+#dia.has-ex .dia-clock{font-size:clamp(56px,9vw,130px);padding-bottom:12px}
+#dia.has-ex .dia-main{gap:1.4vh}
+#dia .dia-help{position:static;margin-top:8px}
 /* ===== Création d’avatar et tutoriel ===== */
 .modal{position:fixed;inset:0;z-index:150;background:rgba(10,22,32,.62);display:grid;place-items:center;padding:16px}
 .mbox{background:var(--surface);color:var(--ink);border-radius:22px;width:min(640px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:16px}
