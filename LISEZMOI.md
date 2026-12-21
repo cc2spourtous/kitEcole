@@ -1,12 +1,28 @@
-# CC2S Kit École · version 1.1 (20 décembre 2026)
+# CC2S Kit École · version 1.1 (21 décembre 2026)
 
 Application web pour l'école (maternelle au collège) : sédentarité, activité physique, sport, prévention santé, défis et fiches interdisciplinaires. Site statique publié par **GitHub Pages**, données dans **Supabase**. Pas de moteur IA, pas de connexion à des applications tierces.
 
+## Nouveautés de la version 1.1
+- Onglets en intercalaires : l'onglet choisi et son contenu sont entourés de la couleur de la famille.
+- Feuilles nominatives (une par élève sélectionné, nom en haut, réponses rattachées à l'élève) pour les questionnaires, quiz, tests physiques, relevés de pas et la saisie manuelle ; option « anonymes ».
+- Sédentarité : Vidéos routine, Jeux contre la sédentarité (9 jeux de 2 minutes), Compteur de pas.
+- Diaporamas plein écran avec Leehan et chronomètre : jeux de 2 minutes, Hip-hop statues, défi du jour.
+- Accueil : agenda des défis (défi sport et défi santé du jour) avec lien vers le diaporama.
+- Défis calendrier : défis santé du jour ; plus de calendrier PDF par élève.
+- Premières fiches validables : 3 récrés actives, 3 séances APQ et sport.
+- Date et heure de la version affichées en bas de l'écran (aussi dans VERSION.txt).
+- Nouveau modèle de fiche (« Tir en cascade ») pour toutes les fiches de séances, jeux, routines, défis coopération et interdisciplinaires : situation de base, variante 1, variante 2 (schémas), cartes Consigne, Rotation, Variables, Défi, Sécurité, logo CC2S. Format A4 paysage.
+- Fichiers des fiches rangés par rubrique dans `site/fiches/` (PDF et Impress .odp), téléchargeables depuis chaque fiche.
+- Index des fiches (rubrique, sous-rubrique, mots-clés, résumé, fichiers) dans la base interface, modifiable par le développeur dans Administration › Index des fiches ; la recherche utilise ces mots-clés.
+
 ```
 cc2s-kit-ecole/
-├── site/                          le site publié (index.html, app.js, config.js, vidéos, application mobile)
+├── site/                          le site publié (index.html, app.js, config.js, img/, fiches/, vidéos, application mobile)
+│   └── fiches/<famille>/<rubrique>/<fiche>.pdf et .odp   fiches imprimables (PDF) et modifiables (Impress)
+├── config-ecole35290.js           config.js prêt pour votre école (à renommer config.js dans site/)
+├── VERSION.txt                    date et heure de cette version
 ├── supabase.sql                   base d'une ÉCOLE : tables, rôles, sécurité (RLS), accès utilisateurs. Relançable.
-├── supabase-interface.sql         base INTERFACE commune : validation des fiches. Relançable.
+├── supabase-interface.sql         base INTERFACE commune : validation et index des fiches. Relançable.
 ├── supabase-defi.sql              base d'un DÉFI (CC2S ou inter-écoles) : défis, écoles, scores. Relançable.
 ├── scripts/creer-compte-developpeur.sql   compte « cc2sdev » d'une base école
 ├── scripts/creer-admin-bases.sql          compte « cc2sdev » des bases interface et défis
@@ -20,11 +36,11 @@ cc2s-kit-ecole/
 ## Organisation de l'outil
 Menu à gauche avec une icône par **famille** ; les **sous-familles** sont des onglets en haut de page ; les sous-sous-familles des onglets juste en dessous.
 
-- **Accueil** : cadre « Accès rapide » (boutons réglables), grands boutons des familles, classement des équipes du challenge de pas, classement de l'école dans le défi CC2S.
-- **Sédentarité** : Routines & pauses actives (bibliothèque) ; Challenge pas (choix des équipes, paramétrage des challenges, saisie des pas et feuilles à lecture automatique, résultats, animations et vidéo MP4, historique, médailles).
+- **Accueil** : cadre « Accès rapide » (boutons réglables), **agenda des défis** (défi sport et défi santé du jour, d'après le calendrier enregistré dans Défis › Défis calendrier), grands boutons des familles, classement des équipes du challenge de pas, classement de l'école dans le défi CC2S.
+- **Sédentarité** : Routines & pauses actives (bibliothèque) ; Vidéos routine ; Jeux contre la sédentarité (jeux de 2 minutes en classe, lancés en diaporama plein écran avec chronomètre et signal sonore) ; Compteur de pas (choix des équipes, paramétrage des challenges, saisie des pas et feuilles à lecture automatique, résultats, animations et vidéo MP4, historique, médailles).
 - **APQ & sports** : Récrés actives, Séances APQ, Séances sport (une seule bibliothèque de séances, l'onglet règle le filtre « Type ») ; générateur APQ et vidéos minutes actives ; Cycles complets (et Savoir rouler à vélo).
 - **Prévention santé** : Tests (bibliothèque, impression PDF et lecture automatique, résultats) ; Nutrition, Sédentarité, Addiction aux écrans, Santé mentale, chacun avec 3 rubriques : fiches leçons et exercices, quiz PDF avec fiche réponse lisible par photo, compilation des résultats (plusieurs photos à la fois, affichage, export CSV détaillé).
-- **Défis & challenges** : Challenge pas ; Défis calendrier (période, jours, défis 5 minutes de renforcement, équilibre, cardio, souplesse, calendrier PDF par élève) ; Défis coopération (consigne PDF + feuille de score) ; Défis inter-écoles (choix des défis autorisés, équipes, envoi des scores, résultats et **badges**) ; Défi CC2S (inscription, résultats).
+- **Défis & challenges** : Challenge pas ; Défis calendrier (période, jours, défis 5 minutes de renforcement, équilibre, cardio, souplesse, défis santé du jour, calendrier PDF par élève) ; Défis coopération (consigne PDF + feuille de score) ; Défis inter-écoles (choix des défis autorisés, équipes, envoi des scores, résultats et **badges**) ; Défi CC2S (inscription, résultats).
 - **Interdisciplinaires** : Routines école ; Jeux interdisciplinaires & AP ; Leçons interdisciplinaires sur le thème de l'activité physique.
 - **Administration** : Gestion des utilisateurs (élèves, comptes et codes, accès utilisateurs, **données physio et tests anonymes**) ; Interface (logo, couleurs, boutons d'accès rapide, réglages) ; Sauvegarde & restauration ; RGPD et sécurité ; **Validation des fiches** (développeur) ; **Environnements** (développeur).
 
@@ -35,6 +51,11 @@ Barre de recherche horizontale au-dessus des résultats, filtres (type, niveau d
 
 ### Mode hors ligne
 Sur l'écran de connexion : « Utiliser hors ligne ». L'accès rapide, les bibliothèques **limitées aux fiches enregistrées** sur l'appareil (bouton « Enregistrer hors ligne » de chaque fiche) et les vidéos enregistrées (APQ & sports › Vidéos minutes actives) restent disponibles sans réseau. Aucune donnée d'élève n'est utilisée hors ligne.
+
+## Fiches PDF / Impress et index
+- Chaque fiche existe en **PDF** (A4 paysage, logo CC2S) et en **Impress** (.odp, textes modifiables, schémas en images), rangés par rubrique : `sedentarite/routines`, `sedentarite/jeux`, `apq-sports/recres`, `apq-sports/apq`, `apq-sports/sport`, `defis/cooperation`, `interdisciplinaires/jeux`, `interdisciplinaires/lecons`.
+- L'**index** n'est pas un fichier : il est dans la table `fiches_index` de la base interface (relancez `supabase-interface.sql`). Le développeur ouvre Administration › Validation des fiches › **Index des fiches**, se connecte, clique « Synchroniser depuis le kit » la première fois, puis modifie titres, rubriques, mots-clés, résumés ou chemins des fichiers.
+- Une fiche Impress modifiée peut être exportée en PDF depuis LibreOffice et redéposée au même endroit dans `site/fiches/`.
 
 ## Rôles
 | Rôle | Qui | Accès |
