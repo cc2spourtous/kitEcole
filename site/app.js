@@ -8338,3 +8338,6 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
   await bootSb();
 })();
 })();
+
+/* version affichée en bas de l'écran */
+;(function(){ var t = 'Version 1.1 du 21/12/2026 à 08:39'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; d.setAttribute('aria-label', t); document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
