@@ -2334,8 +2334,6 @@ function setTitle(tabs){
 function decorateUserbar(){
   const el = $('#userbar'); if (!el || !loaded || !(mode === 'staff' || mode === 'student')) return;
   if (studentMode() && studentPid()){ const p = pById(studentPid()); el.insertAdjacentHTML('afterbegin', `<button class="ucard" data-act="prof" data-id="${p.id}">${avOf(p.id, 40)}<span>${esc(firstName(p.name) || p.name)}<small>Dossard ${p.bib}</small></span></button>`); }
-  if (!studentMode()) el.insertAdjacentHTML('beforeend', `<button class="btn ghost sm" data-act="my-prof">Mes boutons d’accès rapide</button>`);
-  el.insertAdjacentHTML('beforeend', `<button class="btn ghost sm" data-act="help">Revoir le tutoriel</button>`);
 }
 
 function goSection(id){
@@ -6736,7 +6734,7 @@ function viewFeuilles(){
   <h3 style="margin:14px 0 6px">Élèves</h3>${whoPicker('pas', {per: STEP_ROWS, perLbl: ' et par jour'})}
   <div class="row" style="margin-top:10px"><button class="btn gold" data-act="lad-ppdf" ${canWrite && whoSel('pas').length ? '' : 'disabled'}>Créer le PDF</button></div></section>${ladDropZone()}`;
 }
-Object.assign(KIT_VIEWS, {'k-tests': viewTests, 'k-stats': viewStats, 'k-feuilles': viewFeuilles});
+Object.assign(KIT_VIEWS, {'k-tests': viewTests, 'k-stats': viewStats, 'k-feuilles': () => (canWrite && fullStaff() ? viewImport() : '') + `<h2 class="subh">Feuilles à lecture automatique (photo)</h2>` + viewFeuilles()});
 document.addEventListener('change', async e => {
   const t = e.target; if (!t || !t.dataset) return; const z = ui.lad;
   if (t.dataset.ladk){ z[t.dataset.ladk] = t.dataset.ladk === 'count' ? Math.max(1, Math.min(60, +t.value || 1)) : t.value; if (t.dataset.ladk === 'q' && z.man) z.man = QUESTIONNAIRES[z.q].qs.map(() => -1); render(); return; }
@@ -7045,7 +7043,7 @@ SECTIONS.splice(0, SECTIONS.length,
   {id: 'home', label: 'Accueil', short: 'Accueil', pages: [['accueil', 'Accueil']]},
   {id: 'sed', label: 'Sédentarité', short: 'Sédentarité', pages: [
     ['s-routines', 'Routines & pauses actives'], ['s-videos', 'Vidéos routine'], ['s-jeux', 'Jeux contre la sédentarité'],
-    ['u-teams', 'Compteur de pas', null, 'Choix des équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Paramétrage des challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Feuilles à lecture automatique', 'u-teams'], ['classement', 'Résultats', 'u-teams'], ['podium', 'Animations et vidéo MP4', 'u-teams'], ['historique', 'Historique', 'u-teams'], ['medailles', 'Médailles', 'u-teams']]},
+    ['u-teams', 'Compteur de pas', null, 'Créer les équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Créer les challenges', 'u-teams'], ['p-composech', 'Composer les challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Importer les pas', 'u-teams'], ['classement', 'Résultats challenges', 'u-teams'], ['podium', 'Résultats animations', 'u-teams'], ['medailles', 'Classement médailles', 'u-teams']]},
   {id: 'apqs', label: 'APQ & sports', short: 'APQ & sports', pages: [
     ['a-recre', 'Récrés actives'], ['a-apq', 'Séances APQ'], ['apq', 'Générateur APQ', 'a-apq'], ['apq-videos', 'Vidéos minutes actives', 'a-apq'],
     ['a-sport', 'Séances sport'], ['seances', 'Générateur de séances', 'a-sport'], ['a-cycles', 'Cycles complets'], ['cycles', 'Planificateur de cycle', 'a-cycles'], ['srav', 'Savoir rouler à vélo', 'a-cycles']]},
@@ -7090,15 +7088,27 @@ tabsFor = (f => () => { let t = f(); if (OFFLINE) t = t.filter(x => OFF_PAGES.in
 
 /* ---- Accueil ---- */
 const FAM_DESC = {sed: 'Routines, pauses actives, challenge de pas', apqs: 'Récrés actives, séances APQ et sport, cycles', prev: 'Tests, nutrition, écrans, santé mentale', defi: 'Calendrier, coopération, inter-écoles, CC2S', inter: 'Routines école, jeux et leçons', admin: 'Utilisateurs, interface, sauvegardes'};
+/* Cadres de droite de l'accueil */
 function chFrameSchool(){
+  const tot = playersRank().slice(0, 5), all = state.players.reduce((n, p) => n + totalOf(p.id), 0), max = Math.max(1, ...tot.map(x => x.v));
+  if (!state.players.length) return `<div class="hframe"><h2>Défi compteur de pas</h2><p class="muted">Aucun élève pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="u-teams">Créer les équipes</button></div>`;
+  return `<div class="hframe"><h2>Défi compteur de pas</h2><p class="hbig"><b>${fi(all)}</b> pas pour toute l’école</p><ol class="hrank">${tot.map((x, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(x.p.name)}</span><span class="hbar"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i></span><b>${fi(x.v)}</b></li>`).join('')}</ol>
+  <div class="row"><button class="btn sm" data-act="tab" data-tab="pas">Saisir les pas</button><button class="btn ghost sm" data-act="tab" data-tab="classement">Résultats</button></div></div>`;
+}
+function playersRank(){ return state.players.map(p => ({p, v: totalOf(p.id)})).filter(x => x.v > 0).sort((a, b) => b.v - a.v); }
+function chFrameClasse(){
   const tt = allTeamTotals().filter(x => x.n).sort((a, b) => b.coef - a.coef), max = Math.max(1, ...tt.map(x => x.coef));
-  if (!tt.length) return `<div class="hframe"><h2>Challenge de pas</h2><p class="muted">Aucune équipe pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="u-teams">Créer les équipes</button></div>`;
-  return `<div class="hframe"><h2>Challenge de pas <small class="muted">classement des équipes</small></h2><ol class="hrank">${tt.slice(0, 6).map((x, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(x.t.name)}</span><span class="hbar"><i style="width:${(x.coef / max * 100).toFixed(1)}%;background:${esc(x.t.color || '#6F93FF')}"></i></span><b>${fi(x.coef)}</b></li>`).join('')}</ol>
-  <div class="row"><button class="btn sm" data-act="tab" data-tab="pas">Saisir les pas</button><button class="btn ghost sm" data-act="tab" data-tab="classement">Tous les résultats</button></div></div>`;
+  if (!tt.length) return `<div class="hframe"><h2>Défi classe</h2><p class="muted">Aucune classe ou équipe pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="u-teams">Créer les équipes</button></div>`;
+  return `<div class="hframe"><h2>Défi classe <small class="muted">moyenne par élève</small></h2><ol class="hrank">${tt.slice(0, 6).map((x, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(x.t.name)}</span><span class="hbar"><i style="width:${(x.coef / max * 100).toFixed(1)}%;background:${esc(x.t.color || 'var(--accent)')}"></i></span><b>${fi(Math.round(x.avg))}</b></li>`).join('')}</ol>
+  <button class="btn ghost sm" data-act="tab" data-tab="classement">Classement complet</button></div>`;
+}
+function chFrameInter(){
+  const d = (typeof defiHome === 'function') ? defiHome('inter') : null;
+  return `<div class="hframe"><h2>Défi inter-écoles</h2>${d || '<p class="muted">L’école n’est inscrite à aucun défi inter-écoles pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="d-inter">Voir les défis proposés</button>'}</div>`;
 }
 function chFrameCC2S(){
   const d = (typeof cc2sHome === 'function') ? cc2sHome() : null;
-  return `<div class="hframe"><h2>Challenge des écoles <small class="muted">défi CC2S</small></h2>${d || '<p class="muted">L’école n’est inscrite à aucun défi CC2S pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="d-cc2s">Voir les défis proposés</button>'}</div>`;
+  return `<div class="hframe"><h2>Défi CC2S</h2>${d || '<p class="muted">L’école n’est inscrite à aucun défi CC2S pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="d-cc2s">Voir les défis proposés</button>'}</div>`;
 }
 viewLauncher = (f => () => {
   if (studentMode()) return f();
@@ -7107,9 +7117,8 @@ viewLauncher = (f => () => {
     return `<button class="famtile" data-act="sec" data-sec="${sc.id}" style="--c:${SEC_COL[sc.id]}"><span class="famic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[sc.id]}</svg></span><strong>${esc(sc.label)}</strong><small>${esc(FAM_DESC[sc.id] || '')}</small></button>`; }).join('');
   return `${OFFLINE ? '<div class="offbar">Mode hors ligne : accès rapide, bibliothèques et fiches enregistrées sur cet appareil.</div>' : ''}
   <div class="hlayout${OFFLINE ? ' solo' : ''}"><div class="hmain"><section class="hbox hquick">${quickBar() || '<h2>Accès rapide</h2><p class="muted">Réglez vos boutons dans Administration › Interface.</p>'}</section>
-  ${agendaBox()}
-  <section class="hbox hfam"><h2>Les familles</h2><div class="famgrid">${fams}</div></section></div>
-  ${OFFLINE ? '' : `<aside class="hside"><section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameCC2S()}</section></aside>`}</div>`;
+  ${agendaBox()}</div>
+  ${OFFLINE ? '' : `<aside class="hside"><section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameClasse()}</section><section class="hbox">${chFrameInter()}</section><section class="hbox">${chFrameCC2S()}</section></aside>`}</div>`;
 })(viewLauncher);
 /* Agenda de l'accueil : défi sport et défi santé du jour (calendrier enregistré) */
 function agendaBox(){
@@ -7129,6 +7138,15 @@ function applyFam(){
   const first = sub.querySelector('[data-tab]'); app.classList.toggle('first-on', !!(on && first && first.getAttribute('aria-current') === 'page'));
 }
 render = (f => (...a) => { const r = f(...a); try { applyFam(); } catch(e){} return r; })(render);
+
+/* Compteur de pas : sous-onglets sur 3 lignes (gestion, saisie, résultats) */
+const STEP_ROWS3 = [['Gestion du challenge', ['u-teams', 'u-compose', 'p-challenges', 'p-composech']], ['Saisie', ['pas', 'k-feuilles']], ['Résultats', ['classement', 'podium', 'medailles']]];
+pageStrip = (f => () => {
+  if (studentMode()) return f();
+  const all = STEP_ROWS3.flatMap(r => r[1]); if (!all.includes(ui.tab)) return f();
+  const tabs = tabsFor(), ok = new Set(tabs.map(t => t[0])), sc = SECTIONS.find(x => x.id === 'sed'), lbl = new Map(sc.pages.map(p => [p[0], p[3] || p[1]]));
+  return `<div class="pstrip3">${STEP_ROWS3.map(([t, ks]) => { const b = ks.filter(k => ok.has(k)); return b.length ? `<div class="ps3row"><span class="ps3t">${esc(t)}</span><div class="seg pstrip" role="tablist">${b.map(k => `<button role="tab" data-act="tab" data-tab="${k}" aria-pressed="${ui.tab === k}" aria-selected="${ui.tab === k}">${esc(lbl.get(k))}</button>`).join('')}</div></div>` : ''; }).join('')}</div>`;
+})(pageStrip);
 
 /* =====================================================================
    Bibliothèques : barre de recherche, filtres (pastilles avec ×), tri,
@@ -7178,10 +7196,10 @@ function viewLibrary(key, o){
     <select class="in" data-lbs="${key}" aria-label="Trier">${Object.entries(SORTS).map(([k, l]) => `<option value="${k}" ${z.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   ${chips ? `<div class="fchips">${chips}<button class="link" data-act="lb-clear" data-key="${key}">Tout effacer</button></div>` : ''}
   <p class="muted lbcount">${L.length} fiche${L.length > 1 ? 's' : ''}${all.some(x => !isValid(x.id)) ? ' · version de démonstration : 3 fiches par bibliothèque, à valider' : ''}</p>
-  <div class="lbwrap"><ul class="lblist" role="listbox" aria-label="Fiches">${L.map(it => { const ok = isValid(it.id); return `<li><button class="lbrow ${z.sel === it.id ? 'on' : ''} ${ok ? '' : 'nv'}" data-act="lb-sel" data-key="${key}" data-id="${it.id}" role="option" aria-selected="${z.sel === it.id}">
+  <div class="lbwrap"><section class="lbbox lbres"><h3 class="lbbh">Résultats <small>${L.length}</small></h3><ul class="lblist" role="listbox" aria-label="Fiches">${L.map(it => { const ok = isValid(it.id); return `<li><button class="lbrow ${z.sel === it.id ? 'on' : ''} ${ok ? '' : 'nv'}" data-act="lb-sel" data-key="${key}" data-id="${it.id}" role="option" aria-selected="${z.sel === it.id}">
       <span class="lbtop"><strong>${esc(it.t)}</strong>${ok ? '<span class="vok">Validée</span>' : '<span class="vno">Non validée</span>'}</span><span class="lbres">${esc(it.resume || '')}</span>
-      <span class="ktags"><span class="tag">${esc(LIB_TYPES[it.type])}</span>${(it.cyc || []).map(c => `<span class="tag">${CYC_S[c]}</span>`).join('')}${it.min ? `<span class="tag">${it.min} min</span>` : ''}${offList().includes(it.id) ? '<span class="tag off">hors ligne</span>' : ''}</span></button></li>`; }).join('') || '<li class="empty"><strong>Aucune fiche</strong>Changez la recherche ou les filtres.</li>'}</ul>
-  <div class="lbdetail">${sel ? libDetail(sel) : ''}</div></div>`;
+      <span class="ktags"><span class="tag">${esc(LIB_TYPES[it.type])}</span>${(it.cyc || []).map(c => `<span class="tag">${CYC_S[c]}</span>`).join('')}${it.min ? `<span class="tag">${it.min} min</span>` : ''}${offList().includes(it.id) ? '<span class="tag off">hors ligne</span>' : ''}</span></button></li>`; }).join('') || '<li class="empty"><strong>Aucune fiche</strong>Changez la recherche ou les filtres.</li>'}</ul></section>
+  <section class="lbbox lbdetail"><h3 class="lbbh">Aperçu de la fiche</h3>${sel ? libDetail(sel) : '<p class="muted">Choisissez une fiche dans la liste.</p>'}</section></div>`;
 }
 function libDetail(it){
   const ok = isValid(it.id), saved = offList().includes(it.id);
@@ -7969,12 +7987,13 @@ function viewDefisRes(type){
   <section class="hbox"><h2>Meilleurs élèves</h2><ol class="hrank">${(R.eleves || []).slice(0, 10).map((e, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(e.eleve)} <small class="muted">${esc(e.ecole)} · ${esc(e.equipe || '')}</small></span><b>${fi(e.valeur)}</b></li>`).join('') || '<li class="muted">—</li>'}</ol></section></div>
   ${type === 'inter' ? `<section class="panel"><h2>Badges</h2><div class="badges">${Object.entries(BADGES).map(([k, [ic, l]]) => { const who = Object.entries(bd).filter(([, v]) => v.includes(k)).map(([e]) => e); return `<div class="badge ${who.includes(mine) ? 'mine' : ''}"><span class="bic">${ic}</span><b>${esc(l)}</b><small>${esc(who.join(', ') || '—')}</small></div>`; }).join('')}</div></section>` : ''}`}`;
 }
-function cc2sHome(){
-  const ks = Object.keys(myDefis()).filter(k => (DB_DEFIS.find(b => b.key === k.split(':')[0]) || {}).type === 'cc2s'); if (!ks.length) return null;
+function cc2sHome(){ return defiHome('cc2s'); }
+function defiHome(type){
+  const ks = Object.keys(myDefis()).filter(k => (DB_DEFIS.find(b => b.key === k.split(':')[0]) || {}).type === type); if (!ks.length) return null;
   const k = ks[0], R = ui.df.res[k]; if (R === undefined){ const [key, id] = k.split(':'); loadRes(key, id); }
   if (!R || R === 'load') return '<p class="muted">Chargement…</p>';
   const E = (R.ecoles || []).slice().sort((a, b) => b.total - a.total), mine = design().nom || CFG.clientNom || '', pos = E.findIndex(e => e.nom === mine), max = Math.max(1, ...E.map(e => e.total));
-  return `<p><b>${esc(R.defi ? R.defi.nom : '')}</b>${pos >= 0 ? ` · votre école est <b>${pos + 1}<sup>e</sup></b> sur ${E.length}` : ''}</p><ol class="hrank">${E.slice(0, 5).map((e, i) => `<li class="${e.nom === mine ? 'me' : ''}"><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(e.nom)}</span><span class="hbar"><i style="width:${(e.total / max * 100).toFixed(1)}%"></i></span><b>${fi(e.total)}</b></li>`).join('')}</ol><button class="btn ghost sm" data-act="tab" data-tab="d-cc2s-r">Tous les résultats</button>`;
+  return `<p><b>${esc(R.defi ? R.defi.nom : '')}</b>${pos >= 0 ? ` · votre école est <b>${pos + 1}<sup>e</sup></b> sur ${E.length}` : ''}</p><ol class="hrank">${E.slice(0, 5).map((e, i) => `<li class="${e.nom === mine ? 'me' : ''}"><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(e.nom)}</span><span class="hbar"><i style="width:${(e.total / max * 100).toFixed(1)}%"></i></span><b>${fi(e.total)}</b></li>`).join('')}</ol><button class="btn ghost sm" data-act="tab" data-tab="${type === 'cc2s' ? 'd-cc2s-r' : 'd-inter-r'}">Tous les résultats</button>`;
 }
 function viewDPas(){
   return `<p class="muted lbintro">Le challenge de pas de l’école (le même que dans la famille Sédentarité).</p><div class="hgrid"><section class="hbox">${chFrameSchool()}</section><section class="hbox"><h2>Rubriques</h2><div class="famgrid">${[['u-teams', 'Choix des équipes'], ['p-challenges', 'Paramétrage des challenges'], ['pas', 'Saisie des pas'], ['classement', 'Résultats'], ['podium', 'Animations et vidéo MP4']].map(([k, l]) => `<button class="famtile sm" data-act="tab" data-tab="${k}" style="--c:${SEC_COL.sed}"><strong>${l}</strong></button>`).join('')}</div></section></div>`;
@@ -8467,4 +8486,4 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
 })();
 
 /* version affichée en bas de l'écran */
-;(function(){ var t = 'Version 1.1 du 21/12/2026 à 22:22'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
+;(function(){ var t = 'Version 1.1 du 21/12/2026 à 23:47'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
