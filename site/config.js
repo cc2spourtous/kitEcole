@@ -27,7 +27,7 @@ window.KIT_CONFIG = {
     ecole35290: {
       nom: 'École 35290',
       env: {
-        prod: {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZHdkeXhsdmx3ZWt1YnRpb3hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NTU0MjYsImV4cCI6MjExMjEzMTQyNn0.t6VZPaypBsUMQSNwkg17yBvGy27cXNsfGfGl_y7e8gE'}
+        prod: {supabaseUrl: 'https://vfeflvdnthdmivvryian.supabase.co', supabaseAnonKey: 'sb_publishable_poUkAHZ67bE1fziXDnJLKA_dSjJxJbH'}
       }
     }
     // Exemple d'un autre client :
@@ -35,9 +35,9 @@ window.KIT_CONFIG = {
   },
   // Base INTERFACE (script supabase-interface.sql) : validation des fiches, commune à toutes les écoles
   interface: {
-    prod:    {url: '', anonKey: ''},   // à remplir après création de la base interface
-    recette: {url: '', anonKey: ''},
-    test:    {url: '', anonKey: ''}
+    prod:    {url: 'https://vfeflvdnthdmivvryian.supabase.co', anonKey: 'sb_publishable_poUkAHZ67bE1fziXDnJLKA_dSjJxJbH'},   // à remplir après création de la base interface
+    recette: {url: 'https://vfeflvdnthdmivvryian.supabase.co', anonKey: 'sb_publishable_poUkAHZ67bE1fziXDnJLKA_dSjJxJbH'},
+    test:    {url: 'https://vfeflvdnthdmivvryian.supabase.co', anonKey: 'sb_publishable_poUkAHZ67bE1fziXDnJLKA_dSjJxJbH'}
   },
   // Bases de DÉFIS (script supabase-defi.sql) : une par challenge CC2S ou inter-écoles
   //   key : identifiant court (lettres, chiffres, tirets) · type : 'cc2s' ou 'inter'
