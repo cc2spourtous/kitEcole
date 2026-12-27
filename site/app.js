@@ -7037,34 +7037,34 @@ document.addEventListener('click', async e => {
    ===================================================================== */
 SECTIONS.splice(0, SECTIONS.length,
   {id: 'home', label: 'Accueil', short: 'Accueil', pages: [['accueil', 'Accueil']]},
-  {id: 'sed', label: 'Sédentarité', short: 'Sédentarité', pages: [
-    ['s-routines', 'Routines & pauses actives'], ['s-videos', 'Vidéos routine'], ['s-jeux', 'Jeux contre la sédentarité'],
+  {id: 'sed', label: 'Sédentarité', short: 'Sédentarité', pages: [['hub-sed', 'Menu'],
+    ['s-routines', 'Routines'], ['s-videos', 'Pauses actives'], ['s-jeux', 'Jeux contre la sédentarité'],
     ['u-teams', 'Compteur de pas', null, 'Créer les équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Créer les challenges', 'u-teams'], ['p-composech', 'Composer les challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Importer les pas', 'u-teams'], ['classement', 'Résultats challenges', 'u-teams'], ['podium', 'Résultats animations', 'u-teams'], ['medailles', 'Classement médailles', 'u-teams']]},
-  {id: 'apqs', label: 'APQ & sports', short: 'APQ & sports', pages: [
-    ['a-recre', 'Récrés actives'], ['a-apq', 'Séances APQ'], ['apq', 'Générateur APQ', 'a-apq'], ['apq-videos', 'Vidéos minutes actives', 'a-apq'],
-    ['a-sport', 'Séances sport'], ['seances', 'Générateur de séances', 'a-sport'], ['a-cycles', 'Cycles complets'], ['cycles', 'Planificateur de cycle', 'a-cycles'], ['srav', 'Savoir rouler à vélo', 'a-cycles']]},
-  {id: 'prev', label: 'Prévention santé', short: 'Santé', pages: [
-    ['h-tests', 'Tests', null, 'Bibliothèque de tests'], ['h-tests-imp', 'Impression et lecture', 'h-tests'], ['h-tests-res', 'Résultats', 'h-tests'],
-    ['h-nutri', 'Nutrition', null, 'Fiches leçons et exercices'], ['h-nutri-q', 'Quiz', 'h-nutri'], ['h-nutri-r', 'Compilation des résultats', 'h-nutri'],
-    ['h-sed', 'Sédentarité', null, 'Fiches leçons et exercices'], ['h-sed-q', 'Quiz', 'h-sed'], ['h-sed-r', 'Compilation des résultats', 'h-sed'],
-    ['h-ecran', 'Addiction aux écrans', null, 'Fiches leçons et exercices'], ['h-ecran-q', 'Quiz', 'h-ecran'], ['h-ecran-r', 'Compilation des résultats', 'h-ecran'],
-    ['h-mental', 'Santé mentale', null, 'Fiches leçons et exercices'], ['h-mental-q', 'Quiz', 'h-mental'], ['h-mental-r', 'Compilation des résultats', 'h-mental']]},
-  {id: 'defi', label: 'Défis & challenges', short: 'Défis', pages: [
-    ['d-pas', 'Challenge pas'], ['d-cal', 'Défis calendrier'], ['d-coop', 'Défis coopération'],
-    ['d-inter', 'Défis inter-écoles', null, 'Choix des défis'], ['d-inter-r', 'Résultats et badges', 'd-inter'],
+  {id: 'apqs', label: 'APQ & sports', short: 'APQ & sports', pages: [['hub-apqs', 'Menu'],
+    ['a-recre', 'Récrés actives'], ['a-apq', 'APQ'], ['a-sport', 'Sports'], ['seances', 'Générateur de séances', 'a-sport'], ['a-cycles', 'Cycles'], ['cycles', 'Planificateur de cycle', 'a-cycles'], ['srav', 'Savoir rouler à vélo', 'a-cycles']]},
+  {id: 'prev', label: 'Prévention santé', short: 'Santé', pages: [['hub-prev', 'Menu'],
+    ['h-tests', 'Tests', null, 'Bibliothèque'], ['h-tests-imp', 'Import', 'h-tests'], ['h-tests-res', 'Résultats', 'h-tests'],
+    ['h-nutri-q', 'Nutrition', null, 'Bibliothèque de quiz'], ['h-nutri-i', 'Import', 'h-nutri-q'], ['h-nutri-r', 'Résultats', 'h-nutri-q'], ['h-nutri', 'Fiches leçons', 'h-nutri-q'],
+    ['h-sed-q', 'Sédentarité', null, 'Bibliothèque de quiz'], ['h-sed-i', 'Import', 'h-sed-q'], ['h-sed-r', 'Résultats', 'h-sed-q'], ['h-sed', 'Fiches leçons', 'h-sed-q'],
+    ['h-ecran-q', 'Addiction aux écrans', null, 'Bibliothèque de quiz'], ['h-ecran-i', 'Import', 'h-ecran-q'], ['h-ecran-r', 'Résultats', 'h-ecran-q'], ['h-ecran', 'Fiches leçons', 'h-ecran-q'],
+    ['h-mental-q', 'Santé mentale', null, 'Bibliothèque de quiz'], ['h-mental-i', 'Import', 'h-mental-q'], ['h-mental-r', 'Résultats', 'h-mental-q'], ['h-mental', 'Fiches leçons', 'h-mental-q']]},
+  {id: 'defi', label: 'Défis & challenges', short: 'Défis', pages: [['hub-defi', 'Menu'],
+    ['d-pas', 'Challenge pas'], ['d-cal', 'Défis santé et AP'], ['d-coop', 'Défis coopération classe'],
+    ['d-inter', 'Défi écoles', null, 'Choix des défis'], ['d-inter-r', 'Résultats et badges', 'd-inter'],
     ['d-cc2s', 'Défi CC2S', null, 'Inscription'], ['d-cc2s-r', 'Résultats en cours', 'd-cc2s']]},
-  {id: 'inter', label: 'Interdisciplinaires', short: 'Interdisc.', pages: [
-    ['routines', 'Routines école'], ['i-jeux', 'Jeux interdisciplinaires & AP'], ['apq-maths', 'Défis maths à projeter', 'i-jeux'], ['apq-ang', 'Défis anglais à projeter', 'i-jeux'],
-    ['i-lecons', 'Leçons interdisciplinaires AP', null, 'Bibliothèque'], ['i-fr', 'Générateurs par discipline', 'i-lecons'], ['i-maths', 'Mathématiques', 'i-lecons'], ['i-ang', 'Anglais', 'i-lecons'], ['i-svt', 'SVT', 'i-lecons'], ['i-hist', 'Histoire', 'i-lecons'], ['i-geo', 'Géographie', 'i-lecons'], ['i-emc', 'EMC', 'i-lecons'], ['i-arts', 'Arts', 'i-lecons'], ['i-mus', 'Musique', 'i-lecons']]},
-  {id: 'admin', label: 'Administration', short: 'Admin.', pages: [
-    ['u-players', 'Gestion utilisateurs', null, 'Élèves'], ['comptes', 'Comptes et codes', 'u-players'], ['k-acces', 'Accès utilisateurs', 'u-players'], ['m-physio', 'Données physio et tests', 'u-players'],
+  {id: 'inter', label: 'Interdisciplinaires', short: 'Interdisc.', pages: [['hub-inter', 'Menu'],
+    ['routines', 'Routines'], ['i-lecons', 'Leçons', null, 'Bibliothèque'], ['i-fr', 'Générateurs par discipline', 'i-lecons'], ['i-maths', 'Mathématiques', 'i-lecons'], ['i-ang', 'Anglais', 'i-lecons'], ['i-svt', 'SVT', 'i-lecons'], ['i-hist', 'Histoire', 'i-lecons'], ['i-geo', 'Géographie', 'i-lecons'], ['i-emc', 'EMC', 'i-lecons'], ['i-arts', 'Arts', 'i-lecons'], ['i-mus', 'Musique', 'i-lecons'],
+    ['i-jeux', 'Jeux'], ['apq-maths', 'Défis maths à projeter', 'i-jeux'], ['apq-ang', 'Défis anglais à projeter', 'i-jeux']]},
+  {id: 'admin', label: 'Paramétrage', short: 'Paramétrage', pages: [['hub-admin', 'Menu'],
+    ['u-players', 'Gestion d’utilisateurs', null, 'Élèves'], ['comptes', 'Comptes et codes', 'u-players'], ['k-acces', 'Accès utilisateurs', 'u-players'], ['m-physio', 'Données physio et tests', 'u-players'],
+    ['m-licences', 'Comptes et licences'], ['k-dev', 'Clients et modules'],
     ['k-design', 'Interface', null, 'Logo et couleurs'], ['r-boutons', 'Boutons d’accès rapide', 'k-design'], ['params', 'Réglages', 'k-design'], ['programmes', 'Programmes scolaires', 'k-design'],
-    ['sauv', 'Sauvegarde & restauration'], ['rgpd', 'RGPD et sécurité', null, 'Données personnelles'], ['securite', 'Sécurité', 'rgpd'], ['confid', 'Confidentialité', 'rgpd'],
-    ['m-valid', 'Validation des fiches'], ['m-index', 'Index des fiches', 'm-valid', 'Rubriques et mots-clés'], ['m-licences', 'Comptes et licences'], ['k-dev', 'Clients et modules'], ['m-mdp', 'Mon mot de passe']]}
+    ['sauv', 'Sauvegarde'], ['rgpd', 'RGPD', null, 'Données personnelles'], ['securite', 'Sécurité', 'rgpd'], ['confid', 'Confidentialité', 'rgpd'],
+    ['m-valid', 'Validation des fiches'], ['m-index', 'Index des fiches', 'm-valid', 'Rubriques et mots-clés'], ['m-mdp', 'Mot de passe']]}
 );
 ALL_PAGES.splice(0, ALL_PAGES.length, ...SECTIONS.flatMap(sc => sc.pages.map(p => p[0])), 'moi', 'profil');
-const V2_SHARED = ['s-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
-ALLOW.referent.push(...V2_SHARED, 'h-tests-imp', 'h-nutri-r', 'h-sed-r', 'h-ecran-r', 'h-mental-r');
+const V2_SHARED = ['hub-sed', 'hub-apqs', 'hub-prev', 'hub-defi', 'hub-inter', 'hub-admin', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
+ALLOW.referent.push(...V2_SHARED, 'h-tests-imp', 'h-nutri-r', 'h-sed-r', 'h-ecran-r', 'h-mental-r', 'h-nutri-i', 'h-sed-i', 'h-ecran-i', 'h-mental-i');
 ALLOW.lecteur.push(...V2_SHARED);
 Object.assign(IC, {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -7169,27 +7169,28 @@ const offSave = l => { try { localStorage.setItem('kit-offline-fiches', JSON.str
 
 /* ---- Vue bibliothèque générique ---- */
 ui.lb = {};
+const CYC_LBL = {mat: 'Maternelle', c2: 'Cycle 2 (CP-CE2)', c3: 'Cycle 3 (CM1-6e)', c4: 'Cycle 4 (5e-3e)'};
+const DISC_LBL = {fr: 'Français', maths: 'Mathématiques', ang: 'Anglais', svt: 'Sciences (SVT)', hist: 'Histoire-géographie', emc: 'EMC', arts: 'Arts et musique'};
+const SFAM_LBL = {collectifs: 'Jeux collectifs', athle: 'Athlétisme', raquettes: 'Jeux de raquettes', opposition: 'Jeux d’opposition', gym: 'Gymnastique et acrosport', orientation: 'Orientation et plein air', danse: 'Danse et expression'};
 const SORTS = {az: 'Titre A → Z', dur: 'Durée croissante', valid: 'Validées d’abord'};
-function lbState(key, preset){ return ui.lb[key] = ui.lb[key] || Object.assign({q: '', f: {}, sort: 'valid', sel: ''}, preset || {}); }
+function lbState(key, preset){ return ui.lb[key] = ui.lb[key] || Object.assign({q: '', f: {}, sort: 'az', sel: ''}, preset || {}); }
 function viewLibrary(key, o){
   const z = lbState(key, o.preset), types = o.types, all = LIB.filter(it => types.includes(it.type) && (!o.theme || it.theme === o.theme) && (!OFFLINE || offList().includes(it.id)));
   if (OFFLINE && !all.length) return '<div class="empty"><strong>Aucune fiche enregistrée pour le hors ligne</strong>Une fois en ligne, ouvrez une fiche et cliquez sur « Enregistrer hors ligne ».</div>';
   const q = norm(z.q || ''), F = z.f;
-  let L = all.filter(it => (!F.type || it.type === F.type) && (!F.niv || nivsOf(it).includes(F.niv)) && (!F.mat || (F.mat === 'aucun' ? (it.mats || []).every(m => m === 'aucun' || m === 'craie') : (it.mats || []).includes(F.mat))) && (!F.lieu || (it.lieux || []).includes(F.lieu)) && (!F.dur || (it.min || 0) <= +F.dur)
+  let L = all.filter(it => (!F.type || it.type === F.type) && (!F.niv || nivsOf(it).includes(F.niv)) && (!F.mat || (F.mat === 'aucun' ? (it.mats || []).every(m => m === 'aucun' || m === 'craie') : (it.mats || []).includes(F.mat))) && (!F.lieu || (it.lieux || []).includes(F.lieu)) && (!F.dur || (it.min || 0) <= +F.dur) && (!F.cyc || (it.cyc || []).includes(F.cyc)) && (!F.disc || (it.disc || []).includes(F.disc)) && (!F.sfam || (it.sfam || []).includes(F.sfam))
     && (!q || norm([it.t, it.resume, it.consigne, (it.dispo || []).join(' ')].join(' ')).includes(q) || (typeof f2Match === 'function' && F2_TYPES.includes(it.type) && f2Match(it, q))));
   L.sort((a, b) => z.sort === 'az' ? a.t.localeCompare(b.t, 'fr') : z.sort === 'dur' ? (a.min || 0) - (b.min || 0) : (isValid(b.id) - isValid(a.id)) || a.t.localeCompare(b.t, 'fr'));
   if (!z.sel || !L.some(x => x.id === z.sel)) z.sel = (L[0] || {}).id || '';
   const sel = libItem(z.sel), typeSet = [...new Set(all.map(x => x.type))], mats = [...new Set(all.flatMap(x => x.mats || []))], lieux = [...new Set(all.flatMap(x => x.lieux || []))];
   const opt = (k, v, l) => `<option value="${v}" ${String(F[k] || '') === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
-  const chips = Object.entries(F).filter(([, v]) => v).map(([k, v]) => `<span class="fchip">${esc(k === 'type' ? LIB_TYPES[v] : k === 'mat' ? MAT_TAGS[v] : k === 'lieu' ? LIEUX[v] : k === 'dur' ? '≤ ' + v + ' min' : v)}<button data-act="lb-unf" data-key="${key}" data-k="${k}" aria-label="Retirer ce filtre">×</button></span>`).join('');
+  const chips = Object.entries(F).filter(([, v]) => v).map(([k, v]) => `<span class="fchip">${esc(k === 'type' ? LIB_TYPES[v] : k === 'mat' ? MAT_TAGS[v] : k === 'lieu' ? LIEUX[v] : k === 'dur' ? '≤ ' + v + ' min' : k === 'cyc' ? CYC_LBL[v] : k === 'disc' ? DISC_LBL[v] : k === 'sfam' ? SFAM_LBL[v] : v)}<button data-act="lb-unf" data-key="${key}" data-k="${k}" aria-label="Retirer ce filtre">×</button></span>`).join('');
   return `${o.intro ? `<p class="muted lbintro">${o.intro}</p>` : ''}
   <div class="lbbar" role="search"><input class="in lbq" type="search" data-lbq="${key}" placeholder="Rechercher une fiche…" value="${esc(z.q)}" aria-label="Rechercher">
     ${typeSet.length > 1 ? `<select class="in" data-lbf="${key}" data-k="type" aria-label="Type">${opt('type', '', 'Tous les types')}${typeSet.map(t => opt('type', t, LIB_TYPES[t])).join('')}</select>` : ''}
     <select class="in" data-lbf="${key}" data-k="niv" aria-label="Niveau de classe">${opt('niv', '', 'Tous niveaux')}${NIVS.map(n => opt('niv', n, n)).join('')}</select>
-    ${mats.length ? `<select class="in" data-lbf="${key}" data-k="mat" aria-label="Matériel">${opt('mat', '', 'Tout matériel')}${['aucun', ...mats.filter(m => m !== 'aucun')].map(m => opt('mat', m, MAT_TAGS[m] || m)).join('')}</select>` : ''}
     ${lieux.length > 1 ? `<select class="in" data-lbf="${key}" data-k="lieu" aria-label="Lieu">${opt('lieu', '', 'Tous lieux')}${lieux.map(l => opt('lieu', l, LIEUX[l] || l)).join('')}</select>` : ''}
-    <select class="in" data-lbf="${key}" data-k="dur" aria-label="Durée">${opt('dur', '', 'Toute durée')}${[5, 10, 20, 45].map(d => opt('dur', d, '≤ ' + d + ' min')).join('')}</select>
-    <select class="in" data-lbs="${key}" aria-label="Trier">${Object.entries(SORTS).map(([k, l]) => `<option value="${k}" ${z.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <select class="in" data-lbf="${key}" data-k="dur" aria-label="Durée">${opt('dur', '', 'Toute durée')}${[5, 10, 20, 45].map(d => opt('dur', d, '≤ ' + d + ' min')).join('')}</select></div>
   ${chips ? `<div class="fchips">${chips}<button class="link" data-act="lb-clear" data-key="${key}">Tout effacer</button></div>` : ''}
   <p class="muted lbcount">${L.length} fiche${L.length > 1 ? 's' : ''}${all.some(x => !isValid(x.id)) ? ' · version de démonstration : 3 fiches par bibliothèque, à valider' : ''}</p>
   <div class="lbwrap"><section class="lbbox lbres"><h3 class="lbbh">Résultats <small>${L.length}</small></h3><ul class="lblist" role="listbox" aria-label="Fiches">${L.map(it => { const ok = isValid(it.id); return `<li><button class="lbrow ${z.sel === it.id ? 'on' : ''} ${ok ? '' : 'nv'}" data-act="lb-sel" data-key="${key}" data-id="${it.id}" role="option" aria-selected="${z.sel === it.id}">
@@ -7351,7 +7352,7 @@ LIB.push(
     vjeu: [['Musique', ['hip-hop lent', 'hip-hop rapide', 'sans musique, au clap']], ['Figure', ['montrée par Leehan', 'annoncée à l’oral', 'choisie par un élève']], ['Statue', ['5 s', '10 s', 'sur un pied']]],
     vreg: ['Un élève bouge pendant la statue : il fait la figure suivante en premier, devant la classe.', 'Trop facile : statue sur un pied ou les yeux fermés.'],
     defi: 'Tenir 5 statues de suite sans bouger.', schema: () => SCH2.zone()}),
-  FI2({id: 'sp-cascade', type: 'sport', t: 'Tir en cascade', sous: 'Exercice de tir rythmé en rotation continue', resume: 'Une colonne de passeurs avec ballon, un tireur devant la cible : le passeur donne au tireur et prend sa place. Le tireur récupère le ballon et rejoint la colonne.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'plots', 'cerceaux'], lieux: ['cour', 'gymnase'], min: 15, n: 'Groupes de 5 à 6 par cible', dur: '10 à 15 min', but: 'Passer, tirer, enchaîner en rotation continue.',
+  FI2({id: 'sp-cascade', sfam: ['collectifs'], type: 'sport', t: 'Tir en cascade', sous: 'Exercice de tir rythmé en rotation continue', resume: 'Une colonne de passeurs avec ballon, un tireur devant la cible : le passeur donne au tireur et prend sa place. Le tireur récupère le ballon et rejoint la colonne.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'plots', 'cerceaux'], lieux: ['cour', 'gymnase'], min: 15, n: 'Groupes de 5 à 6 par cible', dur: '10 à 15 min', but: 'Passer, tirer, enchaîner en rotation continue.',
     cible: 'Cible : but, panier, cerceau ou zone.', dispo: ['Cible : but, panier, cerceau ou zone.', 'Une colonne de passeurs avec ballon, un tireur sans ballon devant la cible.'],
     consigne: 'Le passeur donne au tireur et prend sa place.', rot: 'Rotation en phase (non tracée sur le schéma) : chaque joueur avance d’un poste au rythme des passes. Le tireur récupère son ballon et rejoint la colonne.',
     vars: ['Type de déplacements', 'Type de passes', 'Type de tir', 'Parcours (slalom, haies…)'],
@@ -7376,37 +7377,37 @@ LIB.push(
     vjeu: [['Position', ['planche sur les avant-bras', 'sur les genoux', 'planche de côté']], ['Objectif', ['15 min', '30 min']], ['Musique', ['sans', 'avec']]], vreg: ['Difficulté : gainage sur les genoux, le temps compte pareil.', 'Facilité : on passe à la planche de côté.'],
     defi: 'Atteindre l’objectif avant la fin de la séance.', schema: () => SCH2.ateliers([['TAPIS 1', 'chrono'], ['TAPIS 2', 'chrono'], ['TAPIS 3', 'chrono'], ['TAPIS 4', 'chrono']])}),
   /* --- interdisciplinaires --- */
-  FROM1('kits', {id: 'ij-relais', type: 'ijeu', mats: ['plots', 'ardoises'], lieux: ['cour', 'gymnase'], min: 20}),
-  FI2({id: 'ij-tables', type: 'ijeu', t: 'La course des tables', resume: 'On annonce une multiplication, les élèves courent sur la carte-résultat.', cyc: ['c2', 'c3'], mats: ['ardoises'], lieux: ['cour', 'salle'], min: 15, n: '2 à 4 équipes', dur: '15 min', but: 'Mémoriser les tables en se déplaçant.', gen: 'tables',
+  FROM1('kits', {id: 'ij-relais', disc: ['maths'], type: 'ijeu', mats: ['plots', 'ardoises'], lieux: ['cour', 'gymnase'], min: 20}),
+  FI2({id: 'ij-tables', disc: ['maths'], type: 'ijeu', t: 'La course des tables', resume: 'On annonce une multiplication, les élèves courent sur la carte-résultat.', cyc: ['c2', 'c3'], mats: ['ardoises'], lieux: ['cour', 'salle'], min: 15, n: '2 à 4 équipes', dur: '15 min', but: 'Mémoriser les tables en se déplaçant.', gen: 'tables',
     dispo: ['Des cartes-résultats posées au sol, éparpillées dans la zone.', 'Les équipes en file derrière une ligne.'], consigne: 'Écoute la multiplication et cours poser le pied sur la bonne carte.',
     vjeu: [['Opérations', ['tables de 2 à 5', 'tables de 6 à 9', 'divisions']], ['Déplacement', ['course', 'pas chassés', 'cloche-pied']], ['Langue', ['français', 'anglais']]], vreg: ['Équipe qui mène : son coureur part 2 m derrière.', 'Élève en difficulté : il a droit à son aide-mémoire.'],
     defi: 'Toute l’équipe trouve 10 résultats sans erreur.', schema: () => SCH2.zone({teams: true})}),
-  FI2({id: 'ij-bingo', type: 'ijeu', t: 'Bingo bouge (anglais)', resume: 'Grille de 9 actions en anglais : on fait l’action tirée et on coche.', cyc: ['c2', 'c3', 'c4'], mats: ['ardoises'], lieux: ['classe'], min: 10, n: 'Classe entière', dur: '10 min', but: 'Comprendre des consignes en anglais en bougeant.',
+  FI2({id: 'ij-bingo', disc: ['ang'], type: 'ijeu', t: 'Bingo bouge (anglais)', resume: 'Grille de 9 actions en anglais : on fait l’action tirée et on coche.', cyc: ['c2', 'c3', 'c4'], mats: ['ardoises'], lieux: ['classe'], min: 10, n: 'Classe entière', dur: '10 min', but: 'Comprendre des consignes en anglais en bougeant.',
     dispo: ['Chaque élève debout à côté de sa table avec sa grille de bingo.', 'L’enseignant tire les actions au hasard.'], consigne: 'Fais l’action annoncée en anglais ; si elle est sur ta grille, coche-la.',
     vjeu: [['Actions', ['jump', 'clap your hands', 'turn around', 'touch your toes', 'hop on one foot']], ['Nombre', ['once', 'three times', 'ten times']], ['Meneur', ['enseignant', 'élève']]], vreg: ['Débutants : l’action est montrée en même temps.', 'Avancés : pas de geste, seulement la parole.'],
     defi: 'Le premier qui complète une ligne fait la ligne entière en anglais.', schema: () => SCH2.classe({meneur: true})}),
-  FI2({id: 'il-coeur', type: 'ilecon', t: 'Mon cœur à l’effort (SVT, maths)', resume: 'Mesurer son pouls au repos, après l’effort et après la récupération, puis tracer un graphique.', cyc: ['c3', 'c4'], mats: ['chrono'], lieux: ['classe', 'cour'], min: 45, n: 'Classe en binômes', dur: '45 min', but: 'Comprendre l’effet de l’effort sur le cœur ; lire et tracer un graphique.',
+  FI2({id: 'il-coeur', disc: ['svt', 'maths'], type: 'ilecon', t: 'Mon cœur à l’effort (SVT, maths)', resume: 'Mesurer son pouls au repos, après l’effort et après la récupération, puis tracer un graphique.', cyc: ['c3', 'c4'], mats: ['chrono'], lieux: ['classe', 'cour'], min: 45, n: 'Classe en binômes', dur: '45 min', but: 'Comprendre l’effet de l’effort sur le cœur ; lire et tracer un graphique.',
     dispo: ['Binômes : un élève mesure, l’autre court.', '3 mesures de 15 secondes : au repos, après 1 minute de course, après 2 minutes de repos.'], consigne: 'Compte les battements pendant 15 secondes, multiplie par 4, et note le résultat dans le tableau.',
     vjeu: [['Effort', ['marche rapide', 'course', 'sauts']], ['Mesure', ['au poignet', 'au cou']], ['Trace écrite', ['tableau', 'graphique en barres', 'courbe']]], vreg: ['Élève en difficulté de calcul : multiplier par 4 avec la calculatrice.', 'Élève avancé : calculer l’écart entre repos et effort.'],
     defi: 'Prévoir son pouls après 2 minutes de course, puis vérifier.', schema: () => SCH2.classe({pairs: true})}),
-  FI2({id: 'il-vitesse', type: 'ilecon', t: 'Calculer sa vitesse (maths)', resume: 'Courir 30 m chronométrés puis calculer sa vitesse en m/s et en km/h.', cyc: ['c3', 'c4'], mats: ['plots', 'chrono'], lieux: ['cour'], min: 45, n: 'Groupes de 3', dur: '45 min', but: 'Relier distance, durée et vitesse ; convertir des unités.',
+  FI2({id: 'il-vitesse', disc: ['maths'], type: 'ilecon', t: 'Calculer sa vitesse (maths)', resume: 'Courir 30 m chronométrés puis calculer sa vitesse en m/s et en km/h.', cyc: ['c3', 'c4'], mats: ['plots', 'chrono'], lieux: ['cour'], min: 45, n: 'Groupes de 3', dur: '45 min', but: 'Relier distance, durée et vitesse ; convertir des unités.',
     dispo: ['Une piste de 30 m entre deux plots.', 'Groupes de 3 : un coureur, un chronométreur, un secrétaire.'], consigne: 'Cours 30 m, note ton temps, puis calcule ta vitesse : distance ÷ temps.',
     vjeu: [['Distance', ['20 m', '30 m', '50 m']], ['Déplacement', ['course', 'marche', 'cloche-pied']], ['Calcul', ['m/s', 'km/h']]], vreg: ['Calcul difficile : tableau de proportionnalité fourni.', 'Avancés : comparer trois déplacements.'],
     defi: 'Trouver quel déplacement est 2 fois plus lent que la course.', schema: () => FICHES1.apq.schema()}),
-  FI2({id: 'il-regle', type: 'ilecon', t: 'Écrire la règle d’un jeu (français)', resume: 'Après avoir joué, les élèves rédigent la règle pour une autre classe.', cyc: ['c2', 'c3'], mats: ['aucun'], lieux: ['classe', 'cour'], min: 45, n: 'Groupes de 4', dur: '2 × 45 min', but: 'Écrire un texte prescriptif clair : but, matériel, déroulement.',
+  FI2({id: 'il-regle', disc: ['fr'], type: 'ilecon', t: 'Écrire la règle d’un jeu (français)', resume: 'Après avoir joué, les élèves rédigent la règle pour une autre classe.', cyc: ['c2', 'c3'], mats: ['aucun'], lieux: ['classe', 'cour'], min: 45, n: 'Groupes de 4', dur: '2 × 45 min', but: 'Écrire un texte prescriptif clair : but, matériel, déroulement.',
     dispo: ['Séance 1 : jouer à « L’épervier » dans la cour.', 'Séance 2 : en classe, groupes de 4 autour d’une table.'], consigne: 'Écris la règle du jeu pour qu’une autre classe puisse y jouer sans explication.',
     vjeu: [['Texte', ['liste numérotée', 'texte avec schéma', 'affiche']], ['Jeu', ['épervier', 'balle aux capitaines', 'jeu inventé']], ['Relecture', ['par un autre groupe', 'par l’enseignant']]], vreg: ['Groupe en difficulté : plan fourni (but, matériel, déroulement, fin du jeu).', 'Groupe avancé : ajouter les variantes.'],
     defi: 'Une autre classe joue avec votre règle sans poser de question.', schema: () => SCH2.classe()})
 );
 /* --- cycles complets --- */
 LIB.push(
-  {id: 'cy-hand', type: 'cycle', t: 'Handball, cycle 3 (6 séances)', resume: 'Du jeu de passes au match à effectif réduit.', cyc: ['c3'], mats: ['balles', 'plots'], lieux: ['gymnase', 'cour'], min: 45, dur: '6 × 45 min', n: 'Classe', but: 'Conserver le ballon, progresser vers la cible, marquer.',
+  {sfam: ['collectifs'], id: 'cy-hand', type: 'cycle', t: 'Handball, cycle 3 (6 séances)', resume: 'Du jeu de passes au match à effectif réduit.', cyc: ['c3'], mats: ['balles', 'plots'], lieux: ['gymnase', 'cour'], min: 45, dur: '6 × 45 min', n: 'Classe', but: 'Conserver le ballon, progresser vers la cible, marquer.',
     seances: [['Passes à 10', 'Conserver le ballon'], ['Balle aux capitaines', 'Faire progresser le ballon'], ['Le tir dans la zone', 'Tirer de loin, sans entrer dans la zone'], ['Le gardien', 'Défendre son but'], ['Match 4 contre 4', 'Appliquer les règles'], ['Tournoi', 'Jouer et arbitrer']],
     ref: 'Match à 4 contre 4 sur un demi-terrain, avec but et zone.', evalu: ['Je fais une passe à un partenaire démarqué.', 'Je me déplace vers le but adverse.', 'Je respecte la zone et l’arbitre.'], schema: () => SCH2.zone({teams: true, capt: true, ball: true})},
-  {id: 'cy-course', type: 'cycle', t: 'Course longue, cycle 2 (6 séances)', resume: 'Courir de plus en plus longtemps à son allure.', cyc: ['c2'], mats: ['plots', 'chrono'], lieux: ['cour', 'exterieur'], min: 30, dur: '6 × 30 min', n: 'Classe', but: 'Courir longtemps sans s’arrêter, à allure régulière.',
+  {sfam: ['athle'], id: 'cy-course', type: 'cycle', t: 'Course longue, cycle 2 (6 séances)', resume: 'Courir de plus en plus longtemps à son allure.', cyc: ['c2'], mats: ['plots', 'chrono'], lieux: ['cour', 'exterieur'], min: 30, dur: '6 × 30 min', n: 'Classe', but: 'Courir longtemps sans s’arrêter, à allure régulière.',
     seances: [['Le tour du parcours', 'Découvrir le parcours'], ['Courir 4 minutes', 'Ne pas s’arrêter'], ['L’allure régulière', 'Courir avec un camarade'], ['Courir 6 minutes', 'Gérer son effort'], ['Courir 8 minutes', 'Se fixer un objectif'], ['Le défi de la classe', 'Battre son record']],
     ref: 'Courir 8 à 10 minutes sans s’arrêter sur une boucle de plots.', evalu: ['Je cours sans m’arrêter le temps prévu.', 'Je sais si je suis allé trop vite.', 'J’encourage mes camarades.'], schema: () => SCH2.ateliers([['DÉPART', 'plot vert'], ['VIRAGE 1', 'plot'], ['VIRAGE 2', 'plot'], ['ARRIVÉE', 'plot rouge']])},
-  {id: 'cy-oppo', type: 'cycle', t: 'Jeux d’opposition, maternelle (5 séances)', resume: 'Pousser, tirer, retourner, sans faire mal.', cyc: ['mat'], mats: ['bancs'], lieux: ['salle'], min: 30, dur: '5 × 30 min', n: 'Classe', but: 'S’opposer à un camarade en respectant les règles et l’adversaire.',
+  {sfam: ['opposition'], id: 'cy-oppo', type: 'cycle', t: 'Jeux d’opposition, maternelle (5 séances)', resume: 'Pousser, tirer, retourner, sans faire mal.', cyc: ['mat'], mats: ['bancs'], lieux: ['salle'], min: 30, dur: '5 × 30 min', n: 'Classe', but: 'S’opposer à un camarade en respectant les règles et l’adversaire.',
     seances: [['Les déménageurs', 'Transporter et tirer'], ['La tortue', 'Retourner un camarade'], ['Les crocodiles', 'Ramper et attraper'], ['Le gardien du trésor', 'Défendre un objet'], ['Le petit tournoi', 'Respecter le salut et les règles']],
     ref: 'Deux enfants à genoux sur un tapis : retourner la « tortue » en 20 secondes.', evalu: ['Je salue mon partenaire.', 'J’arrête quand on dit stop.', 'Je joue sans faire mal.'], schema: () => SCH2.zone({teams: true})}
 );
@@ -7546,13 +7547,14 @@ function quizPrintPanel(th){
   <datalist id="lad-groups">${state.teams.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
   <p class="muted" style="font-size:12.5px">Le bouton « Fiches réponses (PDF) » de la fiche sélectionnée utilise ces réglages. Chaque fiche porte un code : elle ne peut être lue que dans cette école.</p>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>`;
 }
-function viewCompil(th){
+function viewCompil(th, mode){
+  if (mode === 'import') return `<p class="muted lbintro">Sélectionnez une ou plusieurs photos de fiches réponses : elles sont lues sur cet appareil, puis vous vérifiez et enregistrez. Chaque réponse est rattachée à l’élève dont le nom figure sur la fiche (ou au numéro de feuille pour une fiche anonyme).</p>${ladDropZone()}<p class="muted" style="margin-top:12px"><button class="link" data-act="tab" data-tab="h-${th}-r">Voir les résultats →</button></p>`;
   const quizzes = LIB.filter(x => x.type === 'quiz' && x.theme === th), res = ((state.prog && state.prog.quizres) || []).filter(r => quizzes.some(q => q.id === r.quiz));
   const z = ui.hq; if (!z.quizPicked || !quizzes.some(q => q.id === z.quiz)) z.quiz = (quizzes.find(q => res.some(r => r.quiz === q.id)) || quizzes[0] || {}).id;
   const Qz = libItem(z.quiz), R = res.filter(r => r.quiz === z.quiz), groups = [...new Set(R.map(r => r.g))].sort(), RG = R.filter(r => !z.cg || r.g === (z.cg === '__none' ? '' : z.cg));
   const avg = RG.length ? RG.reduce((s2, r) => s2 + r.score, 0) / RG.length : 0;
-  return `<p class="muted lbintro">Sélectionnez une ou plusieurs photos de fiches réponses : elles sont lues sur cet appareil, puis vous vérifiez et enregistrez. Chaque réponse est rattachée à l’élève dont le nom figure sur la fiche (ou au numéro de feuille pour une fiche anonyme).</p>
-  ${ladDropZone()}
+  return `${mode === 'res' ? '<p class="muted lbintro">Résultats des quiz : par quiz, par groupe et par élève. Pour ajouter des fiches réponses, utilisez « Import ».</p>' : ''}<p class="muted lbintro" ${mode === 'res' ? 'hidden' : ''}>Sélectionnez une ou plusieurs photos de fiches réponses : elles sont lues sur cet appareil, puis vous vérifiez et enregistrez. Chaque réponse est rattachée à l’élève dont le nom figure sur la fiche (ou au numéro de feuille pour une fiche anonyme).</p>
+  ${mode === 'res' ? '' : ladDropZone()}
   <section class="panel"><h2>Résultats</h2><div class="fgrid"><label class="fl2">Quiz<select class="in" data-hqk="quiz">${quizzes.map(q => `<option value="${q.id}" ${z.quiz === q.id ? 'selected' : ''}>${esc(q.t)} (${res.filter(r => r.quiz === q.id).length})</option>`).join('')}</select></label>
   <label class="fl2">Groupe<select class="in" data-hqk="cg"><option value="">Tous</option>${groups.map(g => `<option value="${esc(g || '__none')}" ${z.cg === (g || '__none') ? 'selected' : ''}>${esc(g || 'Sans groupe')}</option>`).join('')}</select></label></div>
   ${RG.length && Qz ? `<div class="kpis"><div class="kpi" style="--c:#14A38B"><b>${RG.length}</b><span>fiches lues</span></div><div class="kpi" style="--c:#1E4FD8"><b>${avg.toFixed(1)} / ${Qz.qs.length}</b><span>score moyen</span></div><div class="kpi" style="--c:#F5B700"><b>${Math.round(RG.filter(r => r.score >= Qz.qs.length / 2).length / RG.length * 100)} %</b><span>au moins la moitié juste</span></div></div>
@@ -7602,7 +7604,8 @@ Object.assign(KIT_VIEWS, {
 for (const th of Object.keys(H_THEMES)){
   KIT_VIEWS['h-' + th] = () => viewLibrary('h-' + th, {types: ['lecon'], theme: th, intro: `Fiches leçons et exercices « ${H_THEMES[th]} » : une page, prête à l’emploi.`});
   KIT_VIEWS['h-' + th + '-q'] = () => viewQuizLib(th);
-  KIT_VIEWS['h-' + th + '-r'] = () => viewCompil(th);
+  KIT_VIEWS['h-' + th + '-r'] = () => viewCompil(th, 'res');
+  KIT_VIEWS['h-' + th + '-i'] = () => viewCompil(th, 'import');
 }
 document.addEventListener('change', e => {
   const t = e.target; if (!t || !t.dataset) return;
@@ -8069,7 +8072,7 @@ function viewValid(){
   ${Object.entries(byType).map(([t, L]) => `<h3>${esc(LIB_TYPES[t])} <button class="link" data-act="iv-all" data-t="${t}">tout valider</button></h3><div class="ivlist">${L.map(it => `<label class="ivrow ${isValid(it.id) ? 'ok' : ''}"><input type="checkbox" data-ivid="${it.id}" ${isValid(it.id) ? 'checked' : ''}> ${esc(it.t)}</label>`).join('')}</div>`).join('')}</section>`;
 }
 /* ---- Mode hors ligne ---- */
-const OFF_PAGES = ['accueil', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
+const OFF_PAGES = ['hub-sed', 'hub-apqs', 'hub-inter', 'accueil', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
 viewKiosk = (f => () => f() + `<div class="offlink"><button class="link" data-act="off-on">Utiliser hors ligne (accès rapide et fiches enregistrées)</button></div>`)(viewKiosk);
 async function videoOffline(id, on){
   const c = await caches.open('kit-media'), urls = ['videos/' + id + '.mp4', 'videos/' + id + '.jpg'];
@@ -8266,6 +8269,103 @@ document.addEventListener('submit', async e => {
   } catch(err){ z.err = 'Connexion impossible pour le moment.'; }
   z.busy = false; render();
 });
+
+/* =====================================================================
+   Écrans intermédiaires (menus) de chaque famille, choix du niveau,
+   de la famille de sports et de la matière ; installation de l'application
+   ===================================================================== */
+const HUB_IC = {
+  routine: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/>', pause: '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5z"/>', jeu: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/>',
+  pas: '<path d="M7 4c1.7 0 2.5 2 2.5 4S8.5 12 7 12 4.5 10 4.5 8 5.3 4 7 4zM17 10c1.7 0 2.5 2 2.5 4s-1 4-2.5 4-2.5-2-2.5-4 .8-4 2.5-4zM5 15h4v3H5zM15 20h4"/>', recre: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
+  apq: '<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M7 10h10"/>', sport: '<path d="M6 4h12v4a6 6 0 0 1-12 0zM12 14v3M8 20h8"/>', cycle: '<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4"/>',
+  test: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>', nutri: '<path d="M12 7c-4-3-8 0-8 5s4 9 8 9 8-4 8-9-4-8-8-5zM12 7c0-2 1-4 3-4"/>', ecran: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  mental: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>', lib: '<path d="M4 5h6v15H4zM10 5h4v15h-4zM15 6l4-1 3 14-4 1z"/>', imp: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>', res: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  defi: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8"/>', coop: '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="14" r="2.5"/><path d="M3 20c.5-2 2-3 4-3M21 20c-.5-2-2-3-4-3M8 21c.5-2 2-3 4-3s3.5 1 4 3"/>',
+  ecoles: '<path d="M3 10l9-6 9 6M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/>', cc2s: '<path d="M3 12h4l3-7 4 14 3-7h4"/>', lecon: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>', key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>', mod: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  design: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="16" cy="10" r="1.5"/>', save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', check: '<path d="M4 12l5 5L20 6"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+};
+const LV = [['mat', 'Maternelle', 'PS · MS · GS'], ['c2', 'Cycle 2', 'CP · CE1 · CE2'], ['c3', 'Cycle 3', 'CM1 · CM2 · 6e'], ['c4', 'Cycle 4', '5e · 4e · 3e']];
+const T = (l, d, ic, o) => Object.assign({l, d, ic}, o);
+const HUBS = {
+  sed: {intro: 'Bouger en classe et lutter contre la sédentarité.', items: [
+    T('Routines', 'Routines de 2 à 5 minutes, à faire en classe.', 'routine', {go: 's-routines', lib: 's-routines', steps: ['niv']}),
+    T('Pauses actives', 'Vidéos de pauses actives à projeter.', 'pause', {go: 's-videos'}),
+    T('Jeux', 'Jeux de 2 minutes en diaporama, avec chronomètre.', 'jeu', {go: 's-jeux', lib: 's-jeux', steps: ['niv']}),
+    T('Compteur de pas', 'Équipes, challenges, saisie des pas et résultats.', 'pas', {go: 'u-teams'})]},
+  apqs: {intro: 'Activité physique quotidienne, récréations actives et sport.', items: [
+    T('Récrés actives', 'Jeux de cour avec marquage au sol.', 'recre', {go: 'a-recre', lib: 'seances', preset: {type: 'recre'}}),
+    T('APQ', 'Séances d’activité physique quotidienne.', 'apq', {go: 'a-apq', lib: 'seances', preset: {type: 'apq'}, steps: ['niv']}),
+    T('Sports', 'Séances par famille de sports.', 'sport', {go: 'a-sport', lib: 'seances', preset: {type: 'sport'}, steps: ['niv', 'sfam']}),
+    T('Cycles', 'Cycles complets, planificateur, savoir rouler à vélo.', 'cycle', {go: 'a-cycles'})]},
+  prev: {intro: 'Tests, quiz et résultats pour la prévention santé.', items: [
+    T('Tests', 'Questionnaires et tests physiques.', 'test', {sub: [['Bibliothèque', 'Choisir et imprimer un test.', 'lib', 'h-tests'], ['Import', 'Lire les feuilles remplies (photos).', 'imp', 'h-tests-imp'], ['Résultats', 'Statistiques et résultats par élève.', 'res', 'h-tests-res']]}),
+    ...[['nutri', 'Nutrition', 'nutri'], ['sed', 'Sédentarité', 'pas'], ['ecran', 'Addiction aux écrans', 'ecran'], ['mental', 'Santé mentale', 'mental']].map(([k, l, ic]) =>
+      T(l, 'Quiz, import des fiches réponses et résultats.', ic, {sub: [['Bibliothèque de quiz', 'Quiz et fiches réponses à imprimer.', 'lib', 'h-' + k + '-q'], ['Import', 'Lire les fiches réponses (photos).', 'imp', 'h-' + k + '-i'], ['Résultats', 'Scores par quiz, par groupe et par élève.', 'res', 'h-' + k + '-r']]}))]},
+  defi: {intro: 'Les défis de la classe, de l’école et du challenge CC2S.', items: [
+    T('Challenge pas', 'Le compteur de pas de l’école : équipes, saisie, classements.', 'pas', {go: 'd-pas'}),
+    T('Défis santé', 'Un défi santé par jour (eau, fruit, sommeil, écrans…), affiché dans l’agenda.', 'nutri', {go: 'd-cal', focus: 'sante'}),
+    T('Défis AP', 'Un défi d’activité physique de 5 minutes par jour.', 'apq', {go: 'd-cal'}),
+    T('Défis coopération classe', 'Toute la classe additionne ses efforts.', 'coop', {go: 'd-coop'}),
+    T('Défi écoles', 'Défis entre écoles autorisées, résultats et badges.', 'ecoles', {go: 'd-inter'}),
+    T('Défi CC2S', 'Le challenge lancé par CC2S : inscription et résultats.', 'cc2s', {go: 'd-cc2s'})]},
+  inter: {intro: 'Apprendre en bougeant, dans toutes les matières.', items: [
+    T('Routines', 'Dictée, problème ou anglais du jour, à projeter.', 'routine', {go: 'routines', steps: ['rt']}),
+    T('Leçons', 'Leçons des disciplines autour de l’activité physique.', 'lecon', {go: 'i-lecons', lib: 'i-lecons', steps: ['disc']}),
+    T('Jeux', 'Jeux qui font apprendre et bouger.', 'jeu', {go: 'i-jeux', lib: 'i-jeux', steps: ['disc']})]},
+  admin: {intro: 'Paramétrage de l’école et de l’application.', rows: [
+    [T('Gestion d’utilisateurs', 'Élèves, comptes, accès des parents.', 'user', {go: 'u-players'}), T('Comptes et licences', 'Toutes les écoles et leurs licences.', 'key', {go: 'm-licences'}), T('Clients et modules', 'Écoles déclarées et modules ouverts.', 'mod', {go: 'k-dev'})],
+    [T('Interface', 'Logo, couleurs, boutons d’accès rapide.', 'design', {go: 'k-design'}), T('Sauvegarde', 'Sauvegarder et restaurer les données.', 'save', {go: 'sauv'}), T('RGPD', 'Données personnelles et sécurité.', 'shield', {go: 'rgpd'}), T('Validation des fiches', 'Valider les fiches et l’index.', 'check', {go: 'm-valid'}), T('Mot de passe', 'Changer mon mot de passe.', 'lock', {go: 'm-mdp'})]]}
+};
+const RT_DISC = [['d', 'Français', 'Dictée du jour'], ['p', 'Mathématiques', 'Problème du jour'], ['e', 'Anglais', 'Phrase d’anglais']];
+ui.hub = {};
+const hubOk = () => { const ok = new Set(tabsFor().map(t => t[0])), all = SECTIONS.flatMap(sc => sc.pages); all.forEach(p => { if (p[2] && ok.has(p[0])) ok.add(p[2]); }); return ok; };
+const hubTarget = k => { const ok = new Set(tabsFor().map(t => t[0])); if (ok.has(k)) return k; const c = SECTIONS.flatMap(sc => sc.pages).find(p => p[2] === k && ok.has(p[0])); return c ? c[0] : k; };
+function hubTile(t, act, extra, col){ return `<button class="hubtile" data-act="${act}" ${extra} style="--c:${col}"><span class="hubic"><svg viewBox="0 0 24 24" aria-hidden="true">${HUB_IC[t.ic] || HUB_IC.lib}</svg></span><b>${esc(t.l)}</b>${t.d ? `<small>${esc(t.d)}</small>` : ''}</button>`; }
+function viewHub(fam){
+  const H = HUBS[fam], z = ui.hub[fam] = ui.hub[fam] || {}, ok = hubOk(), col = SEC_COL[fam] || 'var(--accent)';
+  const sc = SECTIONS.find(x => x.id === fam), head = (sub, back) => `<div class="hubhead">${back ? `<button class="btn ghost sm" data-act="hub-back" data-fam="${fam}">← Retour</button>` : ''}<p class="muted">${esc(sub)}</p></div>`;
+  if (z.i != null){
+    const it = (H.items || [])[z.i], step = it.sub ? 'sub' : (it.steps || [])[z.k || 0];
+    if (step === 'sub') return head(it.l + ' : que voulez-vous faire ?', true) + `<div class="hubgrid">${it.sub.filter(s => ok.has(s[3])).map(([l, d, ic, go]) => hubTile({l, d, ic}, 'hub-go', `data-fam="${fam}" data-go="${go}"`, col)).join('')}</div>`;
+    if (step === 'niv') return head(it.l + ' : choisissez le niveau', true) + `<div class="hubgrid">${LV.map(([k, l, d]) => hubTile({l, d, ic: 'apq'}, 'hub-pick', `data-fam="${fam}" data-k="cyc" data-v="${k}"`, col)).join('')}${hubTile({l: 'Tous les niveaux', d: 'Voir toutes les fiches.', ic: 'lib'}, 'hub-pick', `data-fam="${fam}" data-k="cyc" data-v=""`, col)}</div>`;
+    if (step === 'sfam') return head(it.l + ' : choisissez la famille de sports', true) + `<div class="hubgrid">${Object.entries(SFAM_LBL).map(([k, l]) => { const n = LIB.filter(x => x.type === 'sport' && (x.sfam || []).includes(k)).length; return hubTile({l, d: n + ' fiche' + (n > 1 ? 's' : ''), ic: 'sport'}, 'hub-pick', `data-fam="${fam}" data-k="sfam" data-v="${k}"`, col); }).join('')}${hubTile({l: 'Toutes les familles', d: 'Voir toutes les séances.', ic: 'lib'}, 'hub-pick', `data-fam="${fam}" data-k="sfam" data-v=""`, col)}</div>`;
+    if (step === 'disc') return head(it.l + ' : choisissez la matière', true) + `<div class="hubgrid">${Object.entries(DISC_LBL).map(([k, l]) => { const n = LIB.filter(x => x.type === (it.lib === 'i-jeux' ? 'ijeu' : 'ilecon') && (x.disc || []).includes(k)).length; return hubTile({l, d: n + ' fiche' + (n > 1 ? 's' : ''), ic: 'lecon'}, 'hub-pick', `data-fam="${fam}" data-k="disc" data-v="${k}"`, col); }).join('')}${hubTile({l: 'Toutes les matières', d: 'Voir toutes les fiches.', ic: 'lib'}, 'hub-pick', `data-fam="${fam}" data-k="disc" data-v=""`, col)}</div>`;
+    if (step === 'rt') return head('Routines : choisissez la matière', true) + `<div class="hubgrid">${RT_DISC.map(([k, l, d]) => hubTile({l, d, ic: 'routine'}, 'hub-pick', `data-fam="${fam}" data-k="rt" data-v="${k}"`, col)).join('')}${hubTile({l: 'Les trois', d: 'Dictée, problème et anglais.', ic: 'lib'}, 'hub-pick', `data-fam="${fam}" data-k="rt" data-v=""`, col)}</div>`;
+  }
+  if (H.rows) return head(H.intro) + H.rows.map(r => { const tl = r.filter(t => ok.has(t.go)); return tl.length ? `<div class="hubgrid hubrow" style="--n:${tl.length}">${tl.map(t => hubTile(t, 'hub-go', `data-fam="${fam}" data-go="${t.go}"`, col)).join('')}</div>` : ''; }).join('');
+  return head(H.intro) + `<div class="hubgrid">${H.items.map((t, i) => (t.sub ? t.sub.some(s => ok.has(s[3])) : ok.has(t.go)) ? hubTile(t, 'hub-i', `data-fam="${fam}" data-i="${i}"`, col) : '').join('')}</div>`;
+}
+Object.keys(HUBS).forEach(f => KIT_VIEWS['hub-' + f] = () => viewHub(f));
+function hubFinish(fam){
+  const z = ui.hub[fam], it = HUBS[fam].items[z.i], sel = z.sel || {};
+  ui.hub[fam] = {};
+  go(hubTarget(it.go));
+  if (it.lib){ const st = lbState(it.lib); st.f = Object.assign({}, it.preset || {}); ['cyc', 'sfam', 'disc'].forEach(k => { if (sel[k]) st.f[k] = sel[k]; }); st.q = ''; }
+  if (it.go === 'routines' && ui.rt){ if (sel.rt){ Object.keys(ui.rt.parts).forEach(k => ui.rt.parts[k] = k === sel.rt); } else Object.keys(ui.rt.parts).forEach(k => ui.rt.parts[k] = true); ui.rt.out = null; }
+  if (it.focus === 'sante') setTimeout(() => { const el = [...document.querySelectorAll('#view .panel h2')].find(h => /santé/i.test(h.textContent)); if (el) el.scrollIntoView({behavior: 'smooth'}); }, 60);
+  render();
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset, fam = d.fam;
+  switch (d.act){
+    case 'hub-i': { const it = HUBS[fam].items[+d.i]; if (!it.sub && !(it.steps || []).length){ go(hubTarget(it.go)); if (it.lib){ const st = lbState(it.lib); st.f = Object.assign({}, it.preset || {}); } render(); break; } ui.hub[fam] = {i: +d.i, k: 0, sel: {}}; render(); break; }
+    case 'hub-back': { const z = ui.hub[fam]; if (z && z.k > 0) z.k--; else ui.hub[fam] = {}; render(); break; }
+    case 'hub-go': ui.hub[fam] = {}; go(hubTarget(d.go)); render(); break;
+    case 'hub-pick': { const z = ui.hub[fam], it = HUBS[fam].items[z.i]; z.sel[d.k] = d.v; if ((it.steps || []).length > z.k + 1){ z.k++; render(); } else hubFinish(fam); break; }
+  } });
+/* le clic sur une famille du menu ouvre toujours son écran intermédiaire */
+document.addEventListener('click', e => { const t = e.target.closest('[data-act=sec][data-sec]'); if (!t) return; const f = t.dataset.sec; if (HUBS[f]){ ui.hub[f] = {}; if (ui.lastPage) ui.lastPage[f] = 'hub-' + f; } }, true);
+/* ---------- Application installable (PWA) ---------- */
+let instEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; render(); });
+addEventListener('appinstalled', () => { instEvt = null; ui.instOk = true; render(); });
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installBtn(){ if (isStandalone() || isLocal) return ''; if (instEvt || isIOS()) return `<button class="btn sm instbtn" data-act="inst">⬇ Installer l’application</button>`; return ''; }
+document.addEventListener('click', async e => { const t = e.target.closest('[data-act="inst"]'); if (!t) return;
+  if (instEvt){ instEvt.prompt(); try { await instEvt.userChoice; } catch(err){} instEvt = null; render(); return; }
+  if (isIOS()) alert('Pour installer l’application sur iPhone ou iPad :\n1. Touchez le bouton Partager (carré avec une flèche) en bas de Safari.\n2. Choisissez « Sur l’écran d’accueil ».\n3. Touchez « Ajouter ».'); });
+render = (f => (...a) => { const r = f(...a); try { const ub = $('#userbar'); if (ub && !ub.querySelector('.instbtn')){ const h = installBtn(); if (h) ub.insertAdjacentHTML('beforeend', h); } } catch(e){} return r; })(render);
 
 
 applyLocalView = (f => v => {
@@ -8584,4 +8684,4 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
 })();
 
 /* version affichée en bas de l'écran */
-;(function(){ var t = 'Version 1.1 du 27/12/2026 à 22:45'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
+;(function(){ var t = 'Version 1.1 du 28/12/2026 à 00:33'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
