@@ -4,9 +4,9 @@
 |---|---|
 | Finalité | Activité physique, EPS, santé et challenge de pas à l'école (mission d'intérêt public, art. 6-1-e). |
 | Minimisation | Prénom + initiale ou pseudonyme, avec raccourcissement automatique. Aucune donnée de santé individuelle, aucune photo, aucune position. |
-| Questionnaires santé | **Anonymes** : seuls le groupe, la date et le numéro de feuille sont enregistrés. Les photos des feuilles sont lues sur l'appareil, puis oubliées. Les élèves n'ont pas accès aux réponses. |
+| Questionnaires, quiz et tests | Au choix : **nominatifs** (une feuille par élève sélectionné, son nom en haut, réponses rattachées à l'élève) ou **anonymes** (case « Feuilles anonymes »). Les photos sont lues sur l'appareil, puis oubliées. Les élèves et les parents n'ont jamais accès à ces résultats. Les questionnaires et tests physiques nominatifs touchent à la santé : informez les familles et inscrivez ce traitement au registre. |
 | Pas de tiers | Bibliothèques et polices copiées dans le site par la publication GitHub. Ni IA, ni Strava, ni publicité, ni traceur. Vidéos externes en mode « sans cookie ». |
-| Tests physiques et mesures | **Anonymes** : un numéro par élève sur la feuille, jamais rattaché à son profil. Saisie manuelle possible dans Administration › Données physio et tests, toujours anonyme. |
+| Tests physiques et mesures | Nominatifs ou anonymes, au choix, sur la feuille comme dans la saisie manuelle (Administration › Données physio et tests). Visibles des seuls encadrants de l'école. |
 | Quiz santé | Fiches réponses anonymes (groupe et numéro de feuille). |
 | Défis inter-écoles et CC2S | La base du défi reçoit, pour chaque élève participant, le **prénom + initiale** (ou un numéro de dossard si l'école coche « pseudonymes »), l'équipe et le score. Ces données sont visibles des autres écoles du défi : informez les familles avant l'inscription. Purge à la clôture du défi par l'administrateur CC2S. |
 | Base interface | Ne contient que l'état de validation des fiches : aucune donnée d'élève. |

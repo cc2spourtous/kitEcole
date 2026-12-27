@@ -22,16 +22,14 @@
 //  local est utilisé : données dans le navigateur, sans Supabase.
 // =====================================================================
 window.KIT_CONFIG = {
-  defaut: 'ecole35290',
+  defaut: 'demo',
   clients: {
-    ecole35290: {
-      nom: 'École 35290',
+    demo: {
+      nom: 'École de démonstration',
       env: {
-        // base actuelle (projet Supabase « kitEcole-dev ») utilisée pour les 3 environnements tant que
-        // les bases de recette et de test ne sont pas créées
-        prod:    {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZHdkeXhsdmx3ZWt1YnRpb3hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NTU0MjYsImV4cCI6MjExMjEzMTQyNn0.t6VZPaypBsUMQSNwkg17yBvGy27cXNsfGfGl_y7e8gE'},
-        recette: {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZHdkeXhsdmx3ZWt1YnRpb3hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NTU0MjYsImV4cCI6MjExMjEzMTQyNn0.t6VZPaypBsUMQSNwkg17yBvGy27cXNsfGfGl_y7e8gE'},
-        test:    {supabaseUrl: 'https://ymdwdyxlvlwekubtioxe.supabase.co', supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZHdkeXhsdmx3ZWt1YnRpb3hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NTU0MjYsImV4cCI6MjExMjEzMTQyNn0.t6VZPaypBsUMQSNwkg17yBvGy27cXNsfGfGl_y7e8gE'}
+        prod:    {supabaseUrl: 'https://VOTRE-PROJET-PROD.supabase.co',    supabaseAnonKey: 'VOTRE_CLE_ANON_PROD'},
+        recette: {supabaseUrl: 'https://VOTRE-PROJET-RECETTE.supabase.co', supabaseAnonKey: 'VOTRE_CLE_ANON_RECETTE'},
+        test:    {supabaseUrl: 'https://VOTRE-PROJET-TEST.supabase.co',    supabaseAnonKey: 'VOTRE_CLE_ANON_TEST'}
       }
     }
     // Exemple d'un autre client :
@@ -39,7 +37,7 @@ window.KIT_CONFIG = {
   },
   // Base INTERFACE (script supabase-interface.sql) : validation des fiches, commune à toutes les écoles
   interface: {
-    prod:    {url: '', anonKey: ''},   // à remplir après création de la base interface
+    prod:    {url: 'https://VOTRE-INTERFACE-PROD.supabase.co', anonKey: 'VOTRE_CLE_ANON'},
     recette: {url: '', anonKey: ''},
     test:    {url: '', anonKey: ''}
   },

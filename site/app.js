@@ -82,15 +82,16 @@ function normalize(d){
     if (d.prog.lad && typeof d.prog.lad === 'object'){ const L = d.prog.lad, o = {seq: Math.max(0, Math.min(1000000, parseInt(L.seq) || 0)), s: {}, read: Array.isArray(L.read) ? L.read.filter(Number.isInteger).slice(-3000) : []};
       for (const [k, m] of Object.entries(L.s || {}).slice(-3000)){ if (!/^\d{1,7}$/.test(k) || !m || typeof m !== 'object') continue; const x = {k: m.k === 'p' ? 'p' : 'q', at: String(m.at || '').slice(0, 10), d: /^\d{4}-\d{2}-\d{2}$/.test(m.d) ? m.d : ''};
         x.k = ['q','p','r','m'].includes(m.k) ? m.k : 'q';
+        if (typeof m.pid === 'string' && (m.k === 'q' || m.k === 'r')) x.pid = m.pid.slice(0, 40);
         if (x.k === 'q'){ x.q = String(m.q || '').slice(0, 12); x.g = String(m.g || '').slice(0, 40); x.n = parseInt(m.n) || 0; }
         else if (x.k === 'r'){ x.quiz = String(m.quiz || '').slice(0, 30); x.g = String(m.g || '').slice(0, 40); x.n = parseInt(m.n) || 0; }
-        else if (x.k === 'm'){ x.test = String(m.test || '').slice(0, 30); x.g = String(m.g || '').slice(0, 40); x.n0 = parseInt(m.n0) || 1; x.c = Math.min(20, parseInt(m.c) || 0); }
+        else if (x.k === 'm'){ x.test = String(m.test || '').slice(0, 30); x.g = String(m.g || '').slice(0, 40); x.n0 = parseInt(m.n0) || 1; x.c = Math.min(20, parseInt(m.c) || 0); if (Array.isArray(m.p)) x.p = m.p.map(String).slice(0, 20); }
         else { x.t = String(m.t || '').slice(0, 40); x.p = Array.isArray(m.p) ? m.p.map(String).slice(0, 20) : []; } o.s[k] = x; }
       s.prog.lad = o; }
-    if (Array.isArray(d.prog.tests)) s.prog.tests = d.prog.tests.filter(r => r && typeof r.q === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({sid: Number.isInteger(r.sid) ? r.sid : undefined, q: r.q.slice(0, 12), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 6 ? v : null), src: ['lad','main'].includes(r.src) ? r.src : 'main'}));
-    if (Array.isArray(d.prog.quizres)) s.prog.quizres = d.prog.quizres.filter(r => r && typeof r.quiz === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({sid: Number.isInteger(r.sid) ? r.sid : undefined, quiz: r.quiz.slice(0, 30), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 4 ? v : null), score: Math.max(0, parseInt(r.score) || 0)}));
-    if (Array.isArray(d.prog.mesures)) s.prog.mesures = d.prog.mesures.filter(r => r && typeof r.test === 'string' && Array.isArray(r.vals)).slice(-5000).map(r => ({sid: Number.isInteger(r.sid) ? r.sid : undefined, test: r.test.slice(0, 30), g: String(r.g || '').slice(0, 40), d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', vals: r.vals.filter(v => typeof v === 'number' && isFinite(v) && v >= 0 && v < 100000).slice(0, 200)}));
-    if (d.prog.cal && typeof d.prog.cal === 'object'){ const c = d.prog.cal; s.prog.cal = {debut: /^\d{4}-\d{2}-\d{2}$/.test(c.debut) ? c.debut : '', fin: /^\d{4}-\d{2}-\d{2}$/.test(c.fin) ? c.fin : '', jours: Array.isArray(c.jours) ? c.jours.slice(0, 7).map(x => x ? 1 : 0) : [1,1,1,1,1,0,0], defis: Array.isArray(c.defis) ? c.defis.map(String).slice(0, 20) : [], tid: String(c.tid || '').slice(0, 40)}; }
+    if (Array.isArray(d.prog.tests)) s.prog.tests = d.prog.tests.filter(r => r && typeof r.q === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({pid: typeof r.pid === 'string' ? r.pid.slice(0, 40) : undefined, sid: Number.isInteger(r.sid) ? r.sid : undefined, q: r.q.slice(0, 12), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 6 ? v : null), src: ['lad','main'].includes(r.src) ? r.src : 'main'}));
+    if (Array.isArray(d.prog.quizres)) s.prog.quizres = d.prog.quizres.filter(r => r && typeof r.quiz === 'string' && Array.isArray(r.a)).slice(-20000).map(r => ({pid: typeof r.pid === 'string' ? r.pid.slice(0, 40) : undefined, sid: Number.isInteger(r.sid) ? r.sid : undefined, quiz: r.quiz.slice(0, 30), g: String(r.g || '').slice(0, 40), n: parseInt(r.n) || 0, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', a: r.a.slice(0, 20).map(v => Number.isInteger(v) && v >= 0 && v < 4 ? v : null), score: Math.max(0, parseInt(r.score) || 0)}));
+    if (Array.isArray(d.prog.mesures)) s.prog.mesures = d.prog.mesures.filter(r => r && typeof r.test === 'string' && Array.isArray(r.vals)).slice(-5000).map(r => ({p: Array.isArray(r.p) && r.p.length === r.vals.length ? r.p.map(x => typeof x === 'string' ? x.slice(0, 40) : null) : undefined, sid: Number.isInteger(r.sid) ? r.sid : undefined, test: r.test.slice(0, 30), g: String(r.g || '').slice(0, 40), d: /^\d{4}-\d{2}-\d{2}$/.test(r.d) ? r.d : '', vals: r.vals.filter(v => typeof v === 'number' && isFinite(v) && v >= 0 && v < 100000).slice(0, 200)}));
+    if (d.prog.cal && typeof d.prog.cal === 'object'){ const c = d.prog.cal; s.prog.cal = {debut: /^\d{4}-\d{2}-\d{2}$/.test(c.debut) ? c.debut : '', fin: /^\d{4}-\d{2}-\d{2}$/.test(c.fin) ? c.fin : '', jours: Array.isArray(c.jours) ? c.jours.slice(0, 7).map(x => x ? 1 : 0) : [1,1,1,1,1,0,0], defis: Array.isArray(c.defis) ? c.defis.map(String).slice(0, 20) : [], sante: Array.isArray(c.sante) ? c.sante.map(String).slice(0, 20) : [], tid: String(c.tid || '').slice(0, 40)}; }
     if (d.prog.defis && typeof d.prog.defis === 'object'){ s.prog.defis = {}; for (const [k, v] of Object.entries(d.prog.defis).slice(0, 50)) if (v && /^[0-9a-f-]{36}$/i.test(String(v.token)) && /^[a-z0-9_-]{1,40}:[A-Za-z0-9_-]{1,64}$/.test(k)) s.prog.defis[k] = {token: v.token, teams: Array.isArray(v.teams) ? v.teams.map(String).slice(0, 50) : [], pseudo: !!v.pseudo, sent: Number.isFinite(v.sent) ? v.sent : 0, vals: v.vals && typeof v.vals === 'object' ? Object.fromEntries(Object.entries(v.vals).slice(0, 2000).filter(([, x]) => typeof x === 'number' && isFinite(x))) : {}}; }
     if (Array.isArray(d.prog.projets)) s.prog.projets = d.prog.projets.filter(p => p && typeof p.titre === 'string').slice(-30).map(p => ({titre: p.titre.slice(0, 90), classes: String(p.classes || '').slice(0, 80), periode: String(p.periode || '').slice(0, 60), dom: ['eps','sante','inter','challenge','ap'].includes(p.dom) ? p.dom : 'eps', obj: Array.isArray(p.obj) ? p.obj.filter(Number.isInteger).slice(0, 10) : [], seances: Math.max(1, Math.min(30, parseInt(p.seances) || 8)), part: String(p.part || '').slice(0, 120), eval: String(p.eval || '').slice(0, 200)}));
     if (d.prog.logins && typeof d.prog.logins === 'object'){ s.prog.logins = {}; for (const [k, l] of Object.entries(d.prog.logins)) if (l && typeof l.u === 'string' && typeof l.h === 'string' && s.players.some(p => p.id === k)) s.prog.logins[k] = {u: l.u.slice(0, 40), s: String(l.s || '').slice(0, 20), h: l.h.slice(0, 64), k: l.k === 'parent' ? 'parent' : 'eleve', d: l.d ? 1 : 0}; }
@@ -2333,8 +2334,6 @@ function setTitle(tabs){
 function decorateUserbar(){
   const el = $('#userbar'); if (!el || !loaded || !(mode === 'staff' || mode === 'student')) return;
   if (studentMode() && studentPid()){ const p = pById(studentPid()); el.insertAdjacentHTML('afterbegin', `<button class="ucard" data-act="prof" data-id="${p.id}">${avOf(p.id, 40)}<span>${esc(firstName(p.name) || p.name)}<small>Dossard ${p.bib}</small></span></button>`); }
-  if (!studentMode()) el.insertAdjacentHTML('beforeend', `<button class="btn ghost sm" data-act="my-prof">Mes boutons d’accès rapide</button>`);
-  el.insertAdjacentHTML('beforeend', `<button class="btn ghost sm" data-act="help">Revoir le tutoriel</button>`);
 }
 
 function goSection(id){
@@ -6069,6 +6068,9 @@ const DESIGNS = {
 ui.dz = {msg: ''};
 const design = () => Object.assign({theme: 'cc2s', nom: '', sous: '', logo: ''}, (state.prog && state.prog.design) || {});
 let _lastDesign = '';
+/* bandeau « KIT ÉCOLE » en majuscules sur fond de couleur (nom sans le préfixe CC2S) */
+function kitBanner(nom){ const w = String(nom || 'Kit École').replace(/^\s*CC2S\s*/i, '').trim().toUpperCase().split(/\s+/), a = w.shift() || 'KIT';
+  return `<span class="kitban" aria-label="${esc(nom)}"><b>${esc(a)}</b>${w.length ? ` <em>${esc(w.join(' '))}</em>` : ''}</span>`; }
 function applyDesign(){
   const d = design(), D = DESIGNS[d.theme] || DESIGNS.cc2s, key = JSON.stringify([d.theme, d.nom, d.sous, d.logo.length]);
   if (key === _lastDesign) return; _lastDesign = key;
@@ -6076,8 +6078,9 @@ function applyDesign(){
   r.setProperty('--accent', D.accent); r.setProperty('--gold', D.gold); r.setProperty('--side', D.side); r.setProperty('--bg', D.bg); r.setProperty('--c-cur', D.accent);
   const nom = d.nom || KIT.nom, sous = d.sous || 'Activité physique, santé et apprentissages';
   const logo = d.logo ? `<img class="schlogo" src="${esc(d.logo)}" alt="Logo de l’école">` : '';
-  const b = document.querySelector('.brand'); if (b) b.innerHTML = `${logo}<span class="bib" aria-hidden="true"><i></i><i></i><i></i><i></i>${esc(nom)}</span><span class="brand-sub">${esc(sous)}</span>`;
-  bibLogo = `${logo ? `<span class="klogo">${logo}</span>` : ''}<span class="bib" aria-hidden="true"><i></i><i></i><i></i><i></i>${esc(nom)}</span><span class="bibsub">${esc(sous)}</span>`;
+  const ban = kitBanner(nom);
+  const b = document.querySelector('.brand'); if (b) b.innerHTML = `<img class="cc2slogo" src="img/cc2s-logo.png" width="150" alt="CC2S · Coach consultant · Santé et sport pour tous">${ban}${logo}<span class="brand-sub">${esc(sous)}</span>`;
+  bibLogo = `<img class="cc2slogo k" src="img/cc2s-logo.png" width="180" alt="CC2S">${ban}${logo ? `<span class="klogo">${logo}</span>` : ''}<span class="bibsub">${esc(sous)}</span>`;
   document.title = nom + (KIT_ENV !== 'prod' ? ' [' + KIT_ENV.toUpperCase() + ']' : '');
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', D.accent);
 }
@@ -6524,11 +6527,13 @@ function frameOps(id, title, sub){
 function ladReg(){ state.prog = state.prog || {}; const L = state.prog.lad = state.prog.lad || {seq: 0, s: {}}; L.s = L.s || {}; return L; }
 function ladNew(meta){ const L = ladReg(); L.seq = ((L.seq || 0) % 1000000) + 1; let id = L.seq; while (L.s[id]) id = (id % 1000000) + 1; L.seq = id; L.s[id] = Object.assign({at: todayISO()}, meta);
   const keys = Object.keys(L.s); if (keys.length > 3000) keys.sort((a, b) => (L.s[a].at || '').localeCompare(L.s[b].at || '')).slice(0, keys.length - 3000).forEach(k => delete L.s[k]); return id; }
-function questionnairePdf(qk, group, count, d){
-  const Q = QUESTIONNAIRES[qk], lay = qLayout(Q), pages = [];
-  for (let n = 1; n <= count; n++){
-    const id = ladNew({k: 'q', q: qk, g: group, n, d});
-    const o = frameOps(id, 'Questionnaire : ' + Q.t, `${group ? 'Groupe : ' + group + ' · ' : ''}Feuille n° ${n} · ${d.split('-').reverse().join('/')} · anonyme`);
+function questionnairePdf(qk, group, count, d, people){
+  const Q = QUESTIONNAIRES[qk], lay = qLayout(Q), pages = [], list = people && people.length ? people : null;
+  for (let n = 1; n <= (list ? list.length : count); n++){
+    const p = list && list[n - 1], g = p ? (group || pTeamName(p)) : group;
+    const id = ladNew(p ? {k: 'q', q: qk, g, n, d, pid: p.id} : {k: 'q', q: qk, g, n, d});
+    const o = frameOps(id, 'Questionnaire : ' + Q.t, p ? `${g ? g + ' · ' : ''}${d.split('-').reverse().join('/')}` : `${group ? 'Groupe : ' + group + ' · ' : ''}Feuille n° ${n} · ${d.split('-').reverse().join('/')} · anonyme`);
+    if (p) o.push(...nameBand(p.name));
     o.push(PD.txt(62, 126, 9.5, false, 'Noircis complètement UNE seule case par question, avec un crayon foncé. Ne plie pas la feuille.', '0.2 0.2 0.2'));
     lay.forEach((q, i) => { q.lines.forEach((l, j) => o.push(PD.txt(62, q.y + j * 14, 11, true, (j ? '' : (i + 1) + '. ') + l)));
       q.choices.forEach(c => { o.push('0 0 0 RG 1 w', PD.circ(c.x, c.y, BR), PD.txt(c.x + BR + 5, c.y + 3.5, 9.5, false, c.label)); }); });
@@ -6537,8 +6542,8 @@ function questionnairePdf(qk, group, count, d){
   }
   return makePdf(pages);
 }
-function stepsPdf(tid, dates){
-  const team = state.teams.find(t => t.id === tid), ps = state.players.filter(p => !tid || inTeam(p, tid)).sort((a, b) => byName(a.name, b.name)), pages = [];
+function stepsPdf(tid, dates, people){
+  const team = state.teams.find(t => t.id === tid), ps = (people || state.players.filter(p => !tid || inTeam(p, tid))).slice().sort((a, b) => byName(a.name, b.name)), pages = [];
   for (const d of dates) for (let s = 0; s < Math.max(1, ps.length); s += STEP_ROWS){
     const chunk = ps.slice(s, s + STEP_ROWS), id = ladNew({k: 'p', t: tid, d, p: chunk.map(p => p.id)});
     const o = frameOps(id, 'Relevé des pas du ' + d.split('-').reverse().join('/'), (team ? team.name + ' · ' : '') + 'Noircir un chiffre par colonne (arrondi à la centaine). Exemple : 8 400 pas = 0 · 8 · 4');
@@ -6551,6 +6556,31 @@ function stepsPdf(tid, dates){
   }
   return makePdf(pages);
 }
+/* Nom de l'élève en haut de la feuille (zone hors lecture) */
+function nameBand(name){ return ['0.93 0.95 0.98 rg', PD.rect(PW - 250, 70, 190, 40, true), '0.2 0.3 0.6 RG 1.2 w', PD.rect(PW - 250, 70, 190, 40, false), PD.txt(PW - 242, 84, 8, false, 'Élève', '0.35 0.35 0.45'), PD.txt(PW - 242, 102, 14, true, name.length > 22 ? name.slice(0, 21) + '…' : name), '0 0 0 rg', '0 0 0 RG 1 w']; }
+const pTeamName = p => (state.teams.find(t => inTeam(p, t.id)) || {}).name || '';
+const pName = pid => { const p = pid && pById(pid); return p ? p.name : ''; };
+/* ---------- Sélection des individus (feuilles nominatives) ---------- */
+function whoState(k){ ui.who = ui.who || {}; return ui.who[k] = ui.who[k] || {tid: '', off: [], anon: false}; }
+function whoList(k){ const z = whoState(k); return state.players.filter(p => !z.tid || inTeam(p, z.tid)).sort((a, b) => byName(a.name, b.name)); }
+function whoSel(k){ const z = whoState(k); return whoList(k).filter(p => !z.off.includes(p.id)); }
+function whoGroup(k){ const z = whoState(k), t = state.teams.find(x => x.id === z.tid); return t ? t.name : ''; }
+function whoPicker(k, o){
+  o = o || {}; const z = whoState(k), L = whoList(k), n = L.filter(p => !z.off.includes(p.id)).length;
+  const anonBox = o.anon ? `<label class="chk2"><input type="checkbox" data-whoanon="${k}" ${z.anon ? 'checked' : ''}> Feuilles anonymes (sans nom)</label>` : '';
+  if (o.anon && z.anon) return `<div class="whobox">${anonBox}${o.anonFields || ''}</div>`;
+  return `<div class="whobox"><div class="row" style="align-items:flex-end;gap:10px"><label class="fl2">Groupe<select class="in" data-whotid="${k}"><option value="">Tous les élèves</option>${state.teams.map(t => `<option value="${t.id}" ${z.tid === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <button class="btn ghost sm" data-act="who-all" data-k="${k}">Tout cocher</button><button class="btn ghost sm" data-act="who-none" data-k="${k}">Tout décocher</button>${anonBox}</div>
+    ${L.length ? `<div class="wholist">${L.map(p => `<label class="whop ${z.off.includes(p.id) ? '' : 'on'}"><input type="checkbox" data-whop="${k}" value="${p.id}" ${z.off.includes(p.id) ? '' : 'checked'}> ${esc(p.name)}</label>`).join('')}</div>` : '<p class="muted">Aucun élève dans ce groupe. Ajoutez des élèves dans Administration › Gestion des utilisateurs.</p>'}
+    <p class="whocount"><b>${n}</b> élève${n > 1 ? 's' : ''} sélectionné${n > 1 ? 's' : ''} → <b>${o.per ? Math.ceil(n / o.per) || 0 : n}</b> ${o.per ? 'feuille' + (Math.ceil(n / o.per) > 1 ? 's' : '') + ' (' + o.per + ' élèves par feuille' + (o.perLbl || '') + ')' : 'fiche' + (n > 1 ? 's' : '') + ', une par élève, avec son nom en haut'}</p></div>`;
+}
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.whotid){ const z = whoState(t.dataset.whotid); z.tid = t.value; render(); }
+  else if (t.dataset.whop){ const z = whoState(t.dataset.whop); z.off = t.checked ? z.off.filter(x => x !== t.value) : [...z.off, t.value]; render(); }
+  else if (t.dataset.whoanon){ whoState(t.dataset.whoanon).anon = t.checked; render(); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return;
+  if (t.dataset.act === 'who-all'){ const z = whoState(t.dataset.k), ids = whoList(t.dataset.k).map(p => p.id); z.off = z.off.filter(x => !ids.includes(x)); render(); }
+  else if (t.dataset.act === 'who-none'){ const z = whoState(t.dataset.k); z.off = [...new Set([...z.off, ...whoList(t.dataset.k).map(p => p.id)])]; render(); } });
 /* ---------- Lecture d'une image ---------- */
 function solveH(src, dst){   // homographie page -> image (4 points)
   const A = [], b = [];
@@ -6656,11 +6686,11 @@ function ladDropZone(){
 function ladReview(){
   const z = ui.lad, ok = z.items.filter(it => !it.err && !it.saved);
   return `<div class="ladlist">${z.items.map((it, n) => { if (it.err) return `<div class="ladit err"><b>${esc(it.name)}</b> : ${esc(it.err)}</div>`;
-    if (it.kind === 'q'){ const Q = QUESTIONNAIRES[it.meta.q]; return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Q.t)}</b> · ${esc(it.meta.g || 'sans groupe')} · feuille ${it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
+    if (it.kind === 'q'){ const Q = QUESTIONNAIRES[it.meta.q]; return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Q.t)}</b> · ${it.meta.pid ? `<b class="ladname">${esc(pName(it.meta.pid) || 'élève supprimé')}</b> · ` : ''}${esc(it.meta.g || 'sans groupe')}${it.meta.pid ? '' : ' · feuille ' + it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
       <div class="ladans">${it.ans.map((a, i) => `<label class="${a.st}">${i + 1}. <select class="in" data-ladq="${n}" data-i="${i}">${['—', ...Q.qs[i][1]].map((c, j) => `<option value="${j - 1}" ${(a.v == null ? -1 : a.v) === j - 1 ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>`).join('')}</div></div>`; }
-    if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Qz ? Qz.t : 'Quiz')}</b> · ${esc(it.meta.g || 'sans groupe')} · feuille ${it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
+    if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Qz ? Qz.t : 'Quiz')}</b> · ${it.meta.pid ? `<b class="ladname">${esc(pName(it.meta.pid) || 'élève supprimé')}</b> · ` : ''}${esc(it.meta.g || 'sans groupe')}${it.meta.pid ? '' : ' · feuille ' + it.meta.n}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}
       <div class="ladans">${it.ans.map((a, i) => `<label class="${a.st}">${i + 1}. <select class="in" data-ladq="${n}" data-i="${i}">${['—', 'A', 'B', 'C', 'D'].slice(0, ((Qz && Qz.qs[i] && Qz.qs[i].c.length) || 4) + 1).map((c, j) => `<option value="${j - 1}" ${(a.v == null ? -1 : a.v) === j - 1 ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`).join('')}</div></div>`; }
-    if (it.kind === 'm'){ const Tt = libItem(it.meta.test); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Tt ? Tt.t : 'Test')}</b> · ${esc(it.meta.g || 'sans groupe')}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}<div class="ladans">${it.rows.map((r, i) => `<label class="${r.st}">n° ${r.n} <input class="in num" data-ladp="${n}" data-i="${i}" value="${r.val == null ? '' : r.val}" inputmode="numeric" style="width:80px"></label>`).join('')}</div></div>`; }
+    if (it.kind === 'm'){ const Tt = libItem(it.meta.test); return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>${esc(Tt ? Tt.t : 'Test')}</b> · ${esc(it.meta.g || 'sans groupe')}${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}<div class="ladans">${it.rows.map((r, i) => `<label class="${r.st}">${r.pid ? esc(pName(r.pid) || 'élève supprimé') : 'n° ' + r.n} <input class="in num" data-ladp="${n}" data-i="${i}" value="${r.val == null ? '' : r.val}" inputmode="numeric" style="width:80px"></label>`).join('')}</div></div>`; }
     return `<div class="ladit ${it.saved ? 'saved' : ''}"><b>Pas du ${esc(it.meta.d.split('-').reverse().join('/'))}</b>${it.dup ? ' <span class="tag">déjà lue</span>' : ''}${it.saved ? ' <span class="tag ok">enregistrée</span>' : ''}<div class="ladans">${it.rows.map((r, i) => { const p = pById(r.pid); return p ? `<label class="${r.st}">${esc(p.name)} <input class="in num" data-ladp="${n}" data-i="${i}" value="${r.val == null ? '' : r.val}" inputmode="numeric" style="width:90px"></label>` : ''; }).join('')}</div></div>`; }).join('')}</div>
   <p class="muted" style="font-size:12.5px">Les réponses <span class="doute">orange</span> sont incertaines (deux cases noircies ou trait léger) : vérifiez-les avant d’enregistrer.</p>
   <div class="row"><button class="btn gold" data-act="lad-save" ${ok.length && canWrite ? '' : 'disabled'}>Enregistrer ${ok.length} feuille${ok.length > 1 ? 's' : ''}</button><button class="btn ghost" data-act="lad-clear">Vider la liste</button></div>`;
@@ -6699,12 +6729,12 @@ function viewFeuilles(){
   const z = ui.lad; if (!z.date) z.date = todayISO();
   return `<p class="muted" style="margin:0 0 12px;max-width:80ch">Imprimez une feuille de relevé par groupe et par jour. Chaque élève (ou l’adulte) noircit les chiffres lus sur le podomètre ; une photo de la feuille suffit ensuite pour saisir tous les pas.</p>
   <section class="panel"><h2>Imprimer les feuilles de relevé</h2><div class="fgrid">
-  <label class="fl2">Groupe<select class="in" data-ladk="tid"><option value="">Tous les élèves</option>${state.teams.map(t => `<option value="${t.id}" ${z.tid === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
   <label class="fl2">À partir du<input class="in" type="date" data-ladk="date" value="${esc(z.date)}"></label>
   <label class="fl2">Nombre de jours<select class="in" data-ladk="days">${[1, 2, 3, 4, 5, 7].map(n => `<option value="${n}" ${+z.days === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
-  <div class="row" style="margin-top:10px"><button class="btn gold" data-act="lad-ppdf" ${canWrite && state.players.length ? '' : 'disabled'}>Créer le PDF</button></div></section>${ladDropZone()}`;
+  <h3 style="margin:14px 0 6px">Élèves</h3>${whoPicker('pas', {per: STEP_ROWS, perLbl: ' et par jour'})}
+  <div class="row" style="margin-top:10px"><button class="btn gold" data-act="lad-ppdf" ${canWrite && whoSel('pas').length ? '' : 'disabled'}>Créer le PDF</button></div></section>${ladDropZone()}`;
 }
-Object.assign(KIT_VIEWS, {'k-tests': viewTests, 'k-stats': viewStats, 'k-feuilles': viewFeuilles});
+Object.assign(KIT_VIEWS, {'k-tests': viewTests, 'k-stats': viewStats, 'k-feuilles': () => (canWrite && fullStaff() ? viewImport() : '') + `<h2 class="subh">Feuilles à lecture automatique (photo)</h2>` + viewFeuilles()});
 document.addEventListener('change', async e => {
   const t = e.target; if (!t || !t.dataset) return; const z = ui.lad;
   if (t.dataset.ladk){ z[t.dataset.ladk] = t.dataset.ladk === 'count' ? Math.max(1, Math.min(60, +t.value || 1)) : t.value; if (t.dataset.ladk === 'q' && z.man) z.man = QUESTIONNAIRES[z.q].qs.map(() => -1); render(); return; }
@@ -6723,23 +6753,23 @@ document.addEventListener('change', async e => {
 });
 function csvTests(){
   const z = ui.lad, Q = QUESTIONNAIRES[z.sq], L = testsList().filter(r => r.q === z.sq && (!z.sg || (r.g || '') === z.sg));
-  const q = s => '"' + String(s).replace(/"/g, '""') + '"', head = ['date', 'groupe', 'feuille', ...Q.qs.map((x, i) => 'Q' + (i + 1))];
-  return '﻿' + [head.map(q).join(';'), ...L.map(r => [r.d, r.g || '', r.n || '', ...Q.qs.map((x, i) => r.a[i] == null ? '' : Q.qs[i][1][r.a[i]])].map(q).join(';'))].join('\r\n');
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"', head = ['date', 'groupe', 'élève', 'feuille', ...Q.qs.map((x, i) => 'Q' + (i + 1))];
+  return '﻿' + [head.map(q).join(';'), ...L.map(r => [r.d, r.g || '', pName(r.pid), r.n || '', ...Q.qs.map((x, i) => r.a[i] == null ? '' : Q.qs[i][1][r.a[i]])].map(q).join(';'))].join('\r\n');
 }
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return; const z = ui.lad;
   switch (t.dataset.act){
     case 'lad-qpdf': { if (!canWrite) break; const b = questionnairePdf(z.q, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('questionnaire-' + fileSlug(QUESTIONNAIRES[z.q].t + ' ' + z.group) + '.pdf', b) || 'PDF créé.'; render(); break; }
-    case 'lad-ppdf': { if (!canWrite) break; const ds = Array.from({length: +z.days || 1}, (_, i) => addDays(z.date || todayISO(), i)); const b = stepsPdf(z.tid, ds); touch(); z.msg = await downloadBlob('releve-pas-' + (z.date || todayISO()) + '.pdf', b) || 'PDF créé.'; render(); break; }
+    case 'lad-ppdf': { if (!canWrite) break; const ds = Array.from({length: +z.days || 1}, (_, i) => addDays(z.date || todayISO(), i)); const b = stepsPdf(whoState('pas').tid, ds, whoSel('pas')); touch(); z.msg = await downloadBlob('releve-pas-' + (z.date || todayISO()) + '.pdf', b) || 'PDF créé.'; render(); break; }
     case 'lad-man': z.man = z.man ? null : QUESTIONNAIRES[z.q].qs.map(() => -1); render(); break;
     case 'lad-mansave': { if (!canWrite) break; state.prog = state.prog || {}; state.prog.tests = testsList().concat([{q: z.q, g: z.group.trim(), d: z.date || todayISO(), a: z.man.map(v => v < 0 ? null : v), src: 'main'}]); touch(); z.man = QUESTIONNAIRES[z.q].qs.map(() => -1); z.msg = 'Réponse enregistrée.'; render(); break; }
     case 'lad-clear': z.items = []; z.msg = ''; render(); break;
     case 'lad-save': {
       if (!canWrite) break; let nq = 0, np = 0; state.prog = state.prog || {};
       for (const it of z.items){ if (it.err || it.saved) continue;
-        if (it.kind === 'q'){ state.prog.tests = testsList().filter(r => r.sid !== it.id).concat([{sid: it.id, q: it.meta.q, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a: it.ans.map(a => a.v), src: 'lad'}]); nq++; }
-        else if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz), a = it.ans.map(x => x.v); state.prog.quizres = (state.prog.quizres || []).filter(r => r.sid !== it.id).concat([{sid: it.id, quiz: it.meta.quiz, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a, score: Qz ? a.filter((v, i) => Qz.qs[i] && v === Qz.qs[i].a).length : 0}]); nq++; }
-        else if (it.kind === 'm'){ state.prog.mesures = (state.prog.mesures || []).filter(r => r.sid !== it.id).concat([{sid: it.id, test: it.meta.test, g: it.meta.g || '', d: it.meta.d, vals: it.rows.map(r => r.val).filter(v => v != null)}]); nq++; }
+        if (it.kind === 'q'){ state.prog.tests = testsList().filter(r => r.sid !== it.id).concat([Object.assign({sid: it.id, q: it.meta.q, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a: it.ans.map(a => a.v), src: 'lad'}, it.meta.pid ? {pid: it.meta.pid} : {})]); nq++; }
+        else if (it.kind === 'r'){ const Qz = libItem(it.meta.quiz), a = it.ans.map(x => x.v); state.prog.quizres = (state.prog.quizres || []).filter(r => r.sid !== it.id).concat([Object.assign({sid: it.id, quiz: it.meta.quiz, g: it.meta.g || '', n: it.meta.n, d: it.meta.d, a, score: Qz ? a.filter((v, i) => Qz.qs[i] && v === Qz.qs[i].a).length : 0}, it.meta.pid ? {pid: it.meta.pid} : {})]); nq++; }
+        else if (it.kind === 'm'){ state.prog.mesures = (state.prog.mesures || []).filter(r => r.sid !== it.id).concat([(() => { const rr = it.rows.filter(r => r.val != null); return Object.assign({sid: it.id, test: it.meta.test, g: it.meta.g || '', d: it.meta.d, vals: rr.map(r => r.val)}, rr.some(r => r.pid) ? {p: rr.map(r => r.pid || null)} : {}); })()]); nq++; }
         else { it.rows.forEach(r => { if (r.val != null && pById(r.pid) && allowedPlayer(pById(r.pid))) setSteps(r.pid, it.meta.d, r.val); }); const L = ladReg(); L.read = (L.read || []).concat([it.id]).slice(-3000); np++; }
         it.saved = true; }
       touch(); z.msg = `${nq + np} feuille(s) enregistrée(s).`; render(); break; }
@@ -7012,8 +7042,8 @@ document.addEventListener('click', async e => {
 SECTIONS.splice(0, SECTIONS.length,
   {id: 'home', label: 'Accueil', short: 'Accueil', pages: [['accueil', 'Accueil']]},
   {id: 'sed', label: 'Sédentarité', short: 'Sédentarité', pages: [
-    ['s-routines', 'Routines & pauses actives'],
-    ['u-teams', 'Challenge pas', null, 'Choix des équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Paramétrage des challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Feuilles à lecture automatique', 'u-teams'], ['classement', 'Résultats', 'u-teams'], ['podium', 'Animations et vidéo MP4', 'u-teams'], ['historique', 'Historique', 'u-teams'], ['medailles', 'Médailles', 'u-teams']]},
+    ['s-routines', 'Routines & pauses actives'], ['s-videos', 'Vidéos routine'], ['s-jeux', 'Jeux contre la sédentarité'],
+    ['u-teams', 'Compteur de pas', null, 'Créer les équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Créer les challenges', 'u-teams'], ['p-composech', 'Composer les challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Importer les pas', 'u-teams'], ['classement', 'Résultats challenges', 'u-teams'], ['podium', 'Résultats animations', 'u-teams'], ['medailles', 'Classement médailles', 'u-teams']]},
   {id: 'apqs', label: 'APQ & sports', short: 'APQ & sports', pages: [
     ['a-recre', 'Récrés actives'], ['a-apq', 'Séances APQ'], ['apq', 'Générateur APQ', 'a-apq'], ['apq-videos', 'Vidéos minutes actives', 'a-apq'],
     ['a-sport', 'Séances sport'], ['seances', 'Générateur de séances', 'a-sport'], ['a-cycles', 'Cycles complets'], ['cycles', 'Planificateur de cycle', 'a-cycles'], ['srav', 'Savoir rouler à vélo', 'a-cycles']]},
@@ -7031,13 +7061,13 @@ SECTIONS.splice(0, SECTIONS.length,
     ['routines', 'Routines école'], ['i-jeux', 'Jeux interdisciplinaires & AP'], ['apq-maths', 'Défis maths à projeter', 'i-jeux'], ['apq-ang', 'Défis anglais à projeter', 'i-jeux'],
     ['i-lecons', 'Leçons interdisciplinaires AP', null, 'Bibliothèque'], ['i-fr', 'Générateurs par discipline', 'i-lecons'], ['i-maths', 'Mathématiques', 'i-lecons'], ['i-ang', 'Anglais', 'i-lecons'], ['i-svt', 'SVT', 'i-lecons'], ['i-hist', 'Histoire', 'i-lecons'], ['i-geo', 'Géographie', 'i-lecons'], ['i-emc', 'EMC', 'i-lecons'], ['i-arts', 'Arts', 'i-lecons'], ['i-mus', 'Musique', 'i-lecons']]},
   {id: 'admin', label: 'Administration', short: 'Admin.', pages: [
-    ['u-players', 'Gestion utilisateurs', null, 'Élèves'], ['comptes', 'Comptes et codes', 'u-players'], ['k-acces', 'Accès utilisateurs', 'u-players'], ['m-physio', 'Données physio et tests (anonymes)', 'u-players'],
+    ['u-players', 'Gestion utilisateurs', null, 'Élèves'], ['comptes', 'Comptes et codes', 'u-players'], ['k-acces', 'Accès utilisateurs', 'u-players'], ['m-physio', 'Données physio et tests', 'u-players'],
     ['k-design', 'Interface', null, 'Logo et couleurs'], ['r-boutons', 'Boutons d’accès rapide', 'k-design'], ['params', 'Réglages', 'k-design'], ['programmes', 'Programmes scolaires', 'k-design'],
     ['sauv', 'Sauvegarde & restauration'], ['rgpd', 'RGPD et sécurité', null, 'Données personnelles'], ['securite', 'Sécurité', 'rgpd'], ['confid', 'Confidentialité', 'rgpd'],
-    ['m-valid', 'Validation des fiches'], ['m-deploy', 'Environnements', null, 'Test, recette, production'], ['k-dev', 'Clients et modules', 'm-deploy']]}
+    ['m-valid', 'Validation des fiches'], ['m-index', 'Index des fiches', 'm-valid', 'Rubriques et mots-clés'], ['m-licences', 'Comptes et licences'], ['m-deploy', 'Environnements', null, 'Test, recette, production'], ['k-dev', 'Clients et modules', 'm-deploy']]}
 );
 ALL_PAGES.splice(0, ALL_PAGES.length, ...SECTIONS.flatMap(sc => sc.pages.map(p => p[0])), 'moi', 'profil');
-const V2_SHARED = ['s-routines', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
+const V2_SHARED = ['s-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
 ALLOW.referent.push(...V2_SHARED, 'h-tests-imp', 'h-nutri-r', 'h-sed-r', 'h-ecran-r', 'h-mental-r');
 ALLOW.lecteur.push(...V2_SHARED);
 Object.assign(IC, {
@@ -7052,21 +7082,33 @@ Object.assign(IC, {
 Object.assign(SEC_COL, {home: '#1E4FD8', sed: '#8E5BD0', apqs: '#FF8A1F', prev: '#E5486B', defi: '#F5B700', inter: '#14A38B', admin: '#4A5E6E'});
 Object.assign(MODULES, {sed: 'Sédentarité', apqs: 'APQ & sports', prev: 'Prévention santé', defi: 'Défis & challenges', inter: 'Interdisciplinaires'});
 ['ap', 'eps', 'challenge', 'sante'].forEach(k => delete MODULES[k]);
-ADMIN_ONLY.push('m-valid', 'm-deploy', 'rgpd', 'sauv');
-const DEV_PAGES = ['k-dev', 'm-deploy', 'm-valid'];
+ADMIN_ONLY.push('m-valid', 'm-index', 'm-licences', 'm-deploy', 'rgpd', 'sauv');
+const DEV_PAGES = ['k-dev', 'm-deploy', 'm-valid', 'm-index', 'm-licences'];
 tabsFor = (f => () => { let t = f(); if (OFFLINE) t = t.filter(x => OFF_PAGES.includes(x[0])); if (!studentMode() && !isDev()) t = t.filter(x => !DEV_PAGES.includes(x[0])); return t; })(tabsFor);
 
 /* ---- Accueil ---- */
 const FAM_DESC = {sed: 'Routines, pauses actives, challenge de pas', apqs: 'Récrés actives, séances APQ et sport, cycles', prev: 'Tests, nutrition, écrans, santé mentale', defi: 'Calendrier, coopération, inter-écoles, CC2S', inter: 'Routines école, jeux et leçons', admin: 'Utilisateurs, interface, sauvegardes'};
+/* Cadres de droite de l'accueil */
 function chFrameSchool(){
+  const tot = playersRank().slice(0, 5), all = state.players.reduce((n, p) => n + totalOf(p.id), 0), max = Math.max(1, ...tot.map(x => x.v));
+  if (!state.players.length) return `<div class="hframe"><h2>Défi compteur de pas</h2><p class="muted">Aucun élève pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="u-teams">Créer les équipes</button></div>`;
+  return `<div class="hframe"><h2>Défi compteur de pas</h2><p class="hbig"><b>${fi(all)}</b> pas pour toute l’école</p><ol class="hrank">${tot.map((x, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(x.p.name)}</span><span class="hbar"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i></span><b>${fi(x.v)}</b></li>`).join('')}</ol>
+  <div class="row"><button class="btn sm" data-act="tab" data-tab="pas">Saisir les pas</button><button class="btn ghost sm" data-act="tab" data-tab="classement">Résultats</button></div></div>`;
+}
+function playersRank(){ return state.players.map(p => ({p, v: totalOf(p.id)})).filter(x => x.v > 0).sort((a, b) => b.v - a.v); }
+function chFrameClasse(){
   const tt = allTeamTotals().filter(x => x.n).sort((a, b) => b.coef - a.coef), max = Math.max(1, ...tt.map(x => x.coef));
-  if (!tt.length) return `<div class="hframe"><h2>Challenge de pas</h2><p class="muted">Aucune équipe pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="u-teams">Créer les équipes</button></div>`;
-  return `<div class="hframe"><h2>Challenge de pas <small class="muted">classement des équipes</small></h2><ol class="hrank">${tt.slice(0, 6).map((x, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(x.t.name)}</span><span class="hbar"><i style="width:${(x.coef / max * 100).toFixed(1)}%;background:${esc(x.t.color || '#6F93FF')}"></i></span><b>${fi(x.coef)}</b></li>`).join('')}</ol>
-  <div class="row"><button class="btn sm" data-act="tab" data-tab="pas">Saisir les pas</button><button class="btn ghost sm" data-act="tab" data-tab="classement">Tous les résultats</button></div></div>`;
+  if (!tt.length) return `<div class="hframe"><h2>Défi classe</h2><p class="muted">Aucune classe ou équipe pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="u-teams">Créer les équipes</button></div>`;
+  return `<div class="hframe"><h2>Défi classe <small class="muted">moyenne par élève</small></h2><ol class="hrank">${tt.slice(0, 6).map((x, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(x.t.name)}</span><span class="hbar"><i style="width:${(x.coef / max * 100).toFixed(1)}%;background:${esc(x.t.color || 'var(--accent)')}"></i></span><b>${fi(Math.round(x.avg))}</b></li>`).join('')}</ol>
+  <button class="btn ghost sm" data-act="tab" data-tab="classement">Classement complet</button></div>`;
+}
+function chFrameInter(){
+  const d = (typeof defiHome === 'function') ? defiHome('inter') : null;
+  return `<div class="hframe"><h2>Défi inter-écoles</h2>${d || '<p class="muted">L’école n’est inscrite à aucun défi inter-écoles pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="d-inter">Voir les défis proposés</button>'}</div>`;
 }
 function chFrameCC2S(){
   const d = (typeof cc2sHome === 'function') ? cc2sHome() : null;
-  return `<div class="hframe"><h2>Challenge des écoles <small class="muted">défi CC2S</small></h2>${d || '<p class="muted">L’école n’est inscrite à aucun défi CC2S pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="d-cc2s">Voir les défis proposés</button>'}</div>`;
+  return `<div class="hframe"><h2>Défi CC2S</h2>${d || '<p class="muted">L’école n’est inscrite à aucun défi CC2S pour l’instant.</p><button class="btn ghost sm" data-act="tab" data-tab="d-cc2s">Voir les défis proposés</button>'}</div>`;
 }
 viewLauncher = (f => () => {
   if (studentMode()) return f();
@@ -7074,10 +7116,37 @@ viewLauncher = (f => () => {
   const fams = SECTIONS.filter(sc => sc.id !== 'home').map(sc => { const pg = sc.pages.find(p => tabs.has(p[0])); if (!pg) return '';
     return `<button class="famtile" data-act="sec" data-sec="${sc.id}" style="--c:${SEC_COL[sc.id]}"><span class="famic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[sc.id]}</svg></span><strong>${esc(sc.label)}</strong><small>${esc(FAM_DESC[sc.id] || '')}</small></button>`; }).join('');
   return `${OFFLINE ? '<div class="offbar">Mode hors ligne : accès rapide, bibliothèques et fiches enregistrées sur cet appareil.</div>' : ''}
-  <div class="hgrid"><section class="hbox hquick">${quickBar() || '<h2>Accès rapide</h2><p class="muted">Réglez vos boutons dans Administration › Interface.</p>'}</section>
-  <section class="hbox hfam"><h2>Les familles</h2><div class="famgrid">${fams}</div></section>
-  ${OFFLINE ? '' : `<section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameCC2S()}</section>`}</div>`;
+  <div class="hlayout${OFFLINE ? ' solo' : ''}"><div class="hmain"><section class="hbox hquick">${quickBar() || '<h2>Accès rapide</h2><p class="muted">Réglez vos boutons dans Administration › Interface.</p>'}</section>
+  ${agendaBox()}</div>
+  ${OFFLINE ? '' : `<aside class="hside"><section class="hbox">${chFrameSchool()}</section><section class="hbox">${chFrameClasse()}</section><section class="hbox">${chFrameInter()}</section><section class="hbox">${chFrameCC2S()}</section></aside>`}</div>`;
 })(viewLauncher);
+/* Agenda de l'accueil : défi sport et défi santé du jour (calendrier enregistré) */
+function agendaBox(){
+  const today = todayISO(), days = []; for (let i = 0, d = today; i < 14 && days.length < 5; i++, d = addDays(d, 1)){ const wd = (parseISO(d).getDay() + 6) % 7; if (wd < 5 || d === today) days.push(d); }
+  const items = days.map(d => ({d, e: typeof defisDuJour === 'function' ? defisDuJour(d) : null})), any = items.some(x => x.e);
+  const card = (x, big) => { const e = x.e, lbl = x.d === today ? 'Aujourd’hui' : dayLabel(x.d).replace(/ \d{4}$/, '');
+    return `<div class="agday ${x.d === today ? 'today' : ''}"><div class="agd">${esc(lbl)}</div>${e && e.x ? `<div class="agsp" style="--c:${e.x.col}"><small>Défi sport</small><b>${esc(e.x.t)}</b><span>${esc(e.x.dose)}</span></div>` : ''}${e && e.s ? `<div class="agsa"><small>Défi santé</small><b>${esc(e.s.t)}</b>${big ? `<span>${esc(e.s.txt)}</span>` : ''}</div>` : ''}${!e ? '<div class="muted agnone">Pas de défi</div>' : `<button class="btn ${big ? 'gold' : 'ghost'} sm agdia" data-act="dia-day" data-d="${x.d}">▶ Diaporama</button>`}</div>`; };
+  return `<section class="hbox hagenda"><h2>Agenda des défis</h2>${any ? `<div class="aggrid">${items.map((x, i) => card(x, i === 0)).join('')}</div>` : `<p class="muted">Aucun défi programmé cette semaine.</p>`}
+  ${OFFLINE ? '' : `<button class="btn ghost sm" data-act="tab" data-tab="d-cal">${any ? 'Modifier le calendrier des défis' : 'Programmer les défis du jour'}</button>`}</section>`;
+}
+/* cadre de couleur de la famille autour de l'onglet actif et de son contenu */
+function applyFam(){
+  const app = $('#app'), sub = $('#subtabs'); if (!app || !sub) return;
+  const sc = SECTIONS.find(s => s.pages.some(p => p[0] === ui.tab)), on = !studentMode() && !sub.hidden && sub.children.length > 0;
+  app.style.setProperty('--fam', (sc && SEC_COL[sc.id]) || 'var(--accent)');
+  app.classList.toggle('framed', on);
+  const first = sub.querySelector('[data-tab]'); app.classList.toggle('first-on', !!(on && first && first.getAttribute('aria-current') === 'page'));
+}
+render = (f => (...a) => { const r = f(...a); try { applyFam(); } catch(e){} return r; })(render);
+
+/* Compteur de pas : sous-onglets sur 3 lignes (gestion, saisie, résultats) */
+const STEP_ROWS3 = [['Gestion du challenge', ['u-teams', 'u-compose', 'p-challenges', 'p-composech']], ['Saisie', ['pas', 'k-feuilles']], ['Résultats', ['classement', 'podium', 'medailles']]];
+pageStrip = (f => () => {
+  if (studentMode()) return f();
+  const all = STEP_ROWS3.flatMap(r => r[1]); if (!all.includes(ui.tab)) return f();
+  const tabs = tabsFor(), ok = new Set(tabs.map(t => t[0])), sc = SECTIONS.find(x => x.id === 'sed'), lbl = new Map(sc.pages.map(p => [p[0], p[3] || p[1]]));
+  return `<div class="pstrip3">${STEP_ROWS3.map(([t, ks]) => { const b = ks.filter(k => ok.has(k)); return b.length ? `<div class="ps3row"><span class="ps3t">${esc(t)}</span><div class="seg pstrip" role="tablist">${b.map(k => `<button role="tab" data-act="tab" data-tab="${k}" aria-pressed="${ui.tab === k}" aria-selected="${ui.tab === k}">${esc(lbl.get(k))}</button>`).join('')}</div></div>` : ''; }).join('')}</div>`;
+})(pageStrip);
 
 /* =====================================================================
    Bibliothèques : barre de recherche, filtres (pastilles avec ×), tri,
@@ -7111,7 +7180,7 @@ function viewLibrary(key, o){
   if (OFFLINE && !all.length) return '<div class="empty"><strong>Aucune fiche enregistrée pour le hors ligne</strong>Une fois en ligne, ouvrez une fiche et cliquez sur « Enregistrer hors ligne ».</div>';
   const q = norm(z.q || ''), F = z.f;
   let L = all.filter(it => (!F.type || it.type === F.type) && (!F.niv || nivsOf(it).includes(F.niv)) && (!F.mat || (F.mat === 'aucun' ? (it.mats || []).every(m => m === 'aucun' || m === 'craie') : (it.mats || []).includes(F.mat))) && (!F.lieu || (it.lieux || []).includes(F.lieu)) && (!F.dur || (it.min || 0) <= +F.dur)
-    && (!q || norm([it.t, it.resume, it.consigne, (it.dispo || []).join(' ')].join(' ')).includes(q)));
+    && (!q || norm([it.t, it.resume, it.consigne, (it.dispo || []).join(' ')].join(' ')).includes(q) || (typeof f2Match === 'function' && F2_TYPES.includes(it.type) && f2Match(it, q))));
   L.sort((a, b) => z.sort === 'az' ? a.t.localeCompare(b.t, 'fr') : z.sort === 'dur' ? (a.min || 0) - (b.min || 0) : (isValid(b.id) - isValid(a.id)) || a.t.localeCompare(b.t, 'fr'));
   if (!z.sel || !L.some(x => x.id === z.sel)) z.sel = (L[0] || {}).id || '';
   const sel = libItem(z.sel), typeSet = [...new Set(all.map(x => x.type))], mats = [...new Set(all.flatMap(x => x.mats || []))], lieux = [...new Set(all.flatMap(x => x.lieux || []))];
@@ -7127,16 +7196,17 @@ function viewLibrary(key, o){
     <select class="in" data-lbs="${key}" aria-label="Trier">${Object.entries(SORTS).map(([k, l]) => `<option value="${k}" ${z.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   ${chips ? `<div class="fchips">${chips}<button class="link" data-act="lb-clear" data-key="${key}">Tout effacer</button></div>` : ''}
   <p class="muted lbcount">${L.length} fiche${L.length > 1 ? 's' : ''}${all.some(x => !isValid(x.id)) ? ' · version de démonstration : 3 fiches par bibliothèque, à valider' : ''}</p>
-  <div class="lbwrap"><ul class="lblist" role="listbox" aria-label="Fiches">${L.map(it => { const ok = isValid(it.id); return `<li><button class="lbrow ${z.sel === it.id ? 'on' : ''} ${ok ? '' : 'nv'}" data-act="lb-sel" data-key="${key}" data-id="${it.id}" role="option" aria-selected="${z.sel === it.id}">
+  <div class="lbwrap"><section class="lbbox lbres"><h3 class="lbbh">Résultats <small>${L.length}</small></h3><ul class="lblist" role="listbox" aria-label="Fiches">${L.map(it => { const ok = isValid(it.id); return `<li><button class="lbrow ${z.sel === it.id ? 'on' : ''} ${ok ? '' : 'nv'}" data-act="lb-sel" data-key="${key}" data-id="${it.id}" role="option" aria-selected="${z.sel === it.id}">
       <span class="lbtop"><strong>${esc(it.t)}</strong>${ok ? '<span class="vok">Validée</span>' : '<span class="vno">Non validée</span>'}</span><span class="lbres">${esc(it.resume || '')}</span>
-      <span class="ktags"><span class="tag">${esc(LIB_TYPES[it.type])}</span>${(it.cyc || []).map(c => `<span class="tag">${CYC_S[c]}</span>`).join('')}${it.min ? `<span class="tag">${it.min} min</span>` : ''}${offList().includes(it.id) ? '<span class="tag off">hors ligne</span>' : ''}</span></button></li>`; }).join('') || '<li class="empty"><strong>Aucune fiche</strong>Changez la recherche ou les filtres.</li>'}</ul>
-  <div class="lbdetail">${sel ? libDetail(sel) : ''}</div></div>`;
+      <span class="ktags"><span class="tag">${esc(LIB_TYPES[it.type])}</span>${(it.cyc || []).map(c => `<span class="tag">${CYC_S[c]}</span>`).join('')}${it.min ? `<span class="tag">${it.min} min</span>` : ''}${offList().includes(it.id) ? '<span class="tag off">hors ligne</span>' : ''}</span></button></li>`; }).join('') || '<li class="empty"><strong>Aucune fiche</strong>Changez la recherche ou les filtres.</li>'}</ul></section>
+  <section class="lbbox lbdetail"><h3 class="lbbh">Aperçu de la fiche</h3>${sel ? libDetail(sel) : '<p class="muted">Choisissez une fiche dans la liste.</p>'}</section></div>`;
 }
 function libDetail(it){
   const ok = isValid(it.id), saved = offList().includes(it.id);
-  const actions = `<div class="row lbact"><button class="btn gold sm" data-act="lb-print">Imprimer</button><button class="btn ghost sm" data-act="lb-word" data-id="${it.id}">Word</button>
+  const actions = `<div class="row lbact"><button class="btn gold sm" data-act="lb-print">Imprimer</button>${typeof F2_TYPES !== 'undefined' && F2_TYPES.includes(it.type) ? `<a class="btn ghost sm" href="${esc(f2path(it, 'pdf'))}" download target="_blank" rel="noopener">PDF</a><a class="btn ghost sm" href="${esc(f2path(it, 'odp'))}" download>Impress</a>` : `<button class="btn ghost sm" data-act="lb-word" data-id="${it.id}">Word</button>`}
     ${it.type === 'quiz' ? `<button class="btn ghost sm" data-act="lq-pdf" data-id="${it.id}">Quiz PDF</button><button class="btn ghost sm" data-act="qz-rep" data-id="${it.id}">Fiches réponses (PDF)</button>` : ''}
     ${it.type === 'test' ? `<button class="btn ghost sm" data-act="ts-pdf" data-id="${it.id}">Feuilles PDF</button>` : ''}
+    ${it.type === 'jsed' || it.dia ? `<button class="btn gold sm" data-act="dia-open" data-id="${it.id}">▶ Lancer le diaporama</button>` : ''}
     ${it.type === 'coop' ? `<button class="btn ghost sm" data-act="cp-pdf" data-id="${it.id}">Consigne + feuille de score (PDF)</button>` : ''}
     <button class="btn ghost sm" data-act="lb-off" data-id="${it.id}" aria-pressed="${saved}">${saved ? '✓ Disponible hors ligne' : 'Enregistrer hors ligne'}</button>
     ${isDev() && !OFFLINE ? `<button class="btn ${ok ? 'ghost' : 'gold'} sm" data-act="lb-valid" data-id="${it.id}">${ok ? 'Retirer la validation' : 'Valider cette fiche'}</button>` : ''}</div>`;
@@ -7167,7 +7237,7 @@ document.addEventListener('click', async e => {
     case 'lb-unf': ui.lb[d.key].f[d.k] = ''; render(); break;
     case 'lb-clear': ui.lb[d.key].f = {}; ui.lb[d.key].q = ''; render(); break;
     case 'lb-word': { const it = libItem(d.id); await downloadBlob(fileSlug(it.t) + '.docx', await ficheDocx(it)); break; }
-    case 'lb-print': { const el = document.querySelector('.lbdetail .fiche1'); if (!el) break; el.classList.add('printme'); document.body.classList.add('printing'); const done = () => { el.classList.remove('printme'); document.body.classList.remove('printing'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); print(); break; }
+    case 'lb-print': { const el = document.querySelector('.lbdetail .fiche1, .lbdetail .fiche2'); if (!el) break; if (el.classList.contains('fiche2')){ pageLandscape(true); addEventListener('afterprint', () => pageLandscape(false), {once: true}); } el.classList.add('printme'); document.body.classList.add('printing'); const done = () => { el.classList.remove('printme'); document.body.classList.remove('printing'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); print(); break; }
     case 'lb-off': { const l = offList(); offSave(l.includes(d.id) ? l.filter(x => x !== d.id) : [...l, d.id]); render(); break; }
     case 'lb-valid': await toggleValid(d.id); render(); break;
   }
@@ -7206,6 +7276,22 @@ const SCH2 = (() => {
       return SV.svg(s, [L.eleve, ...(o.teams ? [L.autre] : []), ...(o.chasers ? [L.chasseur] : []), ...(o.hoops ? [L.cerceau] : []), ...(o.ball ? [L.balle] : [])]); }
   };
 })();
+/* Schémas « Tir en cascade » : 0 = base, 1 = gauche / droite, 2 = passeur intermédiaire */
+function CASC(v){
+  const {pl, ar, tx, ball, C} = SV, O = '#FF6B35', N = '#16233A', TL = '#14A3A0';
+  const cible = (x, y) => `<circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="${N}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${O}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="3" fill="${N}"/>`;
+  const col = (x, y0) => [1, 2, 3, 4].map(i => pl(x, y0 + (i - 1) * 30, N, String(i)) + `<circle cx="${x + 10}" cy="${y0 + (i - 1) * 30 + 8}" r="5" fill="${O}" stroke="#fff" stroke-width="1.5"/>`).join('');
+  const T = (x, y, c = O, l = 'T') => `<circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${l}</text>`;
+  const pa = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${O}" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#fl)"/>` + `<circle cx="${(x1 + x2) / 2}" cy="${(y1 + y2) / 2}" r="5" fill="${O}" stroke="#fff" stroke-width="1.5"/>`;
+  let g = tx(280, 24, 'CIBLE : but, panier, cerceau ou zone', 13, C.g, 700);
+  if (v === 0){ g += cible(240, 58) + T(320, 96) + tx(340, 92, 'Le tireur', 12.5, C.ink, 700, 'start') + tx(340, 106, 'enchaîne le tir', 12.5, C.ink, 700, 'start') + pa(262, 158, 312, 110) + `<path d="M308 88L256 66" stroke="${N}" stroke-width="2.4" marker-end="url(#fl)"/>`
+      + col(250, 172) + tx(232, 138, 'Passe directe', 12.5, C.ink, 700, 'end') + tx(232, 152, 'au tireur', 12.5, C.ink, 700, 'end') + tx(228, 200, 'Colonne de passeurs', 12.5, C.ink, 700, 'end') + tx(228, 214, '(avec ballon)', 12.5, C.ink, 700, 'end') + tx(280, 214, 'Le passeur prend', 12.5, C.ink, 700, 'start') + tx(280, 228, 'la place du tireur', 12.5, C.ink, 700, 'start'); }
+  if (v === 1){ g += cible(280, 50) + T(150, 92) + T(410, 92) + tx(150, 124, 'Tireur gauche', 10.5, C.ink, 600) + tx(410, 124, 'Tireur droite', 10.5, C.ink, 600) + pa(268, 166, 162, 102) + pa(292, 166, 398, 102)
+      + `<path d="M162 82L262 58M398 82L298 58" stroke="${N}" stroke-width="2.2" marker-end="url(#fl)"/>` + col(280, 176) + tx(258, 158, 'Passe alternée', 12.5, C.ink, 700, 'end') + tx(302, 158, '2 tireurs sur les ailes', 12.5, C.ink, 700, 'start') + tx(302, 230, 'Le passeur prend la place', 12.5, C.ink, 700, 'start') + tx(302, 244, 'du tireur servi', 12.5, C.ink, 700, 'start'); }
+  if (v === 2){ g += cible(330, 50) + T(330, 98) + T(420, 156, TL, 'R') + tx(352, 94, 'Deuxième passe', 12.5, C.ink, 700, 'start') + tx(352, 108, 'vers le tireur', 12.5, C.ink, 700, 'start') + tx(440, 180, 'Passeur intermédiaire', 12.5, C.ink, 700, 'middle')
+      + pa(262, 176, 408, 160) + pa(410, 146, 340, 108) + `<path d="M330 84L330 70" stroke="${N}" stroke-width="2.2" marker-end="url(#fl)"/>` + col(250, 188) + tx(232, 166, 'Passe au relais', 12.5, C.ink, 700, 'end') + tx(278, 234, 'Le passeur avance', 12.5, C.ink, 700, 'start') + tx(278, 248, 'au poste de relais', 12.5, C.ink, 700, 'start'); }
+  return SV.svg(g, [[`<circle cx="6" cy="0" r="7" fill="${N}"/>`, 'Passeur (1, 2, 3…)'], [`<circle cx="6" cy="0" r="7" fill="${O}"/>`, v === 2 ? 'Tireur · R = relais' : 'Tireur'], [`<circle cx="6" cy="0" r="4" fill="${O}"/>`, 'Ballon'], [`<path d="M-4 0H14" stroke="${O}" stroke-width="2.4" stroke-dasharray="5 3"/>`, 'Passe'], [`<path d="M-4 0H14" stroke="${N}" stroke-width="2" marker-end="url(#fl)"/>`, 'Tir']]);
+}
 const FI2 = (o) => Object.assign({cyc: ['c2', 'c3'], mats: ['aucun'], lieux: ['classe'], min: 10, vjeu: [], vreg: [], dispo: []}, o);
 const FROM1 = (k, o) => FI2(Object.assign({}, FICHES1[k], {resume: FICHES1[k].but}, o));
 LIB.push(
@@ -7223,35 +7309,63 @@ LIB.push(
     vjeu: [['Exercices', ['10 squats', '10 sauts écarts', '20 s de gainage', '20 montées de genoux', 'chaise contre le mur']], ['Temps', ['30 s', '45 s', '1 min']], ['Choix du coin', ['dans l’ordre', 'au dé']]], vreg: ['Élève fatigué : il fait la moitié des répétitions.', 'Groupe en avance : il ajoute 5 répétitions.'],
     defi: 'Faire les 4 coins deux fois de suite sans s’arrêter.', secu: 'Chemin libre entre les tables ; pas de course dans la classe.', lieux: ['classe'], schema: () => SCH2.classe({corners: ['SQUATS', 'SAUTS', 'GAINAGE', 'GENOUX']})}),
   /* --- APQ & sports › récrés actives --- */
-  FROM1('recre', {id: 'rc-mur', type: 'recre', mats: ['balles', 'craie'], lieux: ['cour'], min: 15}),
-  FI2({id: 'rc-marelle', type: 'recre', t: 'Marelles géantes', resume: 'Marelle classique et marelle escargot tracées à la craie, en autonomie.', cyc: ['mat', 'c2', 'c3'], mats: ['craie'], lieux: ['cour'], min: 15, n: '2 à 6 par marelle', dur: 'Toute la récré', but: 'Sauter à cloche-pied, viser, compter.',
-    dispo: ['Une marelle de 1 à 6 (plus le ciel) et une marelle escargot tracées à la craie.', 'Un palet (sac lesté) par marelle ; les joueurs en file.'], consigne: 'Lance le palet dans la bonne case, saute jusqu’au ciel et reviens sans marcher sur les lignes.',
-    vjeu: [['Sauts', ['cloche-pied', 'pieds joints', 'en alternant les pieds']], ['Cases', ['nombres', 'tables de 2', 'mots en anglais']], ['Palet', ['sac lesté', 'caillou plat', 'bouchon']]], vreg: ['Petits : on peut poser les deux pieds dans les doubles cases.', 'Grands : interdit de poser le palet de la main, on le pousse du pied.'],
-    defi: 'Faire toute la marelle de 1 à 6 sans erreur.', schema: () => SCH2.marelle()}),
-  FI2({id: 'rc-cerceaux', type: 'recre', t: 'Défis cerceaux', resume: 'Zone de cerceaux en libre-service avec des défis de plus en plus difficiles.', cyc: ['mat', 'c2', 'c3'], mats: ['cerceaux'], lieux: ['cour'], min: 10, n: 'En autonomie', dur: '10 min et plus', but: 'Coordination, rythme, persévérance.',
-    dispo: ['Une caisse de cerceaux près d’une zone délimitée.', 'Une affiche avec 4 défis numérotés.'], consigne: 'Choisis un défi, réussis-le 3 fois, puis passe au défi suivant.',
-    vjeu: [['Défi', ['faire tourner le cerceau à la taille', 'au bras', 'le faire rouler et courir à côté', 'sauter dans des cerceaux au sol']], ['Cerceau', ['grand', 'petit']], ['À deux', ['seul', 'se passer le cerceau en roulant']]], vreg: ['Trop dur : on commence par le cerceau au bras.', 'Trop facile : on compte les tours (record).'],
-    defi: 'Garder le cerceau 20 tours à la taille.', schema: () => SCH2.zone({hoops: true})}),
-  /* --- APQ --- */
-  FROM1('apq', {id: 'aq-relais', type: 'apq', mats: ['plots', 'balles'], lieux: ['cour', 'salle'], min: 15}),
-  FI2({id: 'aq-parcours', type: 'apq', t: 'Le parcours express', resume: '5 ateliers courts enchaînés pour bouger 10 minutes sans temps mort.', cyc: ['c2', 'c3', 'c4'], mats: ['plots', 'cerceaux', 'cordes'], lieux: ['cour', 'salle'], min: 10, n: '5 groupes', dur: '10 min', but: 'Enchaîner des efforts courts et variés.',
-    dispo: ['5 ateliers en boucle, un groupe par atelier.', 'Changement d’atelier toutes les 2 minutes au signal.'], consigne: 'Fais l’atelier jusqu’au signal, puis va à l’atelier suivant.',
-    vjeu: [['Ateliers', ['slalom entre les plots', 'sauts dans les cerceaux', 'corde à sauter', 'gainage', 'course aller-retour']], ['Temps', ['1 min', '2 min']], ['Musique', ['sans', 'en musique, on change quand elle s’arrête']]], vreg: ['Groupe en difficulté : moins de plots, cerceaux plus serrés.', 'Groupe à l’aise : on compte les passages réussis.'],
-    defi: 'Faire le tour complet des 5 ateliers deux fois.', schema: () => SCH2.ateliers([['SLALOM', 'entre les plots'], ['CERCEAUX', 'pieds joints'], ['CORDE', 'sauts'], ['GAINAGE', '20 s'], ['ALLER-RETOUR', 'en courant']])}),
-  FI2({id: 'aq-jacques', type: 'apq', t: 'Jacques a dit sportif', resume: 'Consignes motrices données par un meneur : on n’obéit que si « Jacques a dit ».', cyc: ['mat', 'c2', 'c3'], mats: ['aucun'], lieux: ['classe', 'cour', 'salle'], min: 5, n: 'Classe entière', dur: '5 min', but: 'Bouger, écouter, réagir.',
-    dispo: ['Les élèves en cercle ou dispersés, face au meneur.', 'Chacun a assez de place pour lever les bras sans toucher son voisin.'], consigne: 'Fais le geste seulement si le meneur dit « Jacques a dit ».',
-    vjeu: [['Gestes', ['sauter', 'toucher ses pieds', 'tourner', 's’asseoir', 'cloche-pied']], ['Langue', ['français', 'anglais : Simon says']], ['Meneur', ['adulte', 'élève']]], vreg: ['Celui qui se trompe fait 3 sauts et revient dans le jeu.', 'Les plus rapides deviennent meneurs.'],
-    defi: 'Rester dans le jeu pendant 10 consignes de suite.', schema: () => SCH2.cercle()}),
-  /* --- séances sport --- */
-  FROM1('jeux', {id: 'sp-epervier', type: 'sport', mats: ['plots'], lieux: ['cour', 'gymnase'], min: 15}),
-  FI2({id: 'sp-capitaines', type: 'sport', t: 'La balle aux capitaines', resume: 'Jeu collectif de passes : on marque en passant le ballon à son capitaine.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'plots'], lieux: ['cour', 'gymnase'], min: 20, n: '2 équipes de 5 à 8', dur: '20 min', but: 'Faire des passes, se démarquer, défendre sans contact.',
-    dispo: ['Terrain de 20 × 15 m, une zone de 2 × 3 m à chaque bout.', 'Un capitaine dans la zone de chaque équipe ; les autres joueurs sur le terrain.'], consigne: 'Fais des passes à ton équipe pour donner le ballon au capitaine dans sa zone : 1 point.',
-    vjeu: [['Ballon', ['ballon mousse', 'ballon de handball taille 1', 'frisbee']], ['Déplacement', ['sans marcher avec le ballon', '3 pas autorisés', 'dribble autorisé']], ['Zone', ['grande', 'petite']]], vreg: ['L’équipe qui mène de 3 points joue avec un joueur de moins.', 'Le capitaine qui marque revient sur le terrain : un autre joueur le remplace.'],
-    defi: 'Marquer après au moins 5 passes réussies.', secu: 'Ballon mousse ; aucun contact, on intercepte seulement le ballon.', schema: () => SCH2.zone({teams: true, capt: true, ball: true})}),
-  FI2({id: 'sp-passes10', type: 'sport', t: 'Passes à 10', resume: 'Réussir 10 passes de suite sans que l’autre équipe intercepte.', cyc: ['c2', 'c3', 'c4'], mats: ['balles'], lieux: ['cour', 'gymnase'], min: 15, n: '2 équipes de 4 à 6', dur: '15 min', but: 'Se démarquer, coopérer, faire des passes précises.',
-    dispo: ['Une zone de 15 × 15 m par match.', 'Deux équipes avec chasubles ; un ballon.'], consigne: 'Faites 10 passes de suite dans votre équipe sans que le ballon tombe ou soit pris.',
-    vjeu: [['Passes', ['à la main', 'au pied', 'en rebond']], ['Règle', ['interdit de rendre au passeur', 'tout le monde doit toucher le ballon']], ['Zone', ['grande', 'petite']]], vreg: ['Équipe qui gagne trop : 12 passes au lieu de 10.', 'Équipe en difficulté : 6 passes suffisent.'],
-    defi: 'Réussir 3 fois les 10 passes dans le match.', secu: 'Ballon mousse ; pas de contact.', schema: () => SCH2.zone({teams: true, ball: true})}),
+  /* Récrés actives : premiers jeux (marquage au sol) */
+  FI2({id: 'rc-mur', rot: 'Le lanceur file derrière sa colonne ; le suivant rattrape puis devient lanceur.', v1: {t: 'Rebond au sol', txt: 'La balle doit toucher le sol une fois avant le mur : on dose la force du lancer.'}, v2: {t: 'À 4 m, main faible', txt: 'La ligne recule à 4 m et on lance de la main faible.'}, type: 'recre', t: 'Balle au mur en équipe', resume: 'Par équipe en colonne face au mur : le premier lance la balle contre le mur et file derrière, le suivant doit la rattraper. Objectif 10 passes.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'craie'], lieux: ['cour'], min: 15, n: 'Équipes de 4 à 6', dur: '10 à 15 min', but: 'Lancer, rattraper, se replacer vite, coopérer.',
+    dispo: ['Chaque équipe en colonne face au mur, derrière une ligne tracée à 3 m.', 'Le premier a la balle ; une colonne par portion de mur (3 m de large).'],
+    consigne: 'Lance la balle contre le mur et file derrière ta colonne : le suivant doit la rattraper.', vjeu: [['Distance', ['2 m', '3 m', '4 m']], ['Balle', ['grosse balle mousse', 'balle de tennis', 'ballon de handball']], ['Lancer', ['à deux mains', 'à une main', 'avec un rebond au sol avant le mur']], ['Rattraper', ['à deux mains', 'après un rebond', 'sans rebond']]],
+    vreg: ['La balle tombe souvent : on recule moins loin ou on autorise un rebond.', 'Équipe à l’aise : lancer de la main faible ou à 4 m.'],
+    defi: 'Réussir 10 passes de suite sans faire tomber la balle.', secu: 'Une colonne par portion de mur, assez espacées pour ne pas se gêner.',
+    schema: () => { const {pl, ar, tx, ball, C} = SV; let g = `<rect x="30" y="22" width="500" height="22" fill="#B9A58A" stroke="#8C7A60"/>` + tx(280, 38, 'MUR', 11, '#fff') + `<path d="M30 130H530" stroke="#fff" stroke-width="3" stroke-dasharray="10 7"/>` + tx(520, 124, 'ligne à 3 m', 10.5, C.g, 700, 'end');
+      [[150, C.b], [410, C.r]].forEach(([x, c]) => { for (let i = 0; i < 4; i++) g += pl(x, 150 + i * 32, c, i === 0 ? '1' : i === 1 ? '2' : ''); g += ball(x + 13, 142) + ar(x + 6, 140, x + 20, 48, -8) + ar(x + 22, 50, x + 20, 176, -14, C.ink, true) + ar(x - 14, 150, x - 18, 262, 22); });
+      return SV.svg(g, [SV.L.eleve, SV.L.autre, [ball(6, 0), 'Balle'], SV.L.fleche, [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Trajet de la balle']]); }}),
+  FI2({id: 'rc-chenille', rot: 'Le dernier remonte en tête avec le ballon ; chacun devient « dernier » à son tour.', v1: {t: 'Au-dessus de la tête', txt: 'Le ballon redescend la colonne en passant au-dessus des têtes.'}, v2: {t: 'Entre les jambes', txt: 'Le ballon redescend en passant entre les jambes, colonne jambes écartées.'}, type: 'recre', t: 'La chenille au ballon', resume: 'Deux équipes en colonne partent en même temps : le dernier remonte en tête avec le ballon, puis le ballon redescend de main en main jusqu’au dernier. La chenille avance jusqu’à l’arrivée.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'craie', 'plots'], lieux: ['cour'], min: 15, n: '2 équipes de 5 à 8', dur: '10 à 15 min', but: 'Courir, se passer le ballon, s’organiser en équipe.',
+    dispo: ['Marquage au sol : une ligne de départ, une ligne d’arrivée à 20 m et un couloir par équipe.', 'Chaque équipe en colonne derrière la ligne de départ, le ballon chez le dernier.'],
+    consigne: 'Le dernier court se placer en tête avec le ballon ; le ballon repasse de main en main jusqu’au dernier, qui repart à son tour.',
+    vjeu: [['Passe', ['de main en main', 'au-dessus de la tête', 'entre les jambes', 'en alternant dessus / dessous']], ['Distance', ['15 m', '20 m', '30 m']], ['Écart entre élèves', ['bras tendus', '1 pas', '2 pas']]],
+    vreg: ['Le ballon tombe : on le ramasse et on reprend la passe là où il est tombé.', 'Une équipe a beaucoup d’avance : elle passe le ballon au-dessus de la tête.'],
+    defi: 'Arriver la première avec tous les joueurs derrière la ligne d’arrivée.', secu: 'Couloirs séparés d’au moins 3 m ; on court sur le côté de sa colonne.',
+    schema: () => { const {pl, ar, tx, ball, plot, C} = SV; let g = `<path d="M70 40V260M500 40V260" stroke="#fff" stroke-width="4"/><path d="M70 150H500" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>` + tx(70, 32, 'DÉPART', 11) + tx(500, 32, 'ARRIVÉE', 11) + plot(70, 278) + plot(500, 278);
+      [[95, C.b], [205, C.r]].forEach(([y, c]) => { const xs = [100, 130, 160, 190, 220]; xs.forEach(x => g += pl(x, y, c)); g += ball(100, y - 14) + ar(98, y + 14, 250, y + 14, 12) + tx(250, y + 34, '1. le dernier remonte en tête', 10.5, C.g, 400, 'start') + ar(214, y - 16, 112, y - 16, -8, C.ink, true) + tx(160, y - 26, '2. passes jusqu’au dernier', 10.5, C.g, 400); });
+      return SV.svg(g, [SV.L.eleve, SV.L.autre, [ball(6, 0), 'Ballon'], SV.L.fleche, SV.L.plot]); }}),
+  FI2({id: 'rc-adresse', rot: 'Chacun lance à son tour puis passe derrière la file ; on change de ligne à chaque manche.', v1: {t: 'Cible annoncée', txt: 'L’enseignant annonce la cible : seule celle-ci rapporte des points.'}, v2: {t: 'Lancer à rebond', txt: 'La balle rebondit une fois au sol avant de toucher la cible.'}, type: 'recre', t: 'Adresse contre le mur', resume: 'Cibles tracées sur le mur et lignes de lancer au sol : chacun vise une cible et marque des points.', cyc: ['mat', 'c2', 'c3', 'c4'], mats: ['balles', 'craie'], lieux: ['cour'], min: 15, n: 'Groupes de 3 à 5', dur: '10 à 15 min', but: 'Viser, doser la force du lancer, compter ses points.',
+    dispo: ['Marquage : 3 cibles à la craie sur le mur (1, 2 et 3 points) et 3 lignes de lancer au sol à 2 m, 3 m et 4 m.', 'Chaque groupe en file derrière une ligne, une balle par joueur.'],
+    consigne: 'Derrière ta ligne, vise une cible : petite et haute = 3 points, moyenne = 2, grande = 1.',
+    vjeu: [['Ligne de lancer', ['2 m', '3 m', '4 m']], ['Lancer', ['à deux mains', 'main droite / main gauche', 'à rebond']], ['Cibles', ['cercles', 'carrés de couleur', 'lettres ou nombres à atteindre']]],
+    vreg: ['Trop difficile : on avance d’une ligne.', 'Trop facile : on recule, ou seule la cible annoncée compte.'],
+    defi: 'Atteindre 10 points en 5 lancers.', secu: 'On ramasse sa balle seulement quand tout le groupe a lancé.',
+    schema: () => { const {pl, ar, tx, ball, C} = SV; let g = `<rect x="30" y="18" width="500" height="92" fill="#B9A58A" stroke="#8C7A60"/>` + tx(48, 34, 'MUR', 11, '#fff', 700, 'start');
+      g += `<circle cx="160" cy="70" r="30" fill="none" stroke="#fff" stroke-width="3"/>` + tx(160, 75, '1', 14, '#fff') + `<circle cx="290" cy="60" r="20" fill="none" stroke="${C.y}" stroke-width="3"/>` + tx(290, 65, '2', 14, C.y) + `<circle cx="400" cy="46" r="12" fill="none" stroke="${C.r}" stroke-width="3"/>` + tx(400, 51, '3', 12, C.r);
+      [[150, '2 m'], [195, '3 m'], [240, '4 m']].forEach(([y, l]) => g += `<path d="M60 ${y}H500" stroke="#fff" stroke-width="3" stroke-dasharray="10 7"/>` + tx(510, y + 4, l, 10.5, C.g, 700, 'start'));
+      g += pl(150, 168, C.b) + pl(290, 214, C.b) + pl(400, 258, C.b) + pl(430, 258, C.b) + ball(160, 154) + ar(150, 156, 160, 100, -6, C.ink, true) + ar(290, 200, 290, 82, 8, C.ink, true) + ar(400, 244, 400, 60, -6, C.ink, true);
+      return SV.svg(g, [SV.L.eleve, [ball(6, 0), 'Balle'], [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Lancer'], [`<path d="M-4 0H14" stroke="#9FB4C5" stroke-width="3" stroke-dasharray="5 3"/>`, 'Ligne au sol']]); }}),
+  /* --- APQ & sports : premières séances --- */
+  FI2({id: 'aq-relais', rot: 'Le dernier qui franchit la ligne revient en premier relayeur ; les autres restent sur place.', v1: {t: 'Pas chassés', txt: 'Le parcours se fait en pas chassés, face au couloir.'}, v2: {t: 'Témoin = ballon', txt: 'Le témoin est remplacé par un ballon que l’on dribble.'}, type: 'apq', t: 'Le relais 20 m', resume: 'Relais classique sur 20 m : un relayeur tous les 5 m. Le dernier qui franchit la ligne se replace en premier relayeur, les autres restent sur place.', cyc: ['c2', 'c3', 'c4'], mats: ['plots', 'balles'], lieux: ['cour', 'gymnase'], min: 15, n: 'Équipes de 4 (un par plot)', dur: '10 à 15 min', but: 'Courir vite, transmettre le témoin, enchaîner sans temps mort.',
+    dispo: ['Par équipe, un couloir de 20 m : un plot de départ puis un plot tous les 5 m, la ligne d’arrivée 5 m après le dernier relayeur.', 'Un relayeur sur chaque plot ; le premier a le témoin (ou une balle).'],
+    consigne: 'Cours jusqu’au relayeur suivant et donne-lui le témoin dans la main. Le dernier franchit la ligne puis revient se placer en premier relayeur.',
+    vjeu: [['Témoin', ['témoin', 'balle', 'foulard']], ['Déplacement', ['course', 'pas chassés', 'course arrière', 'sauts à cloche-pied']], ['Distance entre relayeurs', ['4 m', '5 m', '6 m']]],
+    vreg: ['L’équipe qui gagne recule son premier relayeur d’un plot.', 'Le témoin tombe : on le ramasse et on repart de l’endroit de la chute.'],
+    defi: 'Faire 3 tours (chaque relayeur repasse en tête) en moins de 2 minutes.', secu: 'Couloirs séparés de 3 m ; on reste dans son couloir après avoir donné le témoin.',
+    schema: () => { const {pl, ar, tx, plot, C} = SV; let g = `<path d="M480 40V262" stroke="#fff" stroke-width="4"/>` + tx(480, 32, 'ARRIVÉE', 11);
+      [[95, C.b], [205, C.r]].forEach(([y, c]) => { [80, 180, 280, 380].forEach((x, i) => g += plot(x, y + 22) + pl(x, y, c, String(i + 1))); g += ar(92, y - 4, 168, y - 4, -6) + ar(392, y - 4, 486, y - 4, -6) + ar(486, y + 30, 84, y + 32, -14, C.ink, true); });
+      g += tx(80, 270, '0 m', 10.5) + tx(180, 270, '5 m', 10.5) + tx(280, 270, '10 m', 10.5) + tx(380, 270, '15 m', 10.5) + tx(480, 280, '20 m', 10.5) + tx(285, 150, 'le dernier revient en 1er relayeur', 10.5, C.g, 400);
+      return SV.svg(g, [SV.L.eleve, SV.L.autre, SV.L.plot, SV.L.fleche, [`<path d="M-4 0H14" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 3"/>`, 'Replacement']]); }}),
+  FI2({id: 'aq-hiphop', rot: 'Toute la classe danse en même temps ; un élève choisit la figure suivante à chaque manche.', v1: {t: 'Statue sur un pied', txt: 'Chaque statue se tient sur un pied pendant 5 secondes.'}, v2: {t: 'Figure annoncée à l’oral', txt: 'Plus d’image : l’enseignant annonce le nom de la figure.'}, type: 'apq', t: 'Hip-hop statues', resume: 'On danse librement en musique ; au signal, Leehan montre une figure au tableau et tout le monde se fige dans la même posture.', cyc: ['mat', 'c2', 'c3', 'c4'], mats: ['aucun'], lieux: ['classe', 'salle', 'cour'], min: 3, sec: 180, n: 'Classe entière', dur: '3 min', but: 'Danser, bouger tout le corps, tenir l’équilibre et reproduire une posture.',
+    dispo: ['Les élèves dispersés dans l’espace, face au tableau ou à l’écran.', 'Le diaporama projeté : chronomètre et figure de Leehan.'],
+    consigne: 'Danse en musique. Au bip, regarde Leehan et fige-toi dans sa figure jusqu’au bip suivant !', ex: 'hiphop', dia: true,
+    vjeu: [['Musique', ['hip-hop lent', 'hip-hop rapide', 'sans musique, au clap']], ['Figure', ['montrée par Leehan', 'annoncée à l’oral', 'choisie par un élève']], ['Statue', ['5 s', '10 s', 'sur un pied']]],
+    vreg: ['Un élève bouge pendant la statue : il fait la figure suivante en premier, devant la classe.', 'Trop facile : statue sur un pied ou les yeux fermés.'],
+    defi: 'Tenir 5 statues de suite sans bouger.', schema: () => SCH2.zone()}),
+  FI2({id: 'sp-cascade', type: 'sport', t: 'Tir en cascade', sous: 'Exercice de tir rythmé en rotation continue', resume: 'Une colonne de passeurs avec ballon, un tireur devant la cible : le passeur donne au tireur et prend sa place. Le tireur récupère le ballon et rejoint la colonne.', cyc: ['c2', 'c3', 'c4'], mats: ['balles', 'plots', 'cerceaux'], lieux: ['cour', 'gymnase'], min: 15, n: 'Groupes de 5 à 6 par cible', dur: '10 à 15 min', but: 'Passer, tirer, enchaîner en rotation continue.',
+    cible: 'Cible : but, panier, cerceau ou zone.', dispo: ['Cible : but, panier, cerceau ou zone.', 'Une colonne de passeurs avec ballon, un tireur sans ballon devant la cible.'],
+    consigne: 'Le passeur donne au tireur et prend sa place.', rot: 'Rotation en phase (non tracée sur le schéma) : chaque joueur avance d’un poste au rythme des passes. Le tireur récupère son ballon et rejoint la colonne.',
+    vars: ['Type de déplacements', 'Type de passes', 'Type de tir', 'Parcours (slalom, haies…)'],
+    vjeu: [['Déplacements', ['course', 'pas chassés', 'dribble']], ['Passes', ['à deux mains', 'à rebond', 'au pied']], ['Tir', ['à la main', 'au pied', 'au panier']], ['Parcours', ['slalom', 'haies', 'cerceaux']]],
+    vreg: ['Trop facile : on recule la colonne ou on rétrécit la cible.', 'Les passes ratent : on rapproche la colonne du tireur.'],
+    defi: 'Marquer 10 tirs en équipe en 3 minutes sans casser le rythme.', secu: 'On ne tire que quand la cible est libre ; on récupère le ballon sur le côté, jamais devant la cible.',
+    v1: {t: 'Gauche / droite', txt: 'Deux tireurs sur les ailes, passe alternée gauche / droite ; le passeur prend la place du tireur servi.', sch: () => CASC(1)},
+    v2: {t: 'Passeur intermédiaire', txt: 'Passe au relais R, deuxième passe vers le tireur ; le passeur avance au poste de relais.', sch: () => CASC(2)},
+    schema: () => CASC(0)}),
+
   /* --- défis coopération --- */
   FI2({id: 'cp-velo', type: 'coop', t: '1 heure de vélo dans la semaine', resume: 'Toute la classe cumule 1 heure de vélo (ou de vélo d’appartement) en une semaine.', cyc: ['c2', 'c3', 'c4'], mats: ['velo', 'chrono'], lieux: ['exterieur', 'cour'], min: 60, n: 'La classe', dur: '1 semaine', but: 'Coopérer pour un objectif commun, bouger hors de l’école.',
     dispo: ['Objectif de la classe : 60 minutes au total (ou plus selon l’effectif).', 'Une feuille de score affichée en classe ; chaque élève y note ses minutes.', 'À l’école, la cour sert de piste (vélo ou draisienne en maternelle).'], consigne: 'Fais du vélo et note tes minutes : tous ensemble, on atteint l’objectif de la classe.',
@@ -7359,13 +7473,15 @@ function quizPdf2(it){
 /* Fiche réponse générique (lisible par photo) : 20 questions maximum, A à D */
 const rPos = i => ({x: i < 10 ? 110 : 340, y: 210 + (i % 10) * 44});
 const rBub = (i, j) => { const p = rPos(i); return [p.x + 40 + j * 34, p.y]; };
-function reponsesPdf(it, group, count, d){
-  const pages = [];
-  for (let n = 1; n <= count; n++){
-    const id = ladNew({k: 'r', quiz: it.id, g: group, n, d});
-    const o = frameOps(id, 'Fiche réponse', `${it.t}${group ? ' · ' + group : ''} · feuille n° ${n}`);
+function reponsesPdf(it, group, count, d, people){
+  const pages = [], list = people && people.length ? people : null;
+  for (let n = 1; n <= (list ? list.length : count); n++){
+    const p = list && list[n - 1], g = p ? (group || pTeamName(p)) : group;
+    const id = ladNew(p ? {k: 'r', quiz: it.id, g, n, d, pid: p.id} : {k: 'r', quiz: it.id, g, n, d});
+    const o = frameOps(id, 'Fiche réponse', p ? `${it.t}${g ? ' · ' + g : ''}` : `${it.t}${group ? ' · ' + group : ''} · feuille n° ${n}`);
+    if (p) o.push(...nameBand(p.name));
     o.push(PD.txt(62, 130, 9.5, false, 'Noircis complètement UNE case par question avec un crayon foncé. Ne plie pas la feuille.', '0.2 0.2 0.2'));
-    o.push(PD.txt(62, 150, 10, false, 'Nom ou initiales (facultatif) : _______________________', '0.2 0.2 0.2'));
+    if (!p) o.push(PD.txt(62, 150, 10, false, 'Nom ou initiales (facultatif) : _______________________', '0.2 0.2 0.2'));
     it.qs.forEach((q, i) => { const p = rPos(i); o.push(PD.txt(p.x, p.y + 4, 11, true, (i + 1) + '.')); q.c.forEach((c, j) => { const [bx, by] = rBub(i, j); o.push('0 0 0 RG 1 w', PD.circ(bx, by, BR), PD.txt(bx - 3.4, by + 3.6, 8.5, false, ABCD[j], '0.55 0.55 0.55')); }); });
     o.push(PD.txt(62, PH - 20, 7.5, false, footer(), '0.5 0.5 0.5'));
     pages.push(o);
@@ -7377,13 +7493,14 @@ function readR(meta, S){
   return {kind: 'r', ans: Qz.qs.map((q, i) => pickOne(q.c.map((c, j) => { const [x, y] = rBub(i, j); return S(x, y, BR * .55); })))};
 }
 /* Feuille de mesures anonyme (3 chiffres par ligne) */
-function mesuresPdf(it, group, count, d){
-  const pages = [];
-  for (let s = 0; s < count; s += STEP_ROWS){
-    const nb = Math.min(STEP_ROWS, count - s), id = ladNew({k: 'm', test: it.id, g: group, d, n0: s + 1, c: nb});
-    const o = frameOps(id, it.t, `${group ? group + ' · ' : ''}${d.split('-').reverse().join('/')} · anonyme : un numéro par élève · unité : ${it.unite}`);
+function mesuresPdf(it, group, count, d, people){
+  const pages = [], list = people && people.length ? people.slice().sort((a, b) => byName(a.name, b.name)) : null, tot = list ? list.length : count;
+  for (let s = 0; s < tot; s += STEP_ROWS){
+    const nb = Math.min(STEP_ROWS, tot - s), chunk = list ? list.slice(s, s + nb) : null;
+    const id = ladNew(chunk ? {k: 'm', test: it.id, g: group, d, n0: s + 1, c: nb, p: chunk.map(p => p.id)} : {k: 'm', test: it.id, g: group, d, n0: s + 1, c: nb});
+    const o = frameOps(id, it.t, `${group ? group + ' · ' : ''}${d.split('-').reverse().join('/')} · ${chunk ? '' : 'anonyme : un numéro par élève · '}unité : ${it.unite}`);
     ['Centaines', 'Dizaines', 'Unités'].forEach((h, g) => { o.push(PD.txt(stepBubX(g, 0) - 4, 140, 8, true, h)); for (let k = 0; k < 10; k++) o.push(PD.txt(stepBubX(g, k) - 2.2, 154, 7, false, String(k), '0.4 0.4 0.4')); });
-    for (let i = 0; i < nb; i++){ const y = stepRowY(i); o.push('0.85 0.85 0.85 RG 0.5 w', `40 ${pdfNum(PH - y - 13)} m ${pdfNum(PW - 40)} ${pdfNum(PH - y - 13)} l S`, '0 0 0 RG 0.8 w', PD.txt(48, y + 3, 10, true, 'Élève n° ' + (s + i + 1)));
+    for (let i = 0; i < nb; i++){ const y = stepRowY(i); o.push('0.85 0.85 0.85 RG 0.5 w', `40 ${pdfNum(PH - y - 13)} m ${pdfNum(PW - 40)} ${pdfNum(PH - y - 13)} l S`, '0 0 0 RG 0.8 w', PD.txt(44, y + 3, chunk ? 9.5 : 10, true, chunk ? (chunk[i].name.length > 22 ? chunk[i].name.slice(0, 21) + '…' : chunk[i].name) : 'Élève n° ' + (s + i + 1)));
       for (let g = 0; g < 3; g++) for (let k = 0; k < 10; k++) o.push(PD.circ(stepBubX(g, k), y, 4.4)); }
     o.push(PD.txt(62, PH - 20, 7.5, false, footer(), '0.5 0.5 0.5'));
     pages.push(o);
@@ -7393,7 +7510,7 @@ function mesuresPdf(it, group, count, d){
 function readM(meta, S){
   const rows = Array.from({length: meta.c || 0}, (_, i) => { const y = stepRowY(i), dg = [0, 1, 2].map(g => pickOne(Array.from({length: 10}, (_, k) => S(stepBubX(g, k), y, 2.8))));
     const val = dg.every(x => x.v == null) ? null : dg.reduce((s2, x, g) => s2 + (x.v || 0) * [100, 10, 1][g], 0);
-    return {n: (meta.n0 || 1) + i, val, st: dg.every(x => x.st === 'vide') ? 'vide' : dg.some(x => x.st !== 'ok') ? 'doute' : 'ok'}; });
+    return {n: (meta.n0 || 1) + i, pid: meta.p ? meta.p[i] : undefined, val, st: dg.every(x => x.st === 'vide') ? 'vide' : dg.some(x => x.st !== 'ok') ? 'doute' : 'ok'}; });
   return {kind: 'm', rows: rows.filter(r => r.st !== 'vide')};
 }
 function testHTML(it){
@@ -7428,7 +7545,8 @@ function viewQuizLib(th){
 }
 function quizPrintPanel(th){
   const z = ui.hq, sel = (ui.lb['q-' + th] || {}).sel; if (!z.date) z.date = todayISO();
-  return `<section class="panel" style="margin-top:14px"><h2>Préparer les fiches réponses</h2><div class="fgrid"><label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre de fiches<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label><label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
+  return `<section class="panel" style="margin-top:14px"><h2>Préparer les fiches réponses</h2><div class="fgrid"><label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
+  ${whoPicker('quiz', {anon: true, anonFields: `<div class="fgrid"><label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre de fiches<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label></div>`})}
   <datalist id="lad-groups">${state.teams.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
   <p class="muted" style="font-size:12.5px">Le bouton « Fiches réponses (PDF) » de la fiche sélectionnée utilise ces réglages. Chaque fiche porte un code : elle ne peut être lue que dans cette école.</p>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>`;
 }
@@ -7437,45 +7555,52 @@ function viewCompil(th){
   const z = ui.hq; if (!z.quizPicked || !quizzes.some(q => q.id === z.quiz)) z.quiz = (quizzes.find(q => res.some(r => r.quiz === q.id)) || quizzes[0] || {}).id;
   const Qz = libItem(z.quiz), R = res.filter(r => r.quiz === z.quiz), groups = [...new Set(R.map(r => r.g))].sort(), RG = R.filter(r => !z.cg || r.g === (z.cg === '__none' ? '' : z.cg));
   const avg = RG.length ? RG.reduce((s2, r) => s2 + r.score, 0) / RG.length : 0;
-  return `<p class="muted lbintro">Sélectionnez une ou plusieurs photos de fiches réponses : elles sont lues sur cet appareil, puis vous vérifiez et enregistrez. Les résultats sont anonymes (groupe et numéro de feuille).</p>
+  return `<p class="muted lbintro">Sélectionnez une ou plusieurs photos de fiches réponses : elles sont lues sur cet appareil, puis vous vérifiez et enregistrez. Chaque réponse est rattachée à l’élève dont le nom figure sur la fiche (ou au numéro de feuille pour une fiche anonyme).</p>
   ${ladDropZone()}
   <section class="panel"><h2>Résultats</h2><div class="fgrid"><label class="fl2">Quiz<select class="in" data-hqk="quiz">${quizzes.map(q => `<option value="${q.id}" ${z.quiz === q.id ? 'selected' : ''}>${esc(q.t)} (${res.filter(r => r.quiz === q.id).length})</option>`).join('')}</select></label>
   <label class="fl2">Groupe<select class="in" data-hqk="cg"><option value="">Tous</option>${groups.map(g => `<option value="${esc(g || '__none')}" ${z.cg === (g || '__none') ? 'selected' : ''}>${esc(g || 'Sans groupe')}</option>`).join('')}</select></label></div>
   ${RG.length && Qz ? `<div class="kpis"><div class="kpi" style="--c:#14A38B"><b>${RG.length}</b><span>fiches lues</span></div><div class="kpi" style="--c:#1E4FD8"><b>${avg.toFixed(1)} / ${Qz.qs.length}</b><span>score moyen</span></div><div class="kpi" style="--c:#F5B700"><b>${Math.round(RG.filter(r => r.score >= Qz.qs.length / 2).length / RG.length * 100)} %</b><span>au moins la moitié juste</span></div></div>
   ${Qz.qs.map((q, i) => { const v = RG.filter(r => r.a[i] != null), ok = v.filter(r => r.a[i] === q.a).length, p = v.length ? Math.round(ok / v.length * 100) : 0; return `<div class="sbar"><span class="sl">${i + 1}. ${esc(q.q.length > 60 ? q.q.slice(0, 58) + '…' : q.q)}</span><span class="st"><i style="width:${p}%;background:${p >= 70 ? '#14A38B' : p >= 40 ? '#F5B700' : '#E5486B'}"></i></span><span class="sv">${p} % juste</span></div>`; }).join('')}
+  ${RG.some(r => r.pid) ? `<h3>Résultats par élève</h3><table class="tbl"><tr><th>Élève</th><th>Groupe</th><th>Date</th><th>Score</th></tr>${RG.filter(r => r.pid).sort((a, b) => byName(pName(a.pid), pName(b.pid))).map(r => `<tr><td>${esc(pName(r.pid) || 'élève supprimé')}</td><td>${esc(r.g)}</td><td>${r.d.split('-').reverse().join('/')}</td><td><b>${r.score}</b> / ${Qz.qs.length}</td></tr>`).join('')}</table>` : ''}
   <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="hq-csv">Export détaillé (CSV)</button></div>` : '<div class="empty"><strong>Aucune fiche lue pour ce quiz</strong>Ajoutez des photos de fiches réponses ci-dessus.</div>'}</section>`;
 }
 function csvQuiz(){
   const z = ui.hq, Qz = libItem(z.quiz), R = ((state.prog && state.prog.quizres) || []).filter(r => r.quiz === z.quiz && (!z.cg || r.g === z.cg)), q = s2 => '"' + String(s2).replace(/"/g, '""') + '"';
-  return '\ufeff' + [['date', 'groupe', 'feuille', 'score', ...Qz.qs.map((_, i) => 'Q' + (i + 1)), ...Qz.qs.map((_, i) => 'Q' + (i + 1) + ' juste')].map(q).join(';'), ...R.map(r => [r.d, r.g, r.n, r.score, ...r.a.map(v => v == null ? '' : ABCD[v]), ...r.a.map((v, i) => v === Qz.qs[i].a ? 1 : 0)].map(q).join(';'))].join('\r\n');
+  return '\ufeff' + [['date', 'groupe', 'élève', 'feuille', 'score', ...Qz.qs.map((_, i) => 'Q' + (i + 1)), ...Qz.qs.map((_, i) => 'Q' + (i + 1) + ' juste')].map(q).join(';'), ...R.map(r => [r.d, r.g, pName(r.pid), r.n, r.score, ...r.a.map(v => v == null ? '' : ABCD[v]), ...r.a.map((v, i) => v === Qz.qs[i].a ? 1 : 0)].map(q).join(';'))].join('\r\n');
 }
 function viewTestsRes(){
   const M = (state.prog && state.prog.mesures) || [], tests = LIB.filter(x => x.type === 'test' && x.kind === 'mesure');
   const blocks = tests.map(t => { const rows = M.filter(m => m.test === t.id); if (!rows.length) return ''; const byG = {}; rows.forEach(r => (byG[r.g || 'Sans groupe'] = byG[r.g || 'Sans groupe'] || []).push(...r.vals));
-    return `<h3>${esc(t.t)}</h3><table class="tbl"><tr><th>Groupe</th><th>Élèves</th><th>Moyenne</th><th>Min</th><th>Max</th></tr>${Object.entries(byG).map(([g, v]) => `<tr><td>${esc(g)}</td><td>${v.length}</td><td>${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)} ${esc(t.unite)}</td><td>${Math.min(...v)}</td><td>${Math.max(...v)}</td></tr>`).join('')}</table>`; }).join('');
+    const per = {}; rows.filter(r => r.p).forEach(r => r.p.forEach((pid, i) => { if (pid && r.vals[i] != null) per[pid] = {v: r.vals[i], d: r.d, g: r.g}; }));
+    const perT = Object.keys(per).length ? `<details open><summary>Par élève (dernière mesure)</summary><table class="tbl"><tr><th>Élève</th><th>Groupe</th><th>Date</th><th>Résultat</th></tr>${Object.entries(per).sort((a, b) => byName(pName(a[0]), pName(b[0]))).map(([pid, x]) => `<tr><td>${esc(pName(pid) || 'élève supprimé')}</td><td>${esc(x.g || pTeamName(pById(pid) || {}))}</td><td>${x.d.split('-').reverse().join('/')}</td><td><b>${x.v}</b> ${esc(t.unite)}</td></tr>`).join('')}</table></details>` : '';
+    return `<h3>${esc(t.t)}</h3>${perT}<table class="tbl"><tr><th>Groupe</th><th>Élèves</th><th>Moyenne</th><th>Min</th><th>Max</th></tr>${Object.entries(byG).map(([g, v]) => `<tr><td>${esc(g)}</td><td>${v.length}</td><td>${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)} ${esc(t.unite)}</td><td>${Math.min(...v)}</td><td>${Math.max(...v)}</td></tr>`).join('')}</table>`; }).join('');
   ui.lad.sq = ui.lad.sq || 'sed';
-  return viewStats() + `<section class="panel"><h2>Tests physiques (anonymes)</h2>${blocks || '<p class="muted">Aucun résultat de test physique pour l’instant.</p>'}</section>`;
+  const TL = testsList().filter(r => r.pid && r.q === ui.lad.sq), Qs = QUESTIONNAIRES[ui.lad.sq];
+  const perQ = TL.length ? `<section class="panel"><h2>Réponses par élève · ${esc(Qs.t)}</h2><div style="overflow:auto"><table class="tbl"><tr><th>Élève</th><th>Date</th>${Qs.qs.map((_, i) => `<th>Q${i + 1}</th>`).join('')}</tr>${TL.slice().sort((a, b) => byName(pName(a.pid), pName(b.pid))).map(r => `<tr><td>${esc(pName(r.pid) || 'élève supprimé')}</td><td>${r.d.split('-').reverse().join('/')}</td>${Qs.qs.map((q, i) => `<td>${r.a[i] == null ? '—' : esc(q[1][r.a[i]])}</td>`).join('')}</tr>`).join('')}</table></div></section>` : '';
+  return viewStats() + perQ + `<section class="panel"><h2>Tests physiques</h2>${blocks || '<p class="muted">Aucun résultat de test physique pour l’instant.</p>'}</section>`;
 }
 function viewTestsImp(){
   const tests = LIB.filter(x => x.type === 'test'), z = ui.hq; if (!z.date) z.date = todayISO(); z.test = z.test || tests[0].id;
   return `<section class="panel"><h2>Imprimer des feuilles de test</h2><div class="fgrid"><label class="fl2">Test<select class="in" data-hqk="test">${tests.map(t => `<option value="${t.id}" ${z.test === t.id ? 'selected' : ''}>${esc(t.t)}</option>`).join('')}</select></label>
-  <label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre d’élèves<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label><label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
+  <label class="fl2">Date<input class="in" type="date" data-hqk="date" value="${esc(z.date)}"></label></div>
   <datalist id="lad-groups">${state.teams.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
+  <h3 style="margin:14px 0 6px">Élèves</h3>${whoPicker('test', Object.assign({anon: true, anonFields: `<div class="fgrid"><label class="fl2">Groupe ou classe<input class="in" data-hqk="group" maxlength="40" value="${esc(z.group)}" list="lad-groups"></label><label class="fl2">Nombre d’élèves<input class="in" type="number" min="1" max="60" data-hqk="count" value="${z.count}"></label></div>`}, (libItem(z.test) || {}).kind === 'mesure' ? {per: STEP_ROWS} : {}))}
   <div class="row" style="margin-top:10px"><button class="btn gold" data-act="ts-pdf" data-id="${z.test}" ${canWrite ? '' : 'disabled'}>Créer le PDF</button></div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>${ladDropZone()}`;
 }
 /* Données physio : saisie anonyme par groupe */
 ui.phy = {test: '', g: '', d: '', vals: '', msg: ''};
 function viewPhysio(){
   const z = ui.phy, tests = LIB.filter(x => x.type === 'test' && x.kind === 'mesure'); z.test = z.test || (tests[0] || {}).id; if (!z.d) z.d = todayISO();
-  return `<div class="f1note"><b>Données anonymes.</b> Les mesures physiologiques et les résultats des tests sont des données de santé : elles sont enregistrées <b>sans nom</b>, par groupe, pour produire des statistiques. Rien n’est rattaché au profil d’un élève.</div>
+  return `<div class="f1note"><b>Données sensibles.</b> Les mesures et résultats de tests rattachés à un élève ne sont visibles que des encadrants de l’école (jamais des élèves ni des parents). Informez les familles ; cochez « anonymes » pour des statistiques sans nom.</div>
   <section class="panel"><h2>Saisir des résultats</h2><div class="fgrid"><label class="fl2">Test ou mesure<select class="in" data-phyk="test">${tests.map(t => `<option value="${t.id}" ${z.test === t.id ? 'selected' : ''}>${esc(t.t)}</option>`).join('')}</select></label>
   <label class="fl2">Groupe<input class="in" data-phyk="g" maxlength="40" value="${esc(z.g)}" list="lad-groups"></label><label class="fl2">Date<input class="in" type="date" data-phyk="d" value="${esc(z.d)}"></label></div>
   <datalist id="lad-groups">${state.teams.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
-  <label class="fl2" style="display:block;margin-top:8px">Valeurs (une par élève, séparées par des espaces ou des retours à la ligne)<textarea class="in" rows="3" data-phyk="vals" placeholder="45 62 38 71 …">${esc(z.vals)}</textarea></label>
+  <h3 style="margin:14px 0 6px">Élèves</h3>${whoPicker('phy', {anon: true, anonFields: `<label class="fl2" style="display:block;margin-top:8px">Valeurs (une par élève, séparées par des espaces ou des retours à la ligne)<textarea class="in" rows="3" data-phyk="vals" placeholder="45 62 38 71 …">${esc(z.vals)}</textarea></label>`})}
+  ${whoState('phy').anon ? '' : `<div class="dfman">${whoSel('phy').map(p => `<label>${esc(p.name)} <input class="in num" data-phyv="${p.id}" inputmode="decimal" value="${esc((z.pv || {})[p.id] || '')}" style="width:80px"></label>`).join('')}</div>`}
   <div class="row" style="margin-top:8px"><button class="btn gold" data-act="phy-save" ${canWrite ? '' : 'disabled'}>Enregistrer</button><button class="btn ghost" data-act="tab" data-tab="h-tests-imp">Imprimer des feuilles à lecture automatique</button></div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>${viewTestsRes().replace(/^[\s\S]*?(<section class="panel"><h2>Tests physiques)/, '$1')}`;
 }
 Object.assign(KIT_VIEWS, {
-  'h-tests': () => viewLibrary('h-tests', {types: ['test'], intro: 'Bibliothèque de tests : questionnaires et tests physiques. Les résultats sont <b>anonymes</b>, par groupe.'}),
+  'h-tests': () => viewLibrary('h-tests', {types: ['test'], intro: 'Bibliothèque de tests : questionnaires et tests physiques. Feuilles nominatives (une par élève sélectionné, son nom en haut) ou anonymes.'}),
   'h-tests-imp': viewTestsImp, 'h-tests-res': viewTestsRes, 'm-physio': viewPhysio
 });
 for (const th of Object.keys(H_THEMES)){
@@ -7486,22 +7611,227 @@ for (const th of Object.keys(H_THEMES)){
 document.addEventListener('change', e => {
   const t = e.target; if (!t || !t.dataset) return;
   if (t.dataset.hqk){ if (t.dataset.hqk === 'quiz') ui.hq.quizPicked = true; ui.hq[t.dataset.hqk] = t.dataset.hqk === 'count' ? Math.max(1, Math.min(60, +t.value || 1)) : t.value; render(); }
+  else if (t.dataset.phyv){ ui.phy.pv = ui.phy.pv || {}; ui.phy.pv[t.dataset.phyv] = t.value; }
   else if (t.dataset.phyk){ ui.phy[t.dataset.phyk] = t.value; if (t.tagName === 'SELECT') render(); }
 });
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset, z = ui.hq;
   switch (d.act){
     case 'lq-pdf': { const it = libItem(d.id); await downloadBlob('quiz-' + fileSlug(it.t) + '.pdf', quizPdf2(it)); break; }
-    case 'qz-rep': { if (!canWrite){ z.msg = 'Lecture seule.'; render(); break; } const it = libItem(d.id); const b = reponsesPdf(it, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('fiches-reponses-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; render(); break; }
-    case 'ts-pdf': { if (!canWrite) break; const it = libItem(d.id);
-      if (it.kind === 'qcm'){ const b = questionnairePdf(it.q, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
-      else { const b = mesuresPdf(it, z.group.trim(), z.count, z.date || todayISO()); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
+    case 'qz-rep': { if (!canWrite){ z.msg = 'Lecture seule.'; render(); break; } const it = libItem(d.id); const W = whoState('quiz'); if (!W.anon && !whoSel('quiz').length){ z.msg = 'Sélectionnez au moins un élève.'; render(); break; }
+      const b = W.anon ? reponsesPdf(it, z.group.trim(), z.count, z.date || todayISO()) : reponsesPdf(it, whoGroup('quiz'), 0, z.date || todayISO(), whoSel('quiz')); touch(); z.msg = await downloadBlob('fiches-reponses-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; render(); break; }
+    case 'ts-pdf': { if (!canWrite) break; const it = libItem(d.id), W = whoState('test'), ppl = W.anon ? null : whoSel('test'), grp = W.anon ? z.group.trim() : whoGroup('test');
+      if (ppl && !ppl.length){ z.msg = 'Sélectionnez au moins un élève.'; render(); break; }
+      if (it.kind === 'qcm'){ const b = questionnairePdf(it.q, grp, z.count, z.date || todayISO(), ppl); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
+      else { const b = mesuresPdf(it, grp, z.count, z.date || todayISO(), ppl); touch(); z.msg = await downloadBlob('test-' + fileSlug(it.t) + '.pdf', b) || 'PDF créé.'; }
       render(); break; }
     case 'hq-csv': await downloadBlob('resultats-' + fileSlug((libItem(z.quiz) || {}).t || 'quiz') + '.csv', new Blob([csvQuiz()], {type: 'text/csv'})); break;
-    case 'phy-save': { if (!canWrite) break; const p = ui.phy, vals = p.vals.split(/[\s;,]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => isFinite(x) && x >= 0 && x < 100000);
+    case 'phy-save': { if (!canWrite) break; const p = ui.phy;
+      if (!whoState('phy').anon){ const ent = whoSel('phy').map(x => [x.id, parseFloat(String((p.pv || {})[x.id] || '').replace(',', '.'))]).filter(([, v]) => isFinite(v) && v >= 0 && v < 100000);
+        if (!ent.length){ p.msg = 'Aucune valeur.'; render(); break; } state.prog = state.prog || {}; state.prog.mesures = (state.prog.mesures || []).concat([{test: p.test, g: whoGroup('phy'), d: p.d, vals: ent.map(e => e[1]), p: ent.map(e => e[0])}]); touch(); p.pv = {}; p.msg = ent.length + ' résultat(s) enregistré(s).'; render(); break; }
+      const vals = p.vals.split(/[\s;,]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => isFinite(x) && x >= 0 && x < 100000);
       if (!vals.length){ p.msg = 'Aucune valeur.'; render(); break; } state.prog = state.prog || {}; state.prog.mesures = (state.prog.mesures || []).concat([{test: p.test, g: p.g.trim(), d: p.d, vals}]); touch(); p.vals = ''; p.msg = vals.length + ' valeur(s) enregistrée(s), sans nom.'; render(); break; }
   }
 });
+
+/* =====================================================================
+   Sédentarité : jeux de 2 minutes en classe (diaporama + chronomètre)
+   et bibliothèque de vidéos routine
+   ===================================================================== */
+LIB_TYPES.jsed = 'Jeu contre la sédentarité';
+const LEE = n => 'img/leehan/' + n + '.webp';
+const JS = (o) => FI2(Object.assign({type: 'jsed', img: 'accueil', cyc: ['c2', 'c3', 'c4'], mats: ['aucun'], lieux: ['classe'], min: 2, dur: '2 min', sec: 120, schema: () => SCH2.classe({pairs: true})}, o));
+LIB.push(
+  JS({id: 'js-mime', img: 'boxe', t: 'Le mime en miroir', n: 'Binômes', resume: 'Par deux, l’un mime une action, l’autre la reproduit en miroir. On échange à la moitié.', but: 'Se lever, bouger tout le corps, se concentrer.',
+    dispo: ['Par deux, debout face à face entre les tables, chaise rentrée.', 'A mime, B est le miroir ; on échange au signal.'],
+    consigne: 'A mime une action, B la refait en miroir au même moment.', swap: 60, swapTxt: 'On échange les rôles !',
+    vjeu: [['Actions', ['se brosser les dents', 'jouer de la guitare', 'nager', 'grimper à une échelle', 'faire du vélo']], ['Vitesse', ['au ralenti', 'normale', 'en accéléré']]],
+    vreg: ['Le miroir décroche : A ralentit.', 'Binôme très à l’aise : B doit deviner l’action à la fin.'], defi: 'Faire deviner 3 actions à son camarade en 2 minutes.'}),
+  JS({id: 'js-assisdebout', img: 'squat', t: 'Assis-debout à l’envers', n: 'Binômes', resume: 'L’enseignant annonce « assis » ou « debout » : A obéit, B fait l’inverse. On échange à la moitié.', but: 'Se lever souvent, renforcer les jambes, être attentif.',
+    dispo: ['Par deux, chacun devant sa chaise.', 'A obéit, B fait l’inverse.'],
+    consigne: '« Assis » ou « debout » : A obéit, B fait le contraire !', swap: 60, swapTxt: 'On échange : A fait l’inverse !',
+    vjeu: [['Annonces', ['assis / debout', 'debout sur un pied', 'accroupi']], ['Rythme', ['lent', 'rapide', 'pièges : « assis… pas encore ! »']]],
+    vreg: ['Trop facile : on enchaîne plus vite.', 'Fatigue : on alterne avec « bras en l’air ».'], defi: 'Aucune erreur dans le binôme pendant 30 secondes.'}),
+  JS({id: 'js-jacques', img: 'soleil', t: 'Jacques a dit express', n: 'Classe entière', resume: 'Chacun debout à sa place : on ne fait le geste que si « Jacques a dit ».', but: 'Bouger et rester attentif.',
+    dispo: ['Chaque élève debout à côté de sa chaise.', 'L’enseignant (ou un élève) est Jacques.'],
+    consigne: 'Fais le geste seulement si tu entends « Jacques a dit ».', schema: () => SCH2.classe(),
+    vjeu: [['Gestes', ['toucher ses pieds', 'sauter sur place', 'tourner sur soi', 'se mettre en chaise contre le mur']], ['Meneur', ['l’enseignant', 'un élève']]],
+    vreg: ['Un élève se trompe : il fait 3 sauts et continue.', 'Trop facile : deux consignes à la fois.'], defi: 'Toute la classe sans erreur pendant 5 consignes.'}),
+  JS({id: 'js-chifoumi', img: 'squat', t: 'Chifoumi des postures', n: 'Binômes', resume: 'Pierre-feuille-ciseaux avec tout le corps : accroupi, bras écartés ou fente.', but: 'Se lever, renforcer les jambes, s’amuser.',
+    dispo: ['Par deux, face à face entre les tables.', 'Pierre = accroupi · Feuille = debout bras écartés · Ciseaux = fente avant.'],
+    consigne: '1, 2, 3 : prends ta posture ! Le gagnant marque 1 point.',
+    vjeu: [['Postures', ['pierre : accroupi', 'feuille : bras écartés', 'ciseaux : fente avant']], ['Formule', ['en 3 points', 'le perdant fait 3 sauts', 'on change de partenaire']]],
+    vreg: ['Fente difficile : ciseaux = jambes écartées.', 'Bruit : on joue en silence, résultat avec les doigts.'], defi: 'Gagner 5 manches avant la fin du chrono.'}),
+  JS({id: 'js-devine', img: 'boxe', t: 'Devine mon sport', n: 'Binômes', resume: 'Par deux : l’un mime un sport, l’autre devine. On échange à chaque bonne réponse.', but: 'Bouger, découvrir des sports, coopérer.',
+    dispo: ['Par deux, debout entre les tables.', 'Le mime n’a pas le droit de parler.'],
+    consigne: 'Mime un sport sans parler : ton camarade doit le deviner !',
+    vjeu: [['Sports', ['tennis', 'natation', 'basket', 'ski', 'boxe', 'tir à l’arc']], ['Aide', ['aucune', 'première lettre', 'catégorie (balle, eau, neige…)']]],
+    vreg: ['Mime trop difficile : on donne la catégorie.', 'Binôme rapide : sports moins connus.'], defi: 'Faire deviner 4 sports en 2 minutes.'}),
+  JS({id: 'js-chaine', img: 'etoile', t: 'La chaîne des gestes', n: 'Classe entière', resume: 'Chaque rang ajoute un geste à la suite ; toute la classe refait toute la chaîne.', but: 'Bouger et mémoriser.',
+    dispo: ['Tout le monde debout à sa place.', 'On ajoute un geste par rang ou par table.'],
+    consigne: 'Refais toute la chaîne de gestes, puis ajoute le tien !', schema: () => SCH2.classe(),
+    vjeu: [['Gestes', ['clap', 'saut', 'tour sur soi', 'toucher le sol', 'bras en l’air']], ['Ordre', ['par rang', 'par table', 'au hasard']]],
+    vreg: ['Chaîne trop longue : on recommence à 1 geste.', 'Trop facile : on accélère.'], defi: 'Une chaîne de 8 gestes sans erreur.'})
+);
+
+/* Exemples affichés dans le diaporama */
+const CASCADE = ['The little cat is sleeping on the red sofa.', 'I like to play football with my friends after school.', 'My sister has got a blue bike and a green kite.', 'Today it is sunny so we can play outside.', 'We drink water and eat an apple at break time.', 'The big dog runs fast in the park every morning.', 'On Monday I go to the swimming pool with my class.', 'Can you jump, turn and touch your toes?'];
+const STATUES = [['Sun', 'le soleil', 'bras grands ouverts', 'soleil'], ['Star', 'l’étoile', 'bras et jambes écartés', 'etoile'], ['Bird', 'l’oiseau', 'sur un pied, bras en ailes', 'equilibre'], ['Boxer', 'le boxeur', 'poings en garde, un coup devant', 'boxe'], ['Runner', 'le coureur', 'genou levé, bras qui courent', 'genou'], ['Chair', 'la chaise', 'jambes fléchies, bras devant', 'squat'], ['Statue', 'la statue', 'immobile, bras le long du corps', 'neutre'], ['Hello', 'bonjour', 'mains ouvertes, sourire', 'accueil']];
+const HIPHOP = [['Freeze étoile', 'bras et jambes écartés', 'etoile'], ['Le boxeur', 'poing en avant, l’autre en garde', 'boxe'], ['Knee up', 'genou levé, bras qui swinguent', 'genou'], ['Le flamant', 'sur un pied, bras à l’horizontale', 'equilibre'], ['Low freeze', 'jambes fléchies, bras devant', 'squat'], ['Sunshine', 'bras grands ouverts', 'soleil'], ['Le salut', 'mains ouvertes vers le public', 'accueil'], ['La pose', 'droit comme un robot', 'neutre']];
+LIB.push(
+  JS({id: 'js-cascade', img: 'accueil', t: 'Lecture en cascade', n: 'Classe entière', cyc: ['c2', 'c3', 'c4'], resume: 'Une phrase en anglais s’affiche : chaque élève lit un mot à son tour, dans l’ordre des places, en se levant.', but: 'Se lever souvent, lire en anglais, être attentif à son tour.',
+    dispo: ['Les élèves assis à leur place ; l’ordre de passage suit les places (rang par rang).', 'La phrase en anglais est projetée au tableau.'],
+    consigne: 'À ton tour, lève-toi, lis UN mot de la phrase et rassieds-toi.', ex: 'cascade', schema: () => SCH2.classe(),
+    vjeu: [['Sens', ['dans l’ordre des places', 'à l’envers', 'un rang sur deux']], ['Phrase', ['courte', 'longue', 'question']], ['Mouvement', ['se lever', 'se lever et lever les bras', 'se lever et tourner sur soi']]],
+    vreg: ['Un élève hésite : son voisin l’aide à voix basse.', 'Trop facile : on accélère, ou on lit la phrase à l’envers.'], defi: 'Lire 3 phrases sans erreur et sans pause.'}),
+  JS({id: 'js-statue', img: 'soleil', t: 'Statues en anglais', n: 'Classe entière', cyc: ['c2', 'c3', 'c4'], resume: 'Jacques a dit en anglais : un mot s’affiche (Sun, Bird, Star…), on prend la posture. Une erreur = un point perdu, mais on continue.', but: 'Bouger, apprendre du vocabulaire anglais, être attentif.',
+    dispo: ['Chaque élève debout à côté de sa chaise.', 'Le mot et la posture s’affichent au tableau ; l’enseignant dit « Simon says… ».'],
+    consigne: '« Simon says » + le mot : prends la posture ! Sans « Simon says », ne bouge pas.', ex: 'statue', schema: () => SCH2.classe(),
+    vjeu: [['Mots', ['Sun', 'Star', 'Bird', 'Boxer', 'Runner', 'Chair', 'Statue']], ['Aide', ['mot + image', 'mot seul', 'mot dit à l’oral seulement']], ['Rythme', ['lent', 'rapide']]],
+    vreg: ['Un élève se trompe : il perd un point mais continue à jouer.', 'Trop facile : l’image disparaît, il ne reste que le mot.'], defi: 'Terminer le jeu en ayant perdu moins de 2 points.'}),
+  JS({id: 'js-buzz', img: 'genou', t: 'Le chiffre buzz', n: 'Classe entière', cyc: ['c2', 'c3', 'c4'], resume: 'Chacun à son tour se lève et dit le nombre suivant ; à la place du chiffre buzz ou de ses multiples, on dit « BUZZ ! ».', but: 'Se lever, compter, réviser les tables de multiplication.',
+    dispo: ['Les élèves assis à leur place ; l’ordre de passage suit les places.', 'Le chiffre buzz est affiché au tableau.'],
+    consigne: 'À ton tour, lève-toi et dis le nombre suivant. Multiple du chiffre buzz ? Dis « BUZZ ! »', ex: 'buzz', schema: () => SCH2.classe(),
+    vjeu: [['Chiffre buzz', ['2', '3', '4', '5', '10']], ['Règle', ['multiples seulement', 'multiples ou nombres qui contiennent le chiffre', 'en anglais']], ['Sens', ['en montant', 'en descendant depuis 50']]],
+    vreg: ['Erreur : on recommence à 1 depuis l’élève suivant.', 'Trop facile : deux chiffres buzz à la fois.'], defi: 'Arriver jusqu’à 40 sans erreur.'})
+);
+/* ---------- Diaporama plein écran avec chronomètre (personnage Leehan) ---------- */
+ui.dia = null; let diaT = null;
+const diaList = () => { const cur = ui.dia && libItem(ui.dia.id), ty = cur ? cur.type : 'jsed'; return LIB.filter(x => x.type === ty && (ty === 'jsed' || x.dia) && (!OFFLINE || offList().includes(x.id))); };
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const D5IMG = {gainage: 'squat', squats: 'squat', chaise: 'squat', fentes: 'genou', pont: 'squat', pompes: 'boxe', flamant: 'equilibre', arbre: 'equilibre', ligne: 'equilibre', yeux: 'equilibre', avion: 'equilibre', sauts: 'etoile', genoux: 'genou', corde: 'etoile', pieds: 'neutre', chat: 'neutre', papillon: 'accueil'};
+function diaBip(f, ms){ try { const A = window.AudioContext || window.webkitAudioContext, a = diaBip.a = diaBip.a || new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); setTimeout(() => o.stop(), ms); } catch(e){} }
+const diaItem = () => ui.dia && (ui.dia.virt || libItem(ui.dia.id));
+function diaOpen(id, virt){ const it = virt || libItem(id); if (!it) return; clearInterval(diaT); ui.dia = {id, virt: virt || null, left: it.sec || 120, run: false, k: 0, buzz: 5}; diaDraw(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+/* Diaporama du défi du jour (agenda de l'accueil) */
+function diaDefi(d){ const e = (typeof defisDuJour === 'function' && defisDuJour(d)) || (ui.cal && calPlan(ui.cal).find(x => x.d === d)); if (!e) return;
+  diaOpen('defi-' + d, {t: e.x ? e.x.t : e.s.t, tag: 'Défi du jour · ' + (d === todayISO() ? 'aujourd’hui' : dayLabel(d).replace(/ \d{4}$/, '')), consigne: e.x ? e.x.dose : e.s.txt, sec: e.x ? 300 : 0, img: e.x ? (D5IMG[e.x.id] || 'accueil') : 'accueil', sante: e.x && e.s ? e.s : null}); }
+function diaClose(){ clearInterval(diaT); ui.dia = null; const el = $('#dia'); if (el) el.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+function diaEx(it, z){
+  if (it.ex === 'cascade'){ const ph = CASCADE[z.k % CASCADE.length].split(' ');
+    return {img: it.img, html: `<div class="dia-ex dia-cascade">${ph.map((w, i) => `<span><small>${i + 1}</small>${esc(w)}</span>`).join('')}</div>`, next: 'Phrase suivante'}; }
+  if (it.ex === 'statue'){ const s = STATUES[z.k % STATUES.length];
+    return {img: s[3], html: `<div class="dia-ex dia-statue"><b lang="en">${esc(s[0])}</b><span>${esc(s[1])} · ${esc(s[2])}</span></div>`, next: 'Mot suivant'}; }
+  if (it.ex === 'hiphop'){ const f = HIPHOP[z.k % HIPHOP.length];
+    return {img: f[2], html: `<div class="dia-ex dia-statue"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`, next: 'Figure suivante'}; }
+  if (it.ex === 'buzz'){ const n = z.buzz;
+    return {img: it.img, html: `<div class="dia-ex dia-buzz"><span>Chiffre buzz</span><b>${n}</b><small>${[1, 2, 3, 4].map(k => k * n).join(' · ')} … → BUZZ !</small></div>`, next: 'Changer de chiffre'}; }
+  return null;
+}
+function diaDraw(){
+  const z = ui.dia; if (!z) return; const it = diaItem(), L = z.virt ? [] : diaList(), i = L.findIndex(x => x.id === z.id), sec = it.sec || 0, ex = diaEx(it, z);
+  let el = $('#dia'); if (!el){ el = document.createElement('div'); el.id = 'dia'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Diaporama'); document.body.appendChild(el); }
+  const showSwap = it.swap && z.left <= sec - it.swap && z.left > sec - it.swap - 6, img = (ex && ex.img) || it.img || 'accueil';
+  el.className = ex ? 'has-ex' : ''; el.innerHTML = `<div class="dia-top"><span class="dia-tag">${esc(it.tag || (it.type === 'jsed' ? 'Jeu de 2 minutes · ' : (LIB_TYPES[it.type] || '') + ' · ') + (it.n || ''))}</span><span class="dia-nav">${z.virt ? '' : `<button data-act="dia-prev" ${i <= 0 ? 'disabled' : ''} aria-label="Jeu précédent">‹</button><b>${i + 1} / ${L.length}</b><button data-act="dia-next" ${i >= L.length - 1 ? 'disabled' : ''} aria-label="Jeu suivant">›</button>`}<button data-act="dia-fs" aria-label="Plein écran">⛶</button><button data-act="dia-close" aria-label="Fermer">✕</button></span></div>
+  <div class="dia-body"><img class="dia-lee" src="${LEE(img)}" alt="Leehan : ${esc((ex && ex.img) || 'posture')}">
+  <div class="dia-main"><h1 class="dia-t">${esc(it.t)}</h1><p class="dia-c">${esc(it.consigne)}</p>
+  ${ex ? ex.html + `<button class="btn ghost dia-exb" data-act="dia-ex">${ex.next} ›</button>` : ''}
+  ${it.sante ? `<div class="dia-sante"><small>Défi santé du jour</small><b>${esc(it.sante.t)}</b><span>${esc(it.sante.txt)}</span></div>` : ''}
+  ${sec ? `<div class="dia-clock ${z.left === 0 ? 'end' : z.left <= 10 ? 'warn' : ''}"><span id="dia-time">${z.left === 0 ? 'Terminé !' : mmss(z.left)}</span><i style="width:${(1 - z.left / sec) * 100}%"></i></div>
+  <p class="dia-swap ${showSwap ? 'on' : ''}" aria-live="assertive">${showSwap ? esc(it.swapTxt || 'On échange !') : ''}</p>
+  <div class="dia-btns"><button class="btn gold" data-act="dia-go">${z.run ? 'Pause' : z.left === 0 ? 'Rejouer' : z.left < sec ? 'Reprendre' : 'Démarrer'}</button><button class="btn ghost" data-act="dia-reset">Remettre à ${mmss(sec)}</button><button class="btn ghost" data-act="dia-plus">+30 s</button></div>` : ''}</div></div>
+  <p class="dia-help">Espace : démarrer / pause${ex ? ' · Entrée : exemple suivant' : ''}${z.virt ? '' : ' · ← → : jeu précédent / suivant'} · Échap : fermer</p>`;
+}
+function diaTick(){
+  const z = ui.dia; if (!z || !z.run) return; const it = diaItem(), sec = it.sec || 120;
+  z.left = Math.max(0, z.left - 1);
+  if (it.swap && z.left === sec - it.swap) diaBip(660, 250);
+  if (it.ex === 'hiphop' && z.left > 0 && (sec - z.left) % 15 === 0){ z.k++; diaBip(740, 300); }
+  if (z.left > 0 && z.left <= 3) diaBip(880, 120);
+  if (z.left === 0){ z.run = false; clearInterval(diaT); diaBip(520, 700); }
+  diaDraw();
+}
+function diaGo(){ const z = ui.dia, it = diaItem(); if (!z || !it.sec) return; if (z.left === 0) z.left = it.sec; z.run = !z.run; clearInterval(diaT); if (z.run) diaT = setInterval(diaTick, 1000); diaDraw(); }
+function diaNextEx(){ const z = ui.dia, it = diaItem(); if (!z || !it.ex) return; if (it.ex === 'buzz'){ const c = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter(n => n !== z.buzz); z.buzz = c[Math.floor(Math.random() * c.length)]; } else z.k++; diaDraw(); }
+function diaStep(k){ if (!ui.dia || ui.dia.virt) return; const L = diaList(), i = L.findIndex(x => x.id === ui.dia.id) + k; if (L[i]) diaOpen(L[i].id); }
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return;
+  switch (t.dataset.act){
+    case 'dia-open': diaOpen(t.dataset.id); break;
+    case 'dia-day': diaDefi(t.dataset.d); break;
+    case 'dia-close': diaClose(); break;
+    case 'dia-go': diaGo(); break;
+    case 'dia-ex': diaNextEx(); break;
+    case 'dia-reset': if (ui.dia){ ui.dia.run = false; clearInterval(diaT); ui.dia.left = diaItem().sec || 120; diaDraw(); } break;
+    case 'dia-plus': if (ui.dia){ ui.dia.left += 30; diaDraw(); } break;
+    case 'dia-prev': diaStep(-1); break;
+    case 'dia-next': diaStep(1); break;
+    case 'dia-fs': { const el = $('#dia'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el && el.requestFullscreen) el.requestFullscreen().catch(() => {}); break; }
+  } });
+document.addEventListener('keydown', e => { if (!ui.dia) return;
+  if (e.key === 'Escape'){ e.preventDefault(); diaClose(); }
+  else if (e.key === ' ' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')){ e.preventDefault(); diaGo(); }
+  else if (e.key === 'Enter'){ e.preventDefault(); diaNextEx(); }
+  else if (e.key === 'ArrowRight') diaStep(1); else if (e.key === 'ArrowLeft') diaStep(-1); });
+Object.assign(KIT_VIEWS, {
+  's-jeux': () => viewLibrary('s-jeux', {types: ['jsed'], intro: 'Jeux de 2 minutes à faire en classe pour se lever et bouger. Chaque jeu se lance en <b>diaporama</b> : nom du jeu, consigne et chronomètre, à projeter au tableau.'}),
+  's-videos': () => `<p class="muted lbintro">Bibliothèque de vidéos routine : pauses actives à projeter en classe, filtrées par durée.</p>${apqVideosView()}`
+});
+
+/* =====================================================================
+   Modèle de fiche v2 (« Tir en cascade ») : situation de base,
+   2 variantes schématisées, cartes Consigne / Rotation / Variables /
+   Défi / Sécurité, logo CC2S. Fichiers PDF et Impress rangés par
+   rubrique dans fiches/ ; index en base (table fiches_index).
+   ===================================================================== */
+const F2_TYPES = ['routine', 'jsed', 'recre', 'apq', 'sport', 'coop', 'ijeu', 'ilecon'];
+const F2_RUB = {routine: ['sedentarite/routines', 'Sédentarité', 'Routines & pauses actives'], jsed: ['sedentarite/jeux', 'Sédentarité', 'Jeux contre la sédentarité'],
+  recre: ['apq-sports/recres', 'APQ & sports', 'Récrés actives'], apq: ['apq-sports/apq', 'APQ & sports', 'Séances APQ'], sport: ['apq-sports/sport', 'APQ & sports', 'Séances sport'],
+  coop: ['defis/cooperation', 'Défis & challenges', 'Défis coopération'], ijeu: ['interdisciplinaires/jeux', 'Interdisciplinaires', 'Jeux interdisciplinaires & AP'], ilecon: ['interdisciplinaires/lecons', 'Interdisciplinaires', 'Leçons interdisciplinaires']};
+const LOGO = 'img/cc2s-logo.png';
+/* ---- index (base interface, modifiable par le développeur) ---- */
+let FIDX = (() => { try { return JSON.parse(localStorage.getItem('kit-index-cache') || '{}') || {}; } catch(e){ return {}; } })();
+function setIndexLocal(m){ FIDX = m || {}; try { localStorage.setItem('kit-index-cache', JSON.stringify(FIDX)); } catch(e){} }
+const f2path = (it, ext) => { const x = FIDX[it.id]; return (x && x[ext]) || ('fiches/' + (F2_RUB[it.type] || ['autres'])[0] + '/' + it.id + '.' + ext); };
+function kwAuto(it){ const s = new Set([LIB_TYPES[it.type], ...(it.cyc || []).map(c => CYC_S[c]), ...(it.mats || []).map(m => MAT_TAGS[m]), ...(it.lieux || []).map(l => LIEUX[l]), ...(it.vjeu || []).map(v => v[0])]);
+  if (it.n) s.add(it.n); return [...s].filter(Boolean).map(x => String(x).toLowerCase()); }
+const idxOf = it => { const x = FIDX[it.id] || {}; return {titre: x.titre || it.t, resume: x.resume || it.resume || '', rubrique: x.rubrique || (F2_RUB[it.type] || [, ''])[1], sous: x.sous_rubrique || (F2_RUB[it.type] || [, , ''])[2], kw: (x.mots_cles && x.mots_cles.length) ? x.mots_cles : kwAuto(it)}; };
+/* ---- normalisation d'une fiche au modèle v2 ---- */
+function rotAuto(it){ const n = (it.n || '').toLowerCase();
+  if (n.includes('binôme')) return 'Les rôles s’échangent à la moitié du temps, au signal.';
+  if (n.includes('classe entière')) return 'Tout le monde joue en même temps ; le meneur change à chaque manche.';
+  if (/équipe|groupe/.test(n)) return 'À chaque manche, les rôles tournent dans le groupe : chacun passe à tous les postes.';
+  return 'Chacun passe à son tour, dans l’ordre des places.'; }
+function badge(svg, txt){ return svg.replace(/<\/svg>$/, `<g transform="translate(410 14)"><rect width="136" height="26" rx="13" fill="#FF6B35"/><text x="68" y="18" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${esc(txt)}</text></g></svg>`); }
+function f2(it){
+  const V = it.vjeu || [], base = it.schema ? it.schema() : '';
+  const autoV = k => { const v = V[k] || V[0]; if (!v) return {t: 'Variante', txt: (it.vreg || [])[k] || '', sch: base}; const o = v[1][1] || v[1][0];
+    return {t: v[0] + ' : ' + o, txt: (it.vreg || [])[k] || ('On change : ' + v[0].toLowerCase() + ' → ' + o + '.'), sch: badge(base, 'Variante ' + (k + 1))}; };
+  const v1 = it.v1 ? {t: it.v1.t, txt: it.v1.txt, sch: it.v1.sch ? it.v1.sch() : badge(base, 'Variante 1')} : autoV(0);
+  const v2 = it.v2 ? {t: it.v2.t, txt: it.v2.txt, sch: it.v2.sch ? it.v2.sch() : badge(base, 'Variante 2')} : autoV(1);
+  const I = idxOf(it);
+  return {id: it.id, t: I.titre, sous: it.sous || I.resume, rub: I.rubrique + ' · ' + I.sous, base, baseTxt: it.cible || (it.dispo || [])[0] || '', consigne: it.consigne, rot: it.rot || rotAuto(it),
+    vars: it.vars || V.slice(0, 4).map(([k, o]) => k + ' : ' + o.slice(0, 3).join(', ')), reg: (it.vreg || [])[0] || '', v1, v2, defi: it.defi || '', secu: it.secu || 'Espace dégagé, consignes de sécurité rappelées avant de commencer.',
+    tags: [(it.cyc || []).map(c => CYC_S[c]).join(' · '), it.n, it.dur || (it.min ? it.min + ' min' : ''), (it.lieux || []).map(l => LIEUX[l]).join(', '), (it.mats || []).map(m => MAT_TAGS[m]).join(', ')].filter(Boolean), kw: I.kw};
+}
+const F2IC = {consigne: '<path d="M3 12h4l3-6 4 12 3-6h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>', rot: '<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  vars: '<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="9" cy="6" r="2.2" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="12" r="2.2" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r="2.2" fill="#fff" stroke="currentColor" stroke-width="2"/>',
+  defi: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>', secu: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'};
+const f2card = (k, cls, title, body) => `<section class="f2card ${cls}"><h3><span class="f2ic"><svg viewBox="0 0 24 24" aria-hidden="true">${F2IC[k]}</svg></span><b>${title}</b></h3>${body}</section>`;
+function fiche2HTML(it){
+  const f = f2(it), panel = (n, cls, title, sch, cap) => `<section class="f2panel ${cls}"><h3><span class="f2num">${n}.</span>${esc(title)}</h3><figure>${sch}</figure>${cap ? `<p class="f2cap">${esc(cap)}</p>` : ''}</section>`;
+  return `<article class="fiche2" id="f2-${f.id}"><header class="f2head"><div class="f2tit"><small>${esc(f.rub)}</small><h2>${esc(f.t)}</h2><p>${esc(f.sous)}</p><i></i></div><img class="f2logo" src="${LOGO}" width="150" alt="CC2S · Coach consultant · Santé &amp; sport pour tous"></header>
+  <p class="f2tags">${f.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>
+  <div class="f2grid">${panel(1, 'p1', 'Situation de base', f.base, f.baseTxt)}
+  <div class="f2cards">${f2card('consigne', 'c-cons', 'Consigne', `<p class="f2big">${esc(f.consigne)}</p>`)}${f2card('rot', 'c-rot', 'Rotation', `<p>${esc(f.rot)}</p>`)}${f2card('vars', 'c-vars', 'Variables', `<ul>${f.vars.map(v => `<li>${esc(v)}</li>`).join('')}</ul>${f.reg ? `<p class="f2reg">${esc(f.reg)}</p>` : ''}`)}</div>
+  ${panel(2, 'p2', 'Variante 1 — ' + f.v1.t, f.v1.sch, f.v1.txt)}${panel(3, 'p3', 'Variante 2 — ' + f.v2.t, f.v2.sch, f.v2.txt)}
+  <div class="f2ds">${f2card('defi', 'c-defi', 'Défi', `<p>${esc(f.defi)}</p>`)}${f2card('secu', 'c-secu', 'Sécurité', `<p>${esc(f.secu)}</p>`)}</div></div>
+  <footer class="f2foot"><span>${esc(footer())}</span><span>CC2S · Coach consultant · Santé &amp; sport pour tous</span></footer></article>`;
+}
+/* impression en A4 paysage : on neutralise le @page portrait le temps de l'impression */
+let _pgSaved = null;
+function pageLandscape(on){
+  if (on && !_pgSaved){ _pgSaved = []; for (const sh of document.styleSheets){ let R; try { R = sh.cssRules; } catch(e){ continue; } for (let i = R.length - 1; i >= 0; i--){ if (R[i].type === 6){ _pgSaved.push([sh, R[i].cssText]); sh.deleteRule(i); } else if (R[i].cssRules){ const M = R[i].cssRules; for (let j = M.length - 1; j >= 0; j--) if (M[j].type === 6){ _pgSaved.push([R[i], M[j].cssText]); R[i].deleteRule(j); } } } }
+    document.head.insertAdjacentHTML('beforeend', '<style id="pg-l">@page{size:A4 landscape;margin:7mm}</style>'); }
+  if (!on && _pgSaved){ const st = document.getElementById('pg-l'); if (st) st.remove(); _pgSaved.forEach(([sh, txt]) => { try { sh.insertRule(txt, sh.cssRules.length); } catch(e){} }); _pgSaved = null; }
+}
+/* ficheBody : nouveau modèle pour les bibliothèques concernées */
+ficheBody = (g => it => F2_TYPES.includes(it.type) ? fiche2HTML(it) : g(it))(ficheBody);
+/* recherche : mots-clés de l'index */
+function f2Match(it, q){ if (!q) return true; const I = idxOf(it), hay = norm([I.titre, I.resume, I.rubrique, I.sous, ...I.kw, ...(it.vjeu || []).flat(2), it.v1 ? it.v1.t + ' ' + it.v1.txt : '', it.v2 ? it.v2.t + ' ' + it.v2.txt : '', it.rot || ''].join(' ')); return q.split(/\s+/).every(w => hay.includes(w)); }
+/* hooks utilisés par la génération des fichiers (build) */
+window.__kitFiche2 = {ids: () => LIB.filter(it => F2_TYPES.includes(it.type)).map(it => ({id: it.id, type: it.type, dir: F2_RUB[it.type][0]})), data: id => f2(libItem(id)),
+  print: id => { let z = document.getElementById('f2zone'); if (!z){ z = document.createElement('div'); z.id = 'f2zone'; document.body.appendChild(z); } z.innerHTML = fiche2HTML(libItem(id)); const el = z.firstElementChild; el.classList.add('printme'); document.body.classList.add('printing'); pageLandscape(true); return true; },
+  index: () => LIB.filter(it => F2_TYPES.includes(it.type)).map(it => { const I = idxOf(it); return {id: it.id, titre: it.t, type: it.type, rubrique: F2_RUB[it.type][1], sous_rubrique: F2_RUB[it.type][2], niveaux: it.cyc || [], effectif: it.n || '', duree: it.dur || (it.min ? it.min + ' min' : ''), lieux: (it.lieux || []).map(l => LIEUX[l]), materiel: (it.mats || []).map(m => MAT_TAGS[m]), mots_cles: kwAuto(it), resume: it.resume || '', pdf: 'fiches/' + F2_RUB[it.type][0] + '/' + it.id + '.pdf', odp: 'fiches/' + F2_RUB[it.type][0] + '/' + it.id + '.odp'}; })};
 
 /* =====================================================================
    Défis & challenges : calendrier individuel, coopération,
@@ -7514,30 +7844,42 @@ const DEF5 = {
   cardio: {nom: 'Cardio', col: '#1E4FD8', l: [['sauts', 'Sauts écarts', '5 × 20'], ['genoux', 'Montées de genoux', '5 × 30 s'], ['corde', 'Corde à sauter', '5 × 30 s']]},
   soupl: {nom: 'Souplesse', col: '#8E5BD0', l: [['pieds', 'Toucher ses pieds', '5 × 15 s'], ['chat', 'Le chat et la vache', '10 fois'], ['papillon', 'Le papillon', '5 × 20 s']]}
 };
+/* Défis santé du jour */
+const DEFSAN = [['eau', 'Boire de l’eau', 'Remplace les boissons sucrées par de l’eau toute la journée.'], ['fruit', 'Un fruit à la récré', 'Apporte un fruit ou un légume pour ta collation.'],
+  ['ecran', 'Zéro écran le matin', 'Pas d’écran avant l’école ce matin.'], ['dodo', 'Au lit à l’heure', 'Couche-toi avant 21 h, sans écran dans la chambre.'],
+  ['escalier', 'Toujours à pied', 'Prends les escaliers et marche dès que tu peux.'], ['dents', 'Dents brossées', 'Brosse-toi les dents matin et soir, 2 minutes.'],
+  ['gentil', 'Un mot gentil', 'Dis un mot gentil à 3 personnes aujourd’hui.'], ['dehors', '30 minutes dehors', 'Joue ou marche dehors au moins 30 minutes.'], ['petitdej', 'Petit-déjeuner', 'Prends un petit-déjeuner avant de venir à l’école.']];
+const DSAN = id => { const x = DEFSAN.find(y => y[0] === id); return x ? {id: x[0], t: x[1], txt: x[2]} : null; };
 const D5 = id => { for (const [c, C] of Object.entries(DEF5)){ const x = C.l.find(y => y[0] === id); if (x) return {c, col: C.col, id: x[0], t: x[1], dose: x[2]}; } return null; };
 const JSEM7 = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 ui.cal = null;
-function calCfg(){ if (!ui.cal){ const s0 = (state.prog && state.prog.cal) || {}; ui.cal = Object.assign({debut: todayISO(), fin: addDays(todayISO(), 13), jours: [1, 1, 1, 1, 1, 0, 0], defis: ['gainage', 'flamant', 'squats', 'arbre', 'sauts'], tid: '', msg: ''}, s0); } return ui.cal; }
+function calCfg(){ if (!ui.cal){ const s0 = (state.prog && state.prog.cal) || {}; ui.cal = Object.assign({debut: todayISO(), fin: addDays(todayISO(), 13), jours: [1, 1, 1, 1, 1, 0, 0], defis: ['gainage', 'flamant', 'squats', 'arbre', 'sauts'], sante: ['eau', 'ecran', 'fruit', 'dodo', 'escalier'], tid: '', msg: ''}, s0); } return ui.cal; }
 function calDays(z){ const out = []; let d = z.debut; for (let i = 0; i < 120 && d <= z.fin; i++, d = addDays(d, 1)){ const wd = (parseISO(d).getDay() + 6) % 7; if (z.jours[wd]) out.push(d); } return out; }
-function calPlan(z){ const ds = calDays(z); return ds.map((d, i) => ({d, x: D5(z.defis[i % Math.max(1, z.defis.length)])})).filter(e => e.x); }
+function calPlan(z){ const ds = calDays(z), S = z.sante || []; return ds.map((d, i) => ({d, x: D5(z.defis[i % Math.max(1, z.defis.length)]), s: S.length ? DSAN(S[i % S.length]) : null})).filter(e => e.x || e.s); }
+/* Défis du jour (calendrier enregistré) pour l'accueil */
+function defisDuJour(d){ const c = state.prog && state.prog.cal; if (!c || !c.debut) return null; const z = Object.assign({sante: []}, c); return calPlan(z).find(e => e.d === d) || null; }
 function viewCal(){
   const z = calCfg(), plan = calPlan(z);
-  return `<p class="muted lbintro">Un défi de 5 minutes par jour pendant une période : renforcement, équilibre, cardio, souplesse. Chaque élève reçoit son calendrier à cocher.</p>
-  <section class="panel"><h2>1. Période</h2><div class="fgrid"><label class="fl2">Du<input class="in" type="date" data-calk="debut" value="${z.debut}"></label><label class="fl2">Au<input class="in" type="date" data-calk="fin" value="${z.fin}"></label>
-  <label class="fl2">Pour<select class="in" data-calk="tid"><option value="">Tous les élèves</option>${state.teams.map(t => `<option value="${t.id}" ${z.tid === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label></div>
+  return `<p class="muted lbintro">Un défi sport de 5 minutes et un défi santé par jour pendant une période. Une fois enregistré, le calendrier s’affiche dans l’agenda de l’accueil, avec un diaporama pour chaque défi du jour.</p>
+  <section class="panel"><h2>1. Période</h2><div class="fgrid"><label class="fl2">Du<input class="in" type="date" data-calk="debut" value="${z.debut}"></label><label class="fl2">Au<input class="in" type="date" data-calk="fin" value="${z.fin}"></label></div>
   <div class="row" style="margin-top:8px">${JSEM7.map((j, i) => `<label class="chk2"><input type="checkbox" data-calj="${i}" ${z.jours[i] ? 'checked' : ''}> ${j}</label>`).join('')}</div></section>
   <section class="panel"><h2>2. Choix des défis 5 minutes</h2>${Object.entries(DEF5).map(([c, C]) => `<div class="d5cat"><b style="color:${C.col}">${C.nom}</b><div class="d5row">${C.l.map(([id, t, dose]) => `<button class="d5 ${z.defis.includes(id) ? 'on' : ''}" data-act="cal-def" data-id="${id}" style="--c:${C.col}" aria-pressed="${z.defis.includes(id)}">${esc(t)}<small>${esc(dose)}</small></button>`).join('')}</div></div>`).join('')}
   <p class="muted" style="font-size:12.5px">Les défis choisis s’enchaînent dans l’ordre de sélection, un par jour.</p></section>
-  <section class="panel"><h2>3. Calendrier <small class="muted">${plan.length} jour${plan.length > 1 ? 's' : ''}</small></h2><div class="calgrid">${plan.map(e => `<div class="calday" style="--c:${e.x.col}"><small>${esc(dayLabel(e.d).replace(/ \d{4}$/, ''))}</small><b>${esc(e.x.t)}</b><span>${esc(e.x.dose)}</span></div>`).join('') || '<p class="muted">Aucun jour : vérifiez la période et les jours cochés.</p>'}</div>
-  <div class="row" style="margin-top:12px"><button class="btn gold" data-act="cal-pdf" ${plan.length ? '' : 'disabled'}>Calendriers individuels (PDF, 1 page par élève)</button>${canWrite ? '<button class="btn ghost" data-act="cal-save">Enregistrer ce calendrier</button>' : ''}</div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>`;
+  <section class="panel"><h2>3. Défis santé du jour</h2><div class="d5row">${DEFSAN.map(([id, t, txt]) => `<button class="d5 ${(z.sante || []).includes(id) ? 'on' : ''}" data-act="cal-san" data-id="${id}" style="--c:#E5486B" aria-pressed="${(z.sante || []).includes(id)}">${esc(t)}<small>${esc(txt)}</small></button>`).join('')}</div>
+  <p class="muted" style="font-size:12.5px">Facultatif : un défi santé s’ajoute chaque jour au défi sport. Les deux s’affichent dans l’agenda de l’accueil une fois le calendrier enregistré.</p></section>
+  <section class="panel"><h2>4. Calendrier <small class="muted">${plan.length} jour${plan.length > 1 ? 's' : ''}</small></h2><div class="calgrid">${plan.map(e => `<div class="calday" style="--c:${e.x ? e.x.col : "#E5486B"}"><small>${esc(dayLabel(e.d).replace(/ \d{4}$/, ''))}</small>${e.x ? `<b>${esc(e.x.t)}</b><span>${esc(e.x.dose)}</span>` : ''}${e.s ? `<span class="calsan">♥ ${esc(e.s.t)}</span>` : ''}</div>`).join('') || '<p class="muted">Aucun jour : vérifiez la période et les jours cochés.</p>'}</div>
+  <div class="row" style="margin-top:12px">${canWrite ? '<button class="btn gold" data-act="cal-save">Enregistrer ce calendrier</button>' : ''}${plan.length ? `<button class="btn ghost" data-act="dia-day" data-d="${plan[0].d}">▶ Voir le diaporama du premier jour</button>` : ''}</div>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}</section>`;
 }
 function calPdf(z){
   const plan = calPlan(z), ps = state.players.filter(p => !z.tid || inTeam(p, z.tid)).sort((a, b) => byName(a.name, b.name)), who = ps.length ? ps : [{name: '____________________'}], pages = [];
-  for (const p of who){
-    const o = [PD.txt(50, 60, 9, false, design().nom || KIT.nom, '0.4 0.4 0.4'), PD.txt(50, 86, 18, true, 'Mon calendrier de défis 5 minutes'), PD.txt(50, 108, 12, false, p.name + '   ·   du ' + z.debut.split('-').reverse().join('/') + ' au ' + z.fin.split('-').reverse().join('/'))];
-    const cols = 3, cw = (PW - 100) / cols, ch = 64; plan.slice(0, 33).forEach((e, i) => { const x = 50 + (i % cols) * cw, y = 130 + Math.floor(i / cols) * (ch + 8);
-      o.push(`${hexRgb(e.x.col)} RG 1.2 w`, PD.rect(x, y, cw - 8, ch, false), PD.txt(x + 8, y + 16, 9, false, dayLabel(e.d).replace(/ \d{4}$/, ''), '0.35 0.35 0.35'), PD.txt(x + 8, y + 34, 11, true, e.x.t), PD.txt(x + 8, y + 50, 9.5, false, e.x.dose, '0.3 0.3 0.3'), '0.3 0.3 0.3 RG 1 w', PD.rect(x + cw - 32, y + 22, 16, 16, false)); });
-    o.push(PD.txt(50, PH - 40, 9.5, false, 'Coche la case quand tu as relevé le défi du jour.', '0.3 0.3 0.3'), PD.txt(50, PH - 24, 7.5, false, footer(), '0.5 0.5 0.5'));
+  const cols = 3, cw = (PW - 100) / cols, ch = z.sante && z.sante.length ? 78 : 64, per = cols * Math.floor((PH - 60 - 130) / (ch + 8));
+  for (const p of who) for (let s0 = 0; s0 < Math.max(1, plan.length); s0 += per){
+    const o = [PD.txt(50, 60, 9, false, design().nom || KIT.nom, '0.4 0.4 0.4'), PD.txt(50, 86, 18, true, 'Mon calendrier de défis'), PD.txt(50, 108, 12, false, p.name + '   ·   du ' + z.debut.split('-').reverse().join('/') + ' au ' + z.fin.split('-').reverse().join('/'))];
+    plan.slice(s0, s0 + per).forEach((e, i) => { const x = 50 + (i % cols) * cw, y = 130 + Math.floor(i / cols) * (ch + 8), col = e.x ? e.x.col : '#E5486B';
+      o.push(`${hexRgb(col)} RG 1.2 w`, PD.rect(x, y, cw - 8, ch, false), PD.txt(x + 8, y + 16, 9, false, dayLabel(e.d).replace(/ \d{4}$/, ''), '0.35 0.35 0.35'));
+      if (e.x) o.push(PD.txt(x + 8, y + 34, 11, true, e.x.t), PD.txt(x + 8, y + 50, 9.5, false, e.x.dose, '0.3 0.3 0.3'), '0.3 0.3 0.3 RG 1 w', PD.rect(x + cw - 32, y + 22, 16, 16, false));
+      if (e.s){ const ys = e.x ? y + 66 : y + 34; o.push(PD.txt(x + 8, ys, 9.5, true, 'Santé : ' + e.s.t, '0.75 0.2 0.35'), '0.3 0.3 0.3 RG 1 w', PD.rect(x + cw - 32, ys - 11, 14, 14, false)); } });
+    o.push(PD.txt(50, PH - 40, 9.5, false, 'Coche la case quand tu as relevé le défi du jour' + (z.sante && z.sante.length ? ' (sport et santé).' : '.'), '0.3 0.3 0.3'), PD.txt(50, PH - 24, 7.5, false, footer(), '0.5 0.5 0.5'));
     pages.push(o);
   }
   return makePdf(pages);
@@ -7645,12 +7987,13 @@ function viewDefisRes(type){
   <section class="hbox"><h2>Meilleurs élèves</h2><ol class="hrank">${(R.eleves || []).slice(0, 10).map((e, i) => `<li><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(e.eleve)} <small class="muted">${esc(e.ecole)} · ${esc(e.equipe || '')}</small></span><b>${fi(e.valeur)}</b></li>`).join('') || '<li class="muted">—</li>'}</ol></section></div>
   ${type === 'inter' ? `<section class="panel"><h2>Badges</h2><div class="badges">${Object.entries(BADGES).map(([k, [ic, l]]) => { const who = Object.entries(bd).filter(([, v]) => v.includes(k)).map(([e]) => e); return `<div class="badge ${who.includes(mine) ? 'mine' : ''}"><span class="bic">${ic}</span><b>${esc(l)}</b><small>${esc(who.join(', ') || '—')}</small></div>`; }).join('')}</div></section>` : ''}`}`;
 }
-function cc2sHome(){
-  const ks = Object.keys(myDefis()).filter(k => (DB_DEFIS.find(b => b.key === k.split(':')[0]) || {}).type === 'cc2s'); if (!ks.length) return null;
+function cc2sHome(){ return defiHome('cc2s'); }
+function defiHome(type){
+  const ks = Object.keys(myDefis()).filter(k => (DB_DEFIS.find(b => b.key === k.split(':')[0]) || {}).type === type); if (!ks.length) return null;
   const k = ks[0], R = ui.df.res[k]; if (R === undefined){ const [key, id] = k.split(':'); loadRes(key, id); }
   if (!R || R === 'load') return '<p class="muted">Chargement…</p>';
   const E = (R.ecoles || []).slice().sort((a, b) => b.total - a.total), mine = design().nom || CFG.clientNom || '', pos = E.findIndex(e => e.nom === mine), max = Math.max(1, ...E.map(e => e.total));
-  return `<p><b>${esc(R.defi ? R.defi.nom : '')}</b>${pos >= 0 ? ` · votre école est <b>${pos + 1}<sup>e</sup></b> sur ${E.length}` : ''}</p><ol class="hrank">${E.slice(0, 5).map((e, i) => `<li class="${e.nom === mine ? 'me' : ''}"><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(e.nom)}</span><span class="hbar"><i style="width:${(e.total / max * 100).toFixed(1)}%"></i></span><b>${fi(e.total)}</b></li>`).join('')}</ol><button class="btn ghost sm" data-act="tab" data-tab="d-cc2s-r">Tous les résultats</button>`;
+  return `<p><b>${esc(R.defi ? R.defi.nom : '')}</b>${pos >= 0 ? ` · votre école est <b>${pos + 1}<sup>e</sup></b> sur ${E.length}` : ''}</p><ol class="hrank">${E.slice(0, 5).map((e, i) => `<li class="${e.nom === mine ? 'me' : ''}"><span class="hpos p${i + 1}">${i + 1}</span><span class="hname">${esc(e.nom)}</span><span class="hbar"><i style="width:${(e.total / max * 100).toFixed(1)}%"></i></span><b>${fi(e.total)}</b></li>`).join('')}</ol><button class="btn ghost sm" data-act="tab" data-tab="${type === 'cc2s' ? 'd-cc2s-r' : 'd-inter-r'}">Tous les résultats</button>`;
 }
 function viewDPas(){
   return `<p class="muted lbintro">Le challenge de pas de l’école (le même que dans la famille Sédentarité).</p><div class="hgrid"><section class="hbox">${chFrameSchool()}</section><section class="hbox"><h2>Rubriques</h2><div class="famgrid">${[['u-teams', 'Choix des équipes'], ['p-challenges', 'Paramétrage des challenges'], ['pas', 'Saisie des pas'], ['classement', 'Résultats'], ['podium', 'Animations et vidéo MP4']].map(([k, l]) => `<button class="famtile sm" data-act="tab" data-tab="${k}" style="--c:${SEC_COL.sed}"><strong>${l}</strong></button>`).join('')}</div></section></div>`;
@@ -7671,9 +8014,10 @@ document.addEventListener('change', e => { const t = e.target; if (!t || !t.data
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset;
   switch (d.act){
+    case 'cal-san': { const z = calCfg(); z.sante = z.sante || []; z.sante = z.sante.includes(d.id) ? z.sante.filter(x => x !== d.id) : [...z.sante, d.id]; render(); break; }
     case 'cal-def': { const z = calCfg(); z.defis = z.defis.includes(d.id) ? z.defis.filter(x => x !== d.id) : [...z.defis, d.id]; render(); break; }
     case 'cal-pdf': await downloadBlob('calendriers-defis.pdf', calPdf(calCfg())); break;
-    case 'cal-save': { if (!canWrite) break; const z = calCfg(); state.prog = state.prog || {}; state.prog.cal = {debut: z.debut, fin: z.fin, jours: z.jours.slice(), defis: z.defis.slice(), tid: z.tid}; touch(); z.msg = 'Calendrier enregistré.'; render(); break; }
+    case 'cal-save': { if (!canWrite) break; const z = calCfg(); state.prog = state.prog || {}; state.prog.cal = {debut: z.debut, fin: z.fin, jours: z.jours.slice(), defis: z.defis.slice(), sante: (z.sante || []).slice(), tid: z.tid}; touch(); z.msg = 'Calendrier enregistré.'; render(); break; }
     case 'cp-pdf': { const it = libItem(d.id); await downloadBlob('defi-' + fileSlug(it.t) + '.pdf', coopPdf(it)); break; }
     case 'df-join': { const k = d.k, [key, id] = k.split(':'), code = (ui.df.code[k] || '').trim(); if (!code){ ui.df.msg = 'Saisissez le code d’inscription.'; render(); break; }
       const r = await defiClient(key).rpc('defi_register', {p_defi: id, p_code: code, p_client: CFG.client || 'demo', p_nom: design().nom || CFG.clientNom || 'École'});
@@ -7704,6 +8048,7 @@ ui.iv = {ok: false, u: '', p: '', err: '', msg: '', checked: false};
 async function loadValid(){
   const c = iClient(); if (!c) return;
   try { const r = await c.from('fiches_statut').select('id,valide'); if (!r.error && r.data){ const m = {}; r.data.forEach(x => m[x.id] = {v: !!x.valide}); setValidLocal(m); render(); } } catch(e){}
+  try { const r = await c.from('fiches_index').select('*'); if (!r.error && r.data){ const m = {}; r.data.forEach(x => m[x.id] = x); setIndexLocal(m); render(); } } catch(e){}
   try { const s = await c.auth.getSession(); ui.iv.ok = !!(s.data && s.data.session); } catch(e){}
 }
 async function toggleValid(id){
@@ -7739,7 +8084,7 @@ function viewDeploy(){
   <section class="panel"><h2>Bases de l’environnement « ${esc(KIT_ENV)} »</h2><table class="tbl"><tr><th>Base</th><th>Adresse</th></tr><tr><td>École (${esc(CFG.clientNom || CFG.client || '')})</td><td>${esc(isLocal ? 'mode local' : (CFG.supabaseUrl || '—'))}</td></tr><tr><td>Interface</td><td>${esc(DB_I ? DB_I.url : 'non déclarée')}</td></tr>${(CFG.defis || []).map(b => `<tr><td>Défis : ${esc(b.nom)} (${esc(b.type)})</td><td>${esc(b.url || 'non déclarée')}</td></tr>`).join('')}</table></section>`;
 }
 /* ---- Mode hors ligne ---- */
-const OFF_PAGES = ['accueil', 's-routines', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
+const OFF_PAGES = ['accueil', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
 viewKiosk = (f => () => f() + `<div class="offlink"><button class="link" data-act="off-on">Utiliser hors ligne (accès rapide et fiches enregistrées)</button></div>`)(viewKiosk);
 async function videoOffline(id, on){
   const c = await caches.open('kit-media'), urls = ['videos/' + id + '.mp4', 'videos/' + id + '.jpg'];
@@ -7752,7 +8097,46 @@ apqVideosView = (f => () => {
   if (ui.voff == null){ ui.voff = {}; Promise.all(APQ_LIB.map(v => videoCached(v.id).then(ok => ui.voff[v.id] = ok))).then(render); }
   return f() + `<section class="panel"><h2>Vidéos disponibles hors ligne</h2><p class="muted" style="margin-top:0">Enregistrez sur cet appareil les vidéos à utiliser sans connexion (2 à 5 Mo chacune).</p><div class="ivlist">${APQ_LIB.map(v => `<label class="ivrow ${ui.voff[v.id] ? 'ok' : ''}"><input type="checkbox" data-voff="${v.id}" ${ui.voff[v.id] ? 'checked' : ''} ${OFFLINE ? 'disabled' : ''}> ${esc(v.t)} <small class="muted">${DUR_LBL[v.d] || ''}</small></label>`).join('')}</div></section>`;
 })(apqVideosView);
-Object.assign(KIT_VIEWS, {'m-valid': viewValid, 'm-deploy': viewDeploy});
+/* ---- Index des fiches (base interface) : rubriques, mots-clés, fichiers ---- */
+ui.ix = {q: '', ed: null, msg: ''};
+const IX_COLS = ['titre', 'rubrique', 'sous_rubrique', 'mots_cles', 'resume', 'pdf', 'odp'];
+function ixDefault(id){ return (window.__kitFiche2.index().find(x => x.id === id)) || null; }
+function viewIndex(){
+  const c = iClient(), z = ui.ix, base = window.__kitFiche2.index(), q = norm(z.q);
+  const rows = base.map(d => Object.assign({}, d, FIDX[d.id] || {}, {_db: !!FIDX[d.id]})).filter(r => !q || norm([r.id, r.titre, r.rubrique, r.sous_rubrique, (r.mots_cles || []).join(' ')].join(' ')).includes(q));
+  const nDb = base.filter(d => FIDX[d.id]).length, ed = z.ed && rows.find(r => r.id === z.ed);
+  return `<p class="muted lbintro">L’index des fiches (rubrique, sous-rubrique, mots-clés, résumé, chemins des fichiers PDF et Impress) est enregistré dans la <b>base interface</b>. La recherche des bibliothèques utilise ces mots-clés. Le développeur peut tout modifier ici.</p>
+  ${c && !isLocal && !ui.iv.ok ? `<section class="panel"><h2>Connexion à la base interface</h2><div class="row"><input class="in" data-ivk="u" placeholder="Identifiant (cc2sdev) ou e-mail" autocomplete="username" value="${esc(ui.iv.u)}" style="max-width:240px"><input class="in" type="password" data-ivk="p" placeholder="Mot de passe" autocomplete="current-password" style="max-width:200px"><button class="btn gold" data-act="iv-login">Se connecter</button></div>${ui.iv.err ? `<p class="kerr">${esc(ui.iv.err)}</p>` : ''}</section>` : ''}
+  ${!c && !isLocal ? '<div class="f1note">Aucune base interface déclarée dans config.js : les modifications de l’index restent sur cet appareil.</div>' : ''}
+  <section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${base.length} fiches · ${nDb} dans la base</h2><div class="row"><input class="in" type="search" data-ixq placeholder="Filtrer…" value="${esc(z.q)}" style="max-width:220px"><button class="btn gold sm" data-act="ix-sync">Synchroniser depuis le kit</button></div></div>
+  ${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}
+  ${ed ? `<div class="ixedit"><h3>Modifier · ${esc(ed.id)}</h3><div class="fgrid">${IX_COLS.map(k => `<label class="fl2">${{titre: 'Titre', rubrique: 'Rubrique', sous_rubrique: 'Sous-rubrique', mots_cles: 'Mots-clés (séparés par des virgules)', resume: 'Résumé', pdf: 'Fichier PDF', odp: 'Fichier Impress'}[k]}<input class="in" data-ixf="${k}" value="${esc(k === 'mots_cles' ? (ed.mots_cles || []).join(', ') : (ed[k] || ''))}" maxlength="${k === 'resume' ? 400 : 200}"></label>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn gold" data-act="ix-save" data-id="${ed.id}">Enregistrer</button><button class="btn ghost" data-act="ix-reset" data-id="${ed.id}">Valeurs du kit</button><button class="btn ghost" data-act="ix-close">Fermer</button></div></div>` : ''}
+  <div style="overflow:auto"><table class="tbl ixtbl"><tr><th>Fiche</th><th>Rubrique</th><th>Mots-clés</th><th>Fichiers</th><th></th></tr>${rows.map(r => `<tr class="${r._db ? '' : 'ixnodb'}"><td><b>${esc(r.titre)}</b><br><small class="muted">${esc(r.id)}</small></td><td>${esc(r.rubrique)}<br><small class="muted">${esc(r.sous_rubrique)}</small></td><td><small>${esc((r.mots_cles || []).join(', '))}</small></td><td><a href="${esc(r.pdf)}" target="_blank" rel="noopener">PDF</a> · <a href="${esc(r.odp)}" download>Impress</a></td><td><button class="btn ghost sm" data-act="ix-edit" data-id="${r.id}">Modifier</button></td></tr>`).join('')}</table></div>
+  <p class="muted" style="font-size:12.5px">Lignes grisées : pas encore dans la base (« Synchroniser depuis le kit » les ajoute sans écraser vos modifications).</p></section>`;
+}
+async function ixWrite(rows){
+  const c = iClient();
+  if (c && !isLocal){ if (!ui.iv.ok){ ui.ix.msg = 'Connectez-vous à la base interface.'; return false; }
+    const r = await c.from('fiches_index').upsert(rows.map(x => Object.assign({}, x, {maj: new Date().toISOString(), par: me.email || 'cc2sdev'}))); if (r.error){ ui.ix.msg = 'Enregistrement refusé : ' + r.error.message; return false; } }
+  const m = Object.assign({}, FIDX); rows.forEach(x => m[x.id] = Object.assign({}, m[x.id] || {}, x)); setIndexLocal(m); return true;
+}
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.ixq != null){ ui.ix.q = t.value; clearTimeout(ui.ixT); ui.ixT = setTimeout(() => { render(); const n = document.querySelector('[data-ixq]'); if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); }
+  else if (t.dataset.ixf){ ui.ix.form = ui.ix.form || {}; ui.ix.form[t.dataset.ixf] = t.value; } });
+document.addEventListener('click', async e => { const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset;
+  switch (d.act){
+    case 'ix-edit': ui.ix.ed = d.id; ui.ix.form = {}; ui.ix.msg = ''; render(); break;
+    case 'ix-close': ui.ix.ed = null; render(); break;
+    case 'ix-save': { const cur = Object.assign({}, ixDefault(d.id), FIDX[d.id] || {}), F = ui.ix.form || {}, row = {id: d.id};
+      ['titre', 'type', 'rubrique', 'sous_rubrique', 'niveaux', 'effectif', 'duree', 'lieux', 'materiel', 'mots_cles', 'resume', 'pdf', 'odp'].forEach(k => row[k] = cur[k]);
+      Object.entries(F).forEach(([k, v]) => row[k] = k === 'mots_cles' ? v.split(',').map(x => x.trim().toLowerCase()).filter(Boolean).slice(0, 40) : String(v).trim());
+      if (await ixWrite([row])){ ui.ix.msg = 'Index enregistré.'; ui.ix.ed = null; } render(); break; }
+    case 'ix-reset': { if (await ixWrite([ixDefault(d.id)])){ ui.ix.msg = 'Valeurs du kit rétablies.'; ui.ix.ed = null; } render(); break; }
+    case 'ix-sync': { const miss = window.__kitFiche2.index().filter(x => !FIDX[x.id]); if (!miss.length){ ui.ix.msg = 'L’index est complet.'; render(); break; }
+      if (await ixWrite(miss)) ui.ix.msg = miss.length + ' fiche(s) ajoutée(s) à l’index.'; render(); break; }
+  } });
+Object.assign(KIT_VIEWS, {'m-valid': viewValid, 'm-deploy': viewDeploy, 'm-index': viewIndex});
 document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.ivk) ui.iv[t.dataset.ivk] = t.value; });
 document.addEventListener('change', async e => {
   const t = e.target; if (!t || !t.dataset) return;
@@ -7784,6 +8168,90 @@ Object.assign(KIT_VIEWS, {
 /* le type de la bibliothèque « séances » suit l'onglet de sous-famille */
 const SEANCE_TAB = {'a-recre': 'recre', 'a-apq': 'apq', 'a-sport': 'sport'};
 go = (f => (k, ...a) => { if (ui.lad && Array.isArray(ui.lad.items)) ui.lad.items = ui.lad.items.filter(i => !i.saved); if (SEANCE_TAB[k]) lbState('seances').f.type = SEANCE_TAB[k]; return f(k, ...a); })(go);
+
+/* =====================================================================
+   Écran de connexion : 3 accès (École · Parent · Développeur)
+   + licences des comptes école (base interface)
+   ===================================================================== */
+let kWant = 'ecole';   // accès choisi sur l'écran de connexion
+const K_CARDS = [['ecole', 'École', 'Encadrants : toutes les familles d’activités', '#1E4FD8', '<path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9M9 19v-5h6v5"/>'],
+  ['parent', 'Parent', 'Saisie des pas de mon enfant', '#14A38B', '<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c.2-2.6 1.4-4.6 3.5-4.6s3 1.6 3 4.6"/>'],
+  ['dev', 'Développeur', 'Comptes, licences et réglages CC2S', '#4A5E6E', '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>']];
+function kCards(cur){ return `<div class="kcards" role="tablist" aria-label="Type d’accès">${K_CARDS.map(([k, t, s, c, ic]) => `<button class="kcard ${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" data-act="k-acc" data-v="${k}" style="--c:${c}"><span class="kcic"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><b>${t}</b><small>${s}</small></button>`).join('')}</div>`; }
+function staffForm(kind){
+  const a = ui.auth;
+  return `<form id="auth-form" novalidate>
+    <label>${kind === 'dev' ? 'Identifiant développeur' : 'Identifiant ou adresse e-mail'}<input class="in" id="au-email" type="text" autocapitalize="none" autocomplete="username" spellcheck="false" value="${esc(a.email && a.email.endsWith('@' + (CFG.devDomain || 'kit-ecole.local')) ? a.email.split('@')[0] : (a.email || ''))}" placeholder="${kind === 'dev' ? 'cc2sDev' : ''}"></label>
+    <label>Mot de passe<input class="in" id="au-pass" type="password" autocomplete="current-password"></label>
+    <p class="kerr" role="alert">${esc(a.err || ui.k.err || '')}</p>
+    <button class="btn big gold" type="submit" ${a.busy ? 'disabled' : ''}>${a.busy ? 'Un instant…' : 'Se connecter'}</button></form>
+    ${kind === 'ecole' ? '<div class="kexit"><button class="link" data-act="k-forgot">Mot de passe oublié</button></div>' : ''}`;
+}
+viewKiosk = (f => () => {
+  const k = ui.k, acc = k.acc || kWant;
+  if (k.tab === 'code') return f().replace('<h2>Espace élève</h2>', kCards('parent') + '<h2>Code élève</h2>').replace(/<div class="seg ktabs"[\s\S]*?<\/div>/, '').replace(/<div class="kexit">[\s\S]*?<\/div>/, '<div class="kexit"><button class="link" data-act="k-tab" data-v="id">← Connexion avec un identifiant</button></div>');
+  if (acc === 'parent'){ const save = k.tab; k.tab = 'id'; const h = f(); k.tab = save;
+    return h.replace('<h2>Connexion</h2>', kCards('parent') + '<h2>Espace parent</h2>').replace(/<div class="seg ktabs"[\s\S]*?<\/div>/, '').replace('Entre l’identifiant et le mot de passe donnés par l’école.', 'Entre l’identifiant et le mot de passe donnés par l’école pour saisir les pas de ton enfant.')
+      .replace(/<div class="kexit">[\s\S]*?<\/div>/, '<div class="kexit"><button class="link" data-act="k-tab" data-v="code">Connexion avec un code élève</button></div>'); }
+  return `<section class="panel kiosk">${bibLogo}${kCards(acc)}<h2>${acc === 'dev' ? 'Espace développeur' : 'Espace école'}</h2>
+    <p class="muted" style="margin:0">${acc === 'dev' ? 'Accès réservé à CC2S : tous les comptes, licences des écoles et réglages.' : 'Directeurs, gestionnaires et enseignants : Sédentarité, APQ & sports, Prévention santé, Défis & challenges, Interdisciplinaires, Administration.'}</p>
+    ${staffForm(acc)}</section>`;
+})(viewKiosk);
+/* après connexion : contrôle du type d'accès et de la licence de l'école */
+async function licenceEtat(){
+  const c = typeof iClient === 'function' ? iClient() : null; if (!c) return null;
+  try { const r = await c.rpc('licence_etat', {p_client: CFG.client || 'demo'}); return r.error ? null : r.data; } catch(e){ return null; }
+}
+enterStaff = (f => async session => {
+  await f(session);
+  if (mode !== 'staff') return;
+  const want = kWant; kWant = 'ecole';
+  let msg = '';
+  if (want === 'dev' && realRole !== 'dev') msg = 'Ce compte n’est pas un compte développeur.';
+  else if (realRole !== 'dev'){ const L = await licenceEtat(); ui.licence = L;
+    if (L && L.connue && !L.valide) msg = `La licence de l’école ${L.fin ? 'a expiré le ' + L.fin.split('-').reverse().join('/') : 'n’est pas active'}. Contactez CC2S pour la renouveler.`; }
+  if (msg){ await staffLogout(); ui.k.err = msg; ui.k.acc = want; ui.auth.err = msg; render(); }
+})(enterStaff);
+/* espace parent : uniquement la saisie des pas */
+tabsFor = (f => () => { const t = f(); return studentMode() && student && student.kind === 'parent' ? t.filter(x => x[0] === 'moi') : t; })(tabsFor);
+/* ---------- Comptes et licences (développeur) ---------- */
+ui.lic = {rows: null, ed: null, msg: '', f: {}};
+async function licLoad(){ const c = iClient(); ui.lic.rows = 'load'; if (!c){ ui.lic.rows = []; return render(); }
+  const r = await c.from('licences').select('*').order('client'); ui.lic.rows = r.error ? [] : r.data; ui.lic.err = r.error ? r.error.message : ''; render(); }
+const licStat = l => { if (!l) return ['nolic', 'Aucune licence']; const t = todayISO(); if (!l.actif) return ['off', 'Désactivée']; if (l.fin && l.fin < t) return ['exp', 'Expirée']; if (l.debut && l.debut > t) return ['soon', 'Pas encore commencée']; if (l.fin && l.fin <= addDays(t, 30)) return ['warn', 'Expire bientôt']; return ['ok', 'Valide']; };
+function viewLicences(){
+  const c = iClient(), z = ui.lic, K = window.KIT_CONFIG || {}, ids = Object.keys(K.clients || {});
+  if (c && !isLocal && !ui.iv.ok) return `<p class="muted lbintro">Les licences des écoles sont enregistrées dans la <b>base interface</b>. Connectez-vous avec le compte développeur de cette base.</p><section class="panel"><h2>Connexion à la base interface</h2><div class="row"><input class="in" data-ivk="u" placeholder="cc2sDev" autocomplete="username" value="${esc(ui.iv.u)}" style="max-width:240px"><input class="in" type="password" data-ivk="p" placeholder="Mot de passe" autocomplete="current-password" style="max-width:200px"><button class="btn gold" data-act="iv-login">Se connecter</button></div>${ui.iv.err ? `<p class="kerr">${esc(ui.iv.err)}</p>` : ''}</section>`;
+  if (!c) return `<div class="f1note">Aucune base interface déclarée dans config.js : les licences ne peuvent pas être gérées. Créez la base interface (supabase-interface.sql) et déclarez-la dans config.js.</div>${licTable(ids.map(id => ({client: id, nom: (K.clients[id] || {}).nom})), [], K)}`;
+  if (z.rows == null) licLoad();
+  const rows = Array.isArray(z.rows) ? z.rows : [];
+  const all = [...new Set([...ids, ...rows.map(r => r.client)])].map(id => Object.assign({client: id, nom: (K.clients && K.clients[id] || {}).nom || id}, rows.find(r => r.client === id) ? {lic: rows.find(r => r.client === id)} : {}));
+  return `<p class="muted lbintro">Tous les comptes école : validité des licences, ouverture de chaque école (son propre espace et ses propres comptes). Une école dont la licence est expirée ou désactivée ne peut plus se connecter ; le compte développeur garde toujours l’accès.</p>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}${licTable(all, rows, K)}
+  <section class="panel"><h2>Comptes de cette école (${esc(CFG.clientNom || CFG.client || '')})</h2><p class="muted" style="margin-top:0">Gestionnaires, enseignants, référents et lecteurs ; accès des élèves et des parents.</p><div class="row"><button class="btn" data-act="tab" data-tab="comptes">Comptes et codes</button><button class="btn ghost" data-act="tab" data-tab="k-acces">Accès élèves et parents</button><button class="btn ghost" data-act="tab" data-tab="k-dev">Clients et modules</button></div></section>`;
+}
+function licTable(all, rows, K){
+  const root = location.pathname.replace(/[^/]*$/, ''), z = ui.lic;
+  return `<section class="panel"><h2>Comptes école et licences <small class="muted">${all.length}</small></h2><div style="overflow:auto"><table class="tbl lictbl"><tr><th>École</th><th>Licence</th><th>Du</th><th>Au</th><th>Contact</th><th></th></tr>
+  ${all.map(r => { const l = r.lic, [cls, lbl] = licStat(l), ed = z.ed === r.client;
+    return ed ? `<tr class="licedit"><td><b>${esc(r.nom)}</b><br><small class="muted">${esc(r.client)}</small></td><td><label class="chk2"><input type="checkbox" data-licf="actif" ${!l || l.actif ? 'checked' : ''}> Active</label></td><td><input class="in" type="date" data-licf="debut" value="${esc((l && l.debut) || todayISO())}"></td><td><input class="in" type="date" data-licf="fin" value="${esc((l && l.fin) || addDays(todayISO(), 365))}"></td><td><input class="in" data-licf="contact" maxlength="120" value="${esc((l && l.contact) || '')}" placeholder="nom, e-mail"></td><td><button class="btn gold sm" data-act="lic-save" data-c="${esc(r.client)}" data-n="${esc(r.nom)}">Enregistrer</button> <button class="btn ghost sm" data-act="lic-ed" data-c="">Annuler</button></td></tr>`
+      : `<tr><td><b>${esc(r.nom)}</b><br><small class="muted">${esc(r.client)}</small></td><td><span class="licst ${cls}">${lbl}</span></td><td>${l && l.debut ? l.debut.split('-').reverse().join('/') : '—'}</td><td>${l && l.fin ? l.fin.split('-').reverse().join('/') : '—'}</td><td><small>${esc((l && l.contact) || '')}</small></td><td><a class="btn ghost sm" href="${esc(root + '?client=' + encodeURIComponent(r.client))}">Ouvrir</a> ${iClient() ? `<button class="btn ghost sm" data-act="lic-ed" data-c="${esc(r.client)}">Modifier</button>` : ''}</td></tr>`; }).join('')}</table></div>
+  <p class="muted" style="font-size:12.5px">Pour ajouter une école : déclarez-la dans config.js (rubrique clients, avec sa base Supabase), puis enregistrez sa licence ici.</p></section>`;
+}
+KIT_VIEWS['m-licences'] = viewLicences;
+document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.licf) ui.lic.f[t.dataset.licf] = t.type === 'checkbox' ? t.checked : t.value; });
+document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.licf && t.type !== 'checkbox') ui.lic.f[t.dataset.licf] = t.value; });
+document.addEventListener('click', async e => { const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset;
+  switch (d.act){
+    case 'k-acc': ui.k.acc = d.v; kWant = d.v; ui.k.err = ''; ui.auth.err = ''; ui.auth.view = 'login'; ui.k.tab = d.v === 'parent' ? 'id' : ''; if (mode !== 'landing') mode = 'landing'; render(); setTimeout(() => { const el = $(d.v === 'parent' ? '#ua-u' : '#au-email'); if (el) el.focus(); }, 30); break;
+    case 'k-forgot': mode = 'staffLogin'; ui.auth.view = 'forgot'; ui.auth.err = ''; render(); break;
+    case 'lic-ed': ui.lic.ed = d.c || null; ui.lic.f = {}; render(); break;
+    case 'lic-save': { const cur = (Array.isArray(ui.lic.rows) ? ui.lic.rows : []).find(r => r.client === d.c) || {}, F = ui.lic.f;
+      const row = {client: d.c, nom: d.n, actif: F.actif != null ? !!F.actif : (cur.actif != null ? cur.actif : true), debut: F.debut || cur.debut || todayISO(), fin: F.fin || cur.fin || addDays(todayISO(), 365), contact: F.contact != null ? F.contact.trim() : (cur.contact || ''), maj: new Date().toISOString()};
+      if (row.fin < row.debut){ ui.lic.msg = 'La date de fin doit être après la date de début.'; render(); break; }
+      const r = await iClient().from('licences').upsert([row]); ui.lic.msg = r.error ? 'Enregistrement refusé : ' + r.error.message : 'Licence enregistrée pour ' + d.n + '.'; if (!r.error){ ui.lic.ed = null; ui.lic.rows = null; } render(); break; }
+  } });
+/* hook de test : affiche l'écran de connexion */
+window.__kitLogin = acc => { ui.k.acc = acc; kWant = acc; ui.k.tab = acc === 'parent' ? 'id' : (acc === 'code' ? 'code' : ''); const v = document.getElementById('view'); if (v) v.innerHTML = viewKiosk(); };
 
 
 applyLocalView = (f => v => {
@@ -8100,3 +8568,6 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
   await bootSb();
 })();
 })();
+
+/* version affichée en bas de l'écran */
+;(function(){ var t = 'Version 1.1 du 27/12/2026 à 20:00'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
