@@ -27,8 +27,7 @@ window.KIT_CONFIG = {
     ecole35290: {
       nom: 'École 35290',
       env: {
-        prod: {supabaseUrl: 'https://vfeflvdnthdmivvryian.supabase.co', supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZHdkeXhsdmx3ZWt1YnRpb3hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NTU0MjYsImV4cCI6MjExMjEzMTQyNn0.t6VZPaypBsUMQSNwkg17yBvGy27cXNsfGfGl_y7e8gE'}
-      }
+        prod: {supabaseUrl: 'https://vfeflvdnthdmivvryian.supabase.co', supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmZWZsdmRudGhkbWl2dnJ5aWFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzOTkxNDksImV4cCI6MjExMzk3NTE0OX0.w43ntxOsknj75Cnk6rw8hiygR-28RCn7YR_IKQONXwk'}      }
     }
     // Exemple d'un autre client :
     // 'ecole-jaures': {nom: 'École Jean-Jaurès', env: {prod: {supabaseUrl: 'https://xxxx.supabase.co', supabaseAnonKey: 'eyJ…'}}}
