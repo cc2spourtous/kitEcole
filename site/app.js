@@ -8039,7 +8039,9 @@ document.addEventListener('click', async e => {
    ===================================================================== */
 const DB_I = CFG.interface && CFG.interface.url && !/VOTRE/.test(CFG.interface.url) ? CFG.interface : null;
 let _ic = null;
-const iClient = () => DB_I && window.supabase ? (_ic = _ic || window.supabase.createClient(DB_I.url, DB_I.anonKey, {auth: {storageKey: 'kit-interface', persistSession: true, autoRefreshToken: true}})) : null;
+/* base interface = base de l'école (même projet) : on réutilise la connexion déjà ouverte */
+const iSame = () => !!(DB_I && CFG.supabaseUrl && DB_I.url.replace(/\/+$/, '') === CFG.supabaseUrl.replace(/\/+$/, '') && typeof sb !== 'undefined' && sb);
+const iClient = () => iSame() ? sb : DB_I && window.supabase ? (_ic = _ic || window.supabase.createClient(DB_I.url, DB_I.anonKey, {auth: {storageKey: 'kit-interface', persistSession: true, autoRefreshToken: true}})) : null;
 ui.iv = {ok: false, u: '', p: '', err: '', msg: '', checked: false};
 async function loadValid(){
   const c = iClient(); if (!c) return;
@@ -8188,6 +8190,7 @@ async function licenceEtat(){
 enterStaff = (f => async session => {
   await f(session);
   if (mode !== 'staff') return;
+  if (typeof iSame === 'function' && iSame()){ ui.iv.ok = realRole === 'dev'; ui.lic.rows = null; try { loadValid(); } catch(e){} }
   const want = kWant; kWant = 'ecole';
   let msg = '';
   if (want === 'dev' && realRole !== 'dev') msg = 'Ce compte n’est pas un compte développeur.';
@@ -8581,4 +8584,4 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
 })();
 
 /* version affichée en bas de l'écran */
-;(function(){ var t = 'Version 1.1 du 27/12/2026 à 22:24'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
+;(function(){ var t = 'Version 1.1 du 27/12/2026 à 22:45'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();

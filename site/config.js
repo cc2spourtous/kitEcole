@@ -23,8 +23,8 @@ window.KIT_CONFIG = {
     // Autre école :
     // 'ecole-jaures': {nom: 'École Jean-Jaurès', supabaseUrl: 'https://xxxx.supabase.co', supabaseAnonKey: 'eyJ…'}
   },
-  // Base INTERFACE (supabase-interface.sql), facultative
-  interface: {url: '', anonKey: ''},
+  // Base INTERFACE (supabase-interface.sql) : ici la même base que l'école 35290 (validation, index des fiches, licences)
+  interface: {url: 'https://vfeflvdnthdmivvryian.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmZWZsdmRudGhkbWl2dnJ5aWFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzOTkxNDksImV4cCI6MjExMzk3NTE0OX0.w43ntxOsknj75Cnk6rw8hiygR-28RCn7YR_IKQONXwk'},
   // Bases de DÉFIS (supabase-defi.sql), facultatives
   //   key : identifiant court (lettres, chiffres, tirets) · type : 'cc2s' ou 'inter'
   defis: [
