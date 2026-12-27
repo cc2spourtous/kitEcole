@@ -1,5 +1,5 @@
 -- =====================================================================
---  CC2S Kit École · installation Supabase (une base par client et par environnement)
+--  CC2S Kit École · installation Supabase (une base par école)
 --  À coller en entier dans Supabase > SQL Editor, puis « Run ».
 --  Le script peut être relancé sans risque (il ne supprime pas les données).
 -- =====================================================================

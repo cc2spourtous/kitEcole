@@ -11,6 +11,7 @@ Application web pour l'école (maternelle au collège) : sédentarité, activit�
 - Défis calendrier : défis santé du jour ; plus de calendrier PDF par élève.
 - Premières fiches validables : 3 récrés actives, 3 séances APQ et sport.
 - Date et heure de la version affichées en bas du menu (aussi dans VERSION.txt).
+- Une seule version publiée : plus d'environnements test et recette. Chaque compte (école ou développeur) peut changer son mot de passe dans Administration › Mon mot de passe.
 - Écran de connexion à 3 accès : École, Parent (saisie des pas uniquement), Développeur. Licences des comptes école (base interface, table `licences`) : Administration › Comptes et licences ; une école dont la licence est expirée ne peut plus se connecter.
 - Nouveau modèle de fiche (« Tir en cascade ») pour toutes les fiches de séances, jeux, routines, défis coopération et interdisciplinaires : situation de base, variante 1, variante 2 (schémas), cartes Consigne, Rotation, Variables, Défi, Sécurité, logo CC2S. Format A4 paysage.
 - Fichiers des fiches rangés par rubrique dans `site/fiches/` (PDF et Impress .odp), téléchargeables depuis chaque fiche.
@@ -20,16 +21,16 @@ Application web pour l'école (maternelle au collège) : sédentarité, activit�
 cc2s-kit-ecole/
 ├── site/                          le site publié (index.html, app.js, config.js, img/, fiches/, vidéos, application mobile)
 │   └── fiches/<famille>/<rubrique>/<fiche>.pdf et .odp   fiches imprimables (PDF) et modifiables (Impress)
-├── config-ecole35290.js           config.js prêt pour votre école (à renommer config.js dans site/)
+├── config-modele.js               modèle vierge de config.js (site/config.js est déjà rempli pour l'école 35290)
 ├── VERSION.txt                    date et heure de cette version
 ├── supabase.sql                   base d'une ÉCOLE : tables, rôles, sécurité (RLS), accès utilisateurs. Relançable.
 ├── supabase-interface.sql         base INTERFACE commune : validation et index des fiches. Relançable.
 ├── supabase-defi.sql              base d'un DÉFI (CC2S ou inter-écoles) : défis, écoles, scores. Relançable.
-├── scripts/creer-compte-developpeur.sql   compte « cc2sdev » d'une base école
+├── scripts/creer-compte-developpeur.sql   compte « cc2sDev » d'une base école
+├── scripts/creer-compte-ecole.sql         compte école (gestionnaire, enseignant ou lecteur)
 ├── scripts/creer-admin-bases.sql          compte « cc2sdev » des bases interface et défis
 ├── scripts/vendor.mjs             copie locale des bibliothèques (lancé par GitHub)
-├── .github/workflows/publier.yml  publication des 3 environnements sur GitHub Pages
-├── .github/workflows/promouvoir.yml  déploiement test → recette → production
+├── .github/workflows/publier.yml  publication du site sur GitHub Pages (branche main)
 ├── package.json
 ├── SECURITE.md · RGPD.md
 ```
@@ -61,7 +62,7 @@ Sur l'écran de connexion : « Utiliser hors ligne ». L'accès rapide, les bibl
 ## Rôles
 | Rôle | Qui | Accès |
 |---|---|---|
-| **Développeur** | compte `cc2sdev` | tout, plus validation des fiches, environnements, clients et modules |
+| **Développeur** | compte `cc2sDev` | tout, plus comptes et licences, validation et index des fiches, clients et modules |
 | **Gestionnaire école** | directeur, coordinateur | tout, sauf les pages développeur ; inscrit l'école aux défis |
 | **Professeur** | enseignants | tout, sauf les paramétrages |
 | Professeur référent, Lecteur | facultatifs | ses groupes seulement, ou consultation |
@@ -70,30 +71,20 @@ Sur l'écran de connexion : « Utiliser hors ligne ». L'accès rapide, les bibl
 ## Bases de données
 | Base | Combien | Script | Contenu |
 |---|---|---|---|
-| École | une par école et par environnement | `supabase.sql` | élèves, pas, résultats anonymes, réglages |
-| Interface | une par environnement | `supabase-interface.sql` | validation des fiches (aucune donnée d'élève) |
-| Défi | une par challenge CC2S ou regroupement inter-écoles, par environnement | `supabase-defi.sql` | défis, écoles inscrites, scores par élève (prénom + initiale) |
+| École | une par école | `supabase.sql` | élèves, pas, résultats anonymes, réglages |
+| Interface | une seule, facultative | `supabase-interface.sql` | validation des fiches (aucune donnée d'élève) |
+| Défi | une par challenge CC2S ou regroupement inter-écoles, facultative | `supabase-defi.sql` | défis, écoles inscrites, scores par élève (prénom + initiale) |
 
-Toutes se déclarent dans `site/config.js` (rubriques `clients`, `interface`, `defis`). Le fichier ne contient que des clés publiques.
+Toutes se déclarent dans `site/config.js` (rubriques `clients`, `interface`, `defis`), avec une seule adresse et une seule clé publique chacune. Le fichier ne contient que des clés publiques.
 
-## Environnements test, recette, production
-| Environnement | Branche GitHub | Adresse |
-|---|---|---|
-| Test | `test` | `https://<compte>.github.io/<dépôt>/test/` |
-| Recette | `recette` | `https://<compte>.github.io/<dépôt>/recette/` |
-| Production | `main` | `https://<compte>.github.io/<dépôt>/` |
-
-L'environnement se déduit de l'adresse ; chacun utilise ses propres bases (`prod`, `recette`, `test` dans `config.js`). Un bandeau TEST ou RECETTE s'affiche hors production.
-
-**Créer les branches (une fois)** : sur GitHub, menu des branches › saisir `test` › « Create branch test from main », puis de même `recette`.
-
-**Déployer** : Administration › Environnements › « Déployer vers recette » ou « Déployer vers production ». La page GitHub de l'action **Promouvoir** s'ouvre : *Run workflow*, choisir le sens, *Run workflow*. La branche cible reçoit exactement le contenu de la source (l'état précédent est sauvegardé par une étiquette `avant-…`), puis le site est republié en 1 à 2 minutes. Aucun jeton n'est stocké dans le site.
+## Version unique
+Le site est publié en **une seule version**, depuis la branche `main` du dépôt GitHub, à l'adresse `https://<compte>.github.io/<dépôt>/?client=<école>`. Chaque dépôt sur `main` republie le site en 1 à 2 minutes (onglet Actions › « Publier le site »).
 
 ## 0. Tester sur l'ordinateur, sans rien installer
 Double-cliquez sur `site/index.html` (Chrome ou Edge). Le mode local s'ouvre, avec les données dans le navigateur. Le menu **Voir comme** permet de tester chaque rôle.
 
 ## 1. Créer la base d'une école (Supabase)
-1. supabase.com › **New project**, région **Union européenne**. Un projet par école et par environnement.
+1. supabase.com › **New project**, région **Union européenne**. Un projet par école.
 2. **SQL Editor › New query** : collez tout `supabase.sql`, puis **Run** (relançable sans perte de données).
 3. `scripts/creer-compte-developpeur.sql` : remplacez le mot de passe, lancez-le. **Ne publiez pas** ce fichier rempli.
 4. **Authentication › Sign In / Providers › Email** : désactivez « Confirm email », ou réglez un SMTP.
@@ -115,10 +106,8 @@ Le gestionnaire ouvre Défis › Défi CC2S (ou Inter-écoles), coche les équip
 3. L'onglet **Actions** montre « Publier le site » : il publie `main` à la racine, `recette` dans `/recette/` et `test` dans `/test/` (une branche absente est ignorée).
 4. Dans chaque projet Supabase école, **Authentication › URL Configuration** : Site URL = l'adresse du site.
 
-### Mise à jour depuis la version 1.0
-- Remplacez `site/app.js`, `site/index.html`, `site/sw.js` et les deux fichiers de `.github/workflows/`.
-- **`site/config.js`** : gardez vos adresses et clés, mais reprenez du nouveau modèle les rubriques `interface`, `defis`, `depot` et tout le bloc « Choix du client et de l'environnement » en bas du fichier. Renommez l'environnement `dev` en `test` (l'ancien nom reste accepté).
-- Relancez `supabase.sql` dans chaque base école (correction : les résultats anonymes et les jetons de défi ne sont jamais envoyés aux comptes élèves et parents).
+### Mise à jour
+Déposez le dossier `site` du nouveau paquet sur `main` en gardant votre `site/config.js`, puis rechargez avec Ctrl + Maj + R. Si une version modifie les bases, relancez `supabase.sql` (sans perte de données).
 
 ## 5. Lecture automatique des feuilles (LAD)
 - **Questionnaires et tests physiques** : Prévention santé › Tests › Impression et lecture. Questionnaire : une feuille anonyme par élève. Test physique (ex. chaise) : une feuille de mesures anonymes, une ligne par numéro d'élève (3 chiffres).

@@ -6002,10 +6002,10 @@ if ('serviceWorker' in navigator && ONLINE()) window.addEventListener('load', ()
 
 
 /* =====================================================================
-   CC2S Kit École : structure, rôles, clients/environnements, design
+   CC2S Kit École : structure, rôles, clients, design
    ===================================================================== */
-const KIT = {nom: 'CC2S Kit École', version: '1.0', date: '2026-12-05'};
-const KIT_CLIENT = CFG.client || 'demo', KIT_ENV = CFG.env || 'prod';
+const KIT = {nom: 'CC2S Kit École', version: '1.1', date: '2026-12-27'};
+const KIT_CLIENT = CFG.client || 'demo';
 /* ---- Navigation en 5 parties ---- */
 SECTIONS.splice(0, SECTIONS.length,
   {id: 'home', label: 'Accueil', short: 'Accueil', pages: [['accueil', 'Accueil']]},
@@ -6081,14 +6081,10 @@ function applyDesign(){
   const ban = kitBanner(nom);
   const b = document.querySelector('.brand'); if (b) b.innerHTML = `<img class="cc2slogo" src="img/cc2s-logo.png" width="150" alt="CC2S · Coach consultant · Santé et sport pour tous">${ban}${logo}<span class="brand-sub">${esc(sous)}</span>`;
   bibLogo = `<img class="cc2slogo k" src="img/cc2s-logo.png" width="180" alt="CC2S">${ban}${logo ? `<span class="klogo">${logo}</span>` : ''}<span class="bibsub">${esc(sous)}</span>`;
-  document.title = nom + (KIT_ENV !== 'prod' ? ' [' + KIT_ENV.toUpperCase() + ']' : '');
+  document.title = nom;
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', D.accent);
 }
-render = (f => () => { try { applyDesign(); } catch(e){} f(); envBadge(); })(render);
-function envBadge(){
-  const ub = $('#userbar'); if (!ub || KIT_ENV === 'prod' || ub.querySelector('.envchip')) return;
-  ub.insertAdjacentHTML('afterbegin', `<span class="rolechip envchip env-${esc(KIT_ENV)}" title="Environnement ${esc(KIT_ENV)} · client ${esc(KIT_CLIENT)}">${esc(KIT_ENV.toUpperCase())}</span>`);
-}
+render = (f => () => { try { applyDesign(); } catch(e){} f(); })(render);
 function viewDesign(){
   const d = design(), w = canWrite && isGest();
   return `<section class="panel"><h2>Design et logo de l’école</h2><p class="muted" style="margin:0 0 12px">Ces réglages s’appliquent à tous les utilisateurs de l’école : couleurs, nom affiché et logo.</p>
@@ -6113,17 +6109,17 @@ async function logoFromFile(file){
   } catch(e){ ui.dz.msg = 'Image illisible.'; render(); } finally { URL.revokeObjectURL(url); }
 }
 
-/* ---- Espace développeur (compte cc2sdev) : clients, environnements, modules ---- */
+/* ---- Espace développeur (compte cc2sDev) : clients et modules ---- */
 function viewDev(){
-  const K = window.KIT_CONFIG || {clients: {}}, mods = (state.prog && state.prog.modules) || {};
-  const rows = Object.entries(K.clients || {}).map(([id, c]) => `<tr><td><b>${esc(id)}</b><br><small class="muted">${esc(c.nom || '')}</small></td><td>${Object.entries(c.env || {}).map(([e, v]) => `<a class="chip ${id === KIT_CLIENT && e === KIT_ENV ? 'on' : ''}" href="${esc(location.pathname.replace(/\/(test|recette)\/.*$/, '/').replace(/[^/]*$/, '') + (e === 'prod' ? '' : (e === 'dev' ? 'test' : e) + '/') + '?client=' + encodeURIComponent(id))}">${esc(e)}${v.supabaseUrl && !/VOTRE/.test(v.supabaseUrl) ? '' : ' · à configurer'}</a>`).join(' ')}</td></tr>`).join('');
+  const K = window.KIT_CONFIG || {clients: {}}, mods = (state.prog && state.prog.modules) || {}, root = location.pathname.replace(/[^/]*$/, '');
+  const rows = Object.entries(K.clients || {}).map(([id, c]) => { const u = c.supabaseUrl || ((c.env || {}).prod || {}).supabaseUrl || ''; return `<tr><td><b>${esc(id)}</b><br><small class="muted">${esc(c.nom || '')}</small></td><td><code>${esc(u.replace(/^https:\/\//, '') || 'non configurée')}</code></td><td><a class="btn ghost sm ${id === KIT_CLIENT ? 'on' : ''}" href="${esc(root + '?client=' + encodeURIComponent(id))}">${id === KIT_CLIENT ? 'Client actuel' : 'Ouvrir'}</a></td></tr>`; }).join('');
   return `<section class="panel"><h2>Développeur · ${esc(KIT.nom)} ${esc(KIT.version)}</h2>
-  <p>Client actuel : <b>${esc(KIT_CLIENT)}</b>${CFG.clientNom ? ' (' + esc(CFG.clientNom) + ')' : ''} · environnement : <b>${esc(KIT_ENV)}</b> · base : <code>${esc(isLocal ? 'mode local (navigateur)' : (CFG.supabaseUrl || '').replace(/^https:\/\//, ''))}</code></p>
-  <h3>Clients et environnements (config.js)</h3><p class="muted" style="margin:0 0 8px">Chaque client a sa propre base Supabase par environnement (test, recette, prod). L’environnement dépend de l’adresse (…/test/, …/recette/ ou adresse principale) ; le client est choisi par le lien et retenu sur l’appareil.</p>
-  ${rows ? `<table class="tbl"><tr><th>Client</th><th>Environnements</th></tr>${rows}</table>` : '<p class="muted">Aucun client déclaré dans config.js.</p>'}
+  <p>Client actuel : <b>${esc(KIT_CLIENT)}</b>${CFG.clientNom ? ' (' + esc(CFG.clientNom) + ')' : ''} · base : <code>${esc(isLocal ? 'mode local (navigateur)' : (CFG.supabaseUrl || '').replace(/^https:\/\//, ''))}</code></p>
+  <h3>Clients (config.js)</h3><p class="muted" style="margin:0 0 8px">Chaque école a sa propre base Supabase. L’école est choisie par le lien (…/?client=identifiant) et retenue sur l’appareil.</p>
+  ${rows ? `<table class="tbl"><tr><th>Client</th><th>Base</th><th></th></tr>${rows}</table>` : '<p class="muted">Aucun client déclaré dans config.js.</p>'}
   <h3>Modules ouverts pour ce client</h3><p class="muted" style="margin:0 0 8px">Un module fermé disparaît pour tous les comptes de l’école (le développeur le voit toujours).</p>
   <div class="row">${Object.entries(MODULES).map(([k, l]) => `<label class="chk2"><input type="checkbox" data-devmod="${k}" ${mods[k] === false ? '' : 'checked'} ${canWrite ? '' : 'disabled'}> ${esc(l)}</label>`).join('')}</div>
-  <h3>Nouveau client</h3><ol class="muted"><li>Créer un projet Supabase (région UE), lancer <code>supabase.sql</code>, puis <code>scripts/creer-compte-developpeur.sql</code>.</li><li>Ajouter le client dans <code>site/config.js</code> (adresse du projet et clé publique, par environnement).</li><li>Pousser sur GitHub : le site est republié. Lien à donner à l’école : <code>${esc(location.origin + location.pathname)}?client=identifiant</code>.</li><li>Le gestionnaire de l’école crée son compte puis vous lui donnez le rôle « Gestionnaire école ».</li></ol></section>`;
+  <h3>Nouveau client</h3><ol class="muted"><li>Créer un projet Supabase (région UE), lancer <code>supabase.sql</code>, puis <code>scripts/creer-compte-developpeur.sql</code> et <code>scripts/creer-compte-ecole.sql</code>.</li><li>Ajouter le client dans <code>site/config.js</code> (adresse du projet et clé publique).</li><li>Déposer sur GitHub : le site est republié. Lien à donner à l’école : <code>${esc(location.origin + root)}?client=identifiant</code>.</li><li>Enregistrer sa licence dans Administration › Comptes et licences.</li></ol></section>`;
 }
 
 /* ---- Vue d'aiguillage des nouvelles pages ---- */
@@ -7064,7 +7060,7 @@ SECTIONS.splice(0, SECTIONS.length,
     ['u-players', 'Gestion utilisateurs', null, 'Élèves'], ['comptes', 'Comptes et codes', 'u-players'], ['k-acces', 'Accès utilisateurs', 'u-players'], ['m-physio', 'Données physio et tests', 'u-players'],
     ['k-design', 'Interface', null, 'Logo et couleurs'], ['r-boutons', 'Boutons d’accès rapide', 'k-design'], ['params', 'Réglages', 'k-design'], ['programmes', 'Programmes scolaires', 'k-design'],
     ['sauv', 'Sauvegarde & restauration'], ['rgpd', 'RGPD et sécurité', null, 'Données personnelles'], ['securite', 'Sécurité', 'rgpd'], ['confid', 'Confidentialité', 'rgpd'],
-    ['m-valid', 'Validation des fiches'], ['m-index', 'Index des fiches', 'm-valid', 'Rubriques et mots-clés'], ['m-licences', 'Comptes et licences'], ['m-deploy', 'Environnements', null, 'Test, recette, production'], ['k-dev', 'Clients et modules', 'm-deploy']]}
+    ['m-valid', 'Validation des fiches'], ['m-index', 'Index des fiches', 'm-valid', 'Rubriques et mots-clés'], ['m-licences', 'Comptes et licences'], ['k-dev', 'Clients et modules'], ['m-mdp', 'Mon mot de passe']]}
 );
 ALL_PAGES.splice(0, ALL_PAGES.length, ...SECTIONS.flatMap(sc => sc.pages.map(p => p[0])), 'moi', 'profil');
 const V2_SHARED = ['s-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
@@ -7082,8 +7078,8 @@ Object.assign(IC, {
 Object.assign(SEC_COL, {home: '#1E4FD8', sed: '#8E5BD0', apqs: '#FF8A1F', prev: '#E5486B', defi: '#F5B700', inter: '#14A38B', admin: '#4A5E6E'});
 Object.assign(MODULES, {sed: 'Sédentarité', apqs: 'APQ & sports', prev: 'Prévention santé', defi: 'Défis & challenges', inter: 'Interdisciplinaires'});
 ['ap', 'eps', 'challenge', 'sante'].forEach(k => delete MODULES[k]);
-ADMIN_ONLY.push('m-valid', 'm-index', 'm-licences', 'm-deploy', 'rgpd', 'sauv');
-const DEV_PAGES = ['k-dev', 'm-deploy', 'm-valid', 'm-index', 'm-licences'];
+ADMIN_ONLY.push('m-valid', 'm-index', 'm-licences', 'rgpd', 'sauv');
+const DEV_PAGES = ['k-dev', 'm-valid', 'm-index', 'm-licences'];
 tabsFor = (f => () => { let t = f(); if (OFFLINE) t = t.filter(x => OFF_PAGES.includes(x[0])); if (!studentMode() && !isDev()) t = t.filter(x => !DEV_PAGES.includes(x[0])); return t; })(tabsFor);
 
 /* ---- Accueil ---- */
@@ -8039,7 +8035,7 @@ document.addEventListener('click', async e => {
 
 /* =====================================================================
    Administration v2 : validation des fiches (base interface),
-   environnements test / recette / production, mode hors ligne
+   mode hors ligne
    ===================================================================== */
 const DB_I = CFG.interface && CFG.interface.url && !/VOTRE/.test(CFG.interface.url) ? CFG.interface : null;
 let _ic = null;
@@ -8069,19 +8065,6 @@ function viewValid(){
   ${!c && !isLocal ? '<div class="f1note">Aucune base interface déclarée dans config.js : la validation est seulement enregistrée sur cet appareil.</div>' : ''}
   <section class="panel"><h2>${nOk} fiche${nOk > 1 ? 's' : ''} validée${nOk > 1 ? 's' : ''} sur ${LIB.length}</h2>${z.msg ? `<p role="status" class="muted">${esc(z.msg)}</p>` : ''}
   ${Object.entries(byType).map(([t, L]) => `<h3>${esc(LIB_TYPES[t])} <button class="link" data-act="iv-all" data-t="${t}">tout valider</button></h3><div class="ivlist">${L.map(it => `<label class="ivrow ${isValid(it.id) ? 'ok' : ''}"><input type="checkbox" data-ivid="${it.id}" ${isValid(it.id) ? 'checked' : ''}> ${esc(it.t)}</label>`).join('')}</div>`).join('')}</section>`;
-}
-/* ---- Environnements ---- */
-const ENVS = [['test', 'Test', 'test/'], ['recette', 'Recette', 'recette/'], ['prod', 'Production', '']];
-function viewDeploy(){
-  const repo = CFG.depot || '', root = location.origin + (location.pathname.replace(/\/(test|recette)\/.*$/, '/').replace(/[^/]*$/, ''));
-  const wf = repo ? `https://github.com/${repo}/actions/workflows/promouvoir.yml` : '';
-  return `<p class="muted lbintro">Trois environnements, chacun avec sa propre version du site (une branche GitHub) et ses propres bases : <b>test</b> pour développer, <b>recette</b> pour faire valider, <b>production</b> pour les écoles.</p>
-  <div class="envgrid">${ENVS.map(([k, l, p], i) => `<section class="envbox ${KIT_ENV === k ? 'cur' : ''}"><h2>${l}${KIT_ENV === k ? ' <small>(vous êtes ici)</small>' : ''}</h2><p class="muted">Branche <code>${k === 'prod' ? 'main' : k}</code></p><p><a href="${esc(root + p)}" target="_blank" rel="noopener">${esc(root + p)}</a></p>
-    ${i < 2 ? `<a class="btn ${i ? 'gold' : ''}" ${wf ? `href="${esc(wf)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>Déployer vers ${ENVS[i + 1][1].toLowerCase()} →</a>` : ''}</section>`).join('')}</div>
-  <section class="panel"><h2>Comment déployer</h2><ol><li>Cliquez sur « Déployer vers… » : la page GitHub de l’action <b>Promouvoir</b> s’ouvre.</li><li><b>Run workflow</b>, choisissez <code>test → recette</code> ou <code>recette → production</code>, puis <b>Run workflow</b>.</li><li>Après 1 à 2 minutes, la nouvelle version est en ligne dans l’environnement choisi. Rechargez la page.</li></ol>
-  <p class="muted" style="font-size:12.5px">Aucun jeton GitHub n’est stocké dans le site : le déploiement se fait depuis votre compte GitHub. ${repo ? '' : 'Renseignez <code>depot</code> dans config.js (ex. « cc2spourtous/kitEcole ») pour activer les boutons.'}</p>
-  <p class="muted" style="font-size:12.5px">Si la nouvelle version modifie les bases, relancez les scripts SQL dans les bases de l’environnement concerné avant de déployer.</p></section>
-  <section class="panel"><h2>Bases de l’environnement « ${esc(KIT_ENV)} »</h2><table class="tbl"><tr><th>Base</th><th>Adresse</th></tr><tr><td>École (${esc(CFG.clientNom || CFG.client || '')})</td><td>${esc(isLocal ? 'mode local' : (CFG.supabaseUrl || '—'))}</td></tr><tr><td>Interface</td><td>${esc(DB_I ? DB_I.url : 'non déclarée')}</td></tr>${(CFG.defis || []).map(b => `<tr><td>Défis : ${esc(b.nom)} (${esc(b.type)})</td><td>${esc(b.url || 'non déclarée')}</td></tr>`).join('')}</table></section>`;
 }
 /* ---- Mode hors ligne ---- */
 const OFF_PAGES = ['accueil', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
@@ -8136,7 +8119,7 @@ document.addEventListener('click', async e => { const t = e.target.closest('[dat
     case 'ix-sync': { const miss = window.__kitFiche2.index().filter(x => !FIDX[x.id]); if (!miss.length){ ui.ix.msg = 'L’index est complet.'; render(); break; }
       if (await ixWrite(miss)) ui.ix.msg = miss.length + ' fiche(s) ajoutée(s) à l’index.'; render(); break; }
   } });
-Object.assign(KIT_VIEWS, {'m-valid': viewValid, 'm-deploy': viewDeploy, 'm-index': viewIndex});
+Object.assign(KIT_VIEWS, {'m-valid': viewValid, 'm-index': viewIndex});
 document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.ivk) ui.iv[t.dataset.ivk] = t.value; });
 document.addEventListener('change', async e => {
   const t = e.target; if (!t || !t.dataset) return;
@@ -8252,6 +8235,34 @@ document.addEventListener('click', async e => { const t = e.target.closest('[dat
   } });
 /* hook de test : affiche l'écran de connexion */
 window.__kitLogin = acc => { ui.k.acc = acc; kWant = acc; ui.k.tab = acc === 'parent' ? 'id' : (acc === 'code' ? 'code' : ''); const v = document.getElementById('view'); if (v) v.innerHTML = viewKiosk(); };
+/* ---------- Mon mot de passe (tous les comptes école et le développeur) ---------- */
+ui.mdp = {msg: '', err: '', busy: false};
+function viewMdp(){
+  const z = ui.mdp, ident = (me && me.email || '').replace('@' + (CFG.devDomain || 'kit-ecole.local'), '');
+  if (isLocal) return `<div class="f1note">En mode local (ordinateur), il n’y a pas de mot de passe : les données restent dans ce navigateur.</div>`;
+  return `<section class="panel" style="max-width:560px"><h2>Changer mon mot de passe</h2><p class="muted" style="margin-top:0">Compte <b>${esc(ident || '?')}</b>${realRole === 'dev' ? ' (développeur)' : ''}. Choisissez au moins 10 caractères, avec lettres, chiffres et un signe ; un mot de passe propre à ce site.</p>
+  <form id="mdp-form" novalidate><label class="fl2">Mot de passe actuel<input class="in" id="mdp-old" type="password" autocomplete="current-password"></label>
+  <label class="fl2">Nouveau mot de passe<input class="in" id="mdp-new" type="password" autocomplete="new-password" minlength="8"></label>
+  <label class="fl2">Confirmer le nouveau mot de passe<input class="in" id="mdp-new2" type="password" autocomplete="new-password" minlength="8"></label>
+  ${z.err ? `<p class="kerr" role="alert">${esc(z.err)}</p>` : ''}${z.msg ? `<p role="status" class="okmsg">✓ ${esc(z.msg)}</p>` : ''}
+  <button class="btn gold" type="submit" ${z.busy ? 'disabled' : ''}>${z.busy ? 'Un instant…' : 'Enregistrer le nouveau mot de passe'}</button></form></section>`;
+}
+KIT_VIEWS['m-mdp'] = viewMdp;
+document.addEventListener('submit', async e => {
+  if (!e.target || e.target.id !== 'mdp-form') return; e.preventDefault();
+  const z = ui.mdp, o = $('#mdp-old').value, n = $('#mdp-new').value, n2 = $('#mdp-new2').value; z.err = ''; z.msg = '';
+  if (n.length < 8) z.err = 'Le nouveau mot de passe doit faire au moins 8 caractères.';
+  else if (n !== n2) z.err = 'Les deux nouveaux mots de passe ne sont pas identiques.';
+  else if (n === o) z.err = 'Le nouveau mot de passe doit être différent de l’actuel.';
+  if (z.err) return render();
+  z.busy = true; render();
+  try {
+    const v = await sb.auth.signInWithPassword({email: me.email, password: o});
+    if (v.error){ z.err = 'Mot de passe actuel incorrect.'; }
+    else { const r = await sb.auth.updateUser({password: n}); if (r.error) z.err = 'Changement refusé : ' + (r.error.message || 'erreur'); else z.msg = 'Mot de passe changé. Utilisez-le dès la prochaine connexion.'; }
+  } catch(err){ z.err = 'Connexion impossible pour le moment.'; }
+  z.busy = false; render();
+});
 
 
 applyLocalView = (f => v => {
@@ -8570,4 +8581,4 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
 })();
 
 /* version affichée en bas de l'écran */
-;(function(){ var t = 'Version 1.1 du 27/12/2026 à 20:00'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
+;(function(){ var t = 'Version 1.1 du 27/12/2026 à 22:24'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
