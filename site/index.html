@@ -1215,6 +1215,15 @@ body > #kitver{position:fixed;right:10px;bottom:6px;color:var(--muted);backgroun
 .hubic{width:58px;height:58px;border-radius:18px;background:var(--c);display:grid;place-items:center}.hubic svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .instbtn{flex:1 1 100%;background:#E41616;color:#fff;border:0}
 .hubrow{grid-template-columns:repeat(var(--n),minmax(0,1fr))}@media(max-width:900px){.hubrow{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.hubmodal{z-index:160;animation:hubfade .15s ease-out}@keyframes hubfade{from{opacity:0}to{opacity:1}}
+.hubbox{width:min(980px,100%);border-top:6px solid var(--c);gap:10px}
+.hubtop{display:flex;align-items:center;gap:12px}.hubtop h2{margin:0;flex:1;font:800 24px var(--f-display)}
+.hubtic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.hubtic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hubx{border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:var(--muted);padding:4px 10px;border-radius:10px}.hubx:hover{background:var(--line)}
+body.hubon{overflow:hidden}
+.instbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:5px solid #E41616;border-radius:14px;padding:10px 14px;margin:0 0 14px}.instbar img{border-radius:8px}.instbar span{flex:1;min-width:180px;font-size:14px}.instbar .instbtn{flex:0 0 auto}.instol{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.45}
+@media(max-width:640px){.hubmodal{padding:10px}.hubbox{padding:16px;gap:8px}.hubbox .hubgrid,.hubbox .hubrow{grid-template-columns:1fr 1fr;gap:10px}.hubtile{padding:12px 8px;gap:4px;border-radius:14px}.hubic{width:44px;height:44px;border-radius:13px}.hubic svg{width:26px;height:26px}.hubtile b{font-size:15px}.hubtile small{font-size:12px}.hubtop h2{font-size:20px}}
+@media(max-width:900px){#userbar .instbtn{display:none}}
 /* ===== Création d’avatar et tutoriel ===== */
 .modal{position:fixed;inset:0;z-index:150;background:rgba(10,22,32,.62);display:grid;place-items:center;padding:16px}
 .mbox{background:var(--surface);color:var(--ink);border-radius:22px;width:min(640px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:16px}

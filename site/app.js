@@ -7037,33 +7037,27 @@ document.addEventListener('click', async e => {
    ===================================================================== */
 SECTIONS.splice(0, SECTIONS.length,
   {id: 'home', label: 'Accueil', short: 'Accueil', pages: [['accueil', 'Accueil']]},
-  {id: 'sed', label: 'Sédentarité', short: 'Sédentarité', pages: [['hub-sed', 'Menu'],
-    ['s-routines', 'Routines'], ['s-videos', 'Pauses actives'], ['s-jeux', 'Jeux contre la sédentarité'],
+  {id: 'sed', label: 'Sédentarité', short: 'Sédentarité', pages: [['s-routines', 'Routines'], ['s-videos', 'Pauses actives'], ['s-jeux', 'Jeux contre la sédentarité'],
     ['u-teams', 'Compteur de pas', null, 'Créer les équipes'], ['u-compose', 'Composer les équipes', 'u-teams'], ['p-challenges', 'Créer les challenges', 'u-teams'], ['p-composech', 'Composer les challenges', 'u-teams'], ['pas', 'Saisie des pas', 'u-teams'], ['k-feuilles', 'Importer les pas', 'u-teams'], ['classement', 'Résultats challenges', 'u-teams'], ['podium', 'Résultats animations', 'u-teams'], ['medailles', 'Classement médailles', 'u-teams']]},
-  {id: 'apqs', label: 'APQ & sports', short: 'APQ & sports', pages: [['hub-apqs', 'Menu'],
-    ['a-recre', 'Récrés actives'], ['a-apq', 'APQ'], ['a-sport', 'Sports'], ['seances', 'Générateur de séances', 'a-sport'], ['a-cycles', 'Cycles'], ['cycles', 'Planificateur de cycle', 'a-cycles'], ['srav', 'Savoir rouler à vélo', 'a-cycles']]},
-  {id: 'prev', label: 'Prévention santé', short: 'Santé', pages: [['hub-prev', 'Menu'],
-    ['h-tests', 'Tests', null, 'Bibliothèque'], ['h-tests-imp', 'Import', 'h-tests'], ['h-tests-res', 'Résultats', 'h-tests'],
+  {id: 'apqs', label: 'APQ & sports', short: 'APQ & sports', pages: [['a-recre', 'Récrés actives'], ['a-apq', 'APQ'], ['a-sport', 'Sports'], ['seances', 'Générateur de séances', 'a-sport'], ['a-cycles', 'Cycles'], ['cycles', 'Planificateur de cycle', 'a-cycles'], ['srav', 'Savoir rouler à vélo', 'a-cycles']]},
+  {id: 'prev', label: 'Prévention santé', short: 'Santé', pages: [['h-tests', 'Tests', null, 'Bibliothèque'], ['h-tests-imp', 'Import', 'h-tests'], ['h-tests-res', 'Résultats', 'h-tests'],
     ['h-nutri-q', 'Nutrition', null, 'Bibliothèque de quiz'], ['h-nutri-i', 'Import', 'h-nutri-q'], ['h-nutri-r', 'Résultats', 'h-nutri-q'], ['h-nutri', 'Fiches leçons', 'h-nutri-q'],
     ['h-sed-q', 'Sédentarité', null, 'Bibliothèque de quiz'], ['h-sed-i', 'Import', 'h-sed-q'], ['h-sed-r', 'Résultats', 'h-sed-q'], ['h-sed', 'Fiches leçons', 'h-sed-q'],
     ['h-ecran-q', 'Addiction aux écrans', null, 'Bibliothèque de quiz'], ['h-ecran-i', 'Import', 'h-ecran-q'], ['h-ecran-r', 'Résultats', 'h-ecran-q'], ['h-ecran', 'Fiches leçons', 'h-ecran-q'],
     ['h-mental-q', 'Santé mentale', null, 'Bibliothèque de quiz'], ['h-mental-i', 'Import', 'h-mental-q'], ['h-mental-r', 'Résultats', 'h-mental-q'], ['h-mental', 'Fiches leçons', 'h-mental-q']]},
-  {id: 'defi', label: 'Défis & challenges', short: 'Défis', pages: [['hub-defi', 'Menu'],
-    ['d-pas', 'Challenge pas'], ['d-cal', 'Défis santé et AP'], ['d-coop', 'Défis coopération classe'],
+  {id: 'defi', label: 'Défis & challenges', short: 'Défis', pages: [['d-pas', 'Challenge pas'], ['d-cal', 'Défis santé et AP'], ['d-coop', 'Défis coopération classe'],
     ['d-inter', 'Défi écoles', null, 'Choix des défis'], ['d-inter-r', 'Résultats et badges', 'd-inter'],
     ['d-cc2s', 'Défi CC2S', null, 'Inscription'], ['d-cc2s-r', 'Résultats en cours', 'd-cc2s']]},
-  {id: 'inter', label: 'Interdisciplinaires', short: 'Interdisc.', pages: [['hub-inter', 'Menu'],
-    ['routines', 'Routines'], ['i-lecons', 'Leçons', null, 'Bibliothèque'], ['i-fr', 'Générateurs par discipline', 'i-lecons'], ['i-maths', 'Mathématiques', 'i-lecons'], ['i-ang', 'Anglais', 'i-lecons'], ['i-svt', 'SVT', 'i-lecons'], ['i-hist', 'Histoire', 'i-lecons'], ['i-geo', 'Géographie', 'i-lecons'], ['i-emc', 'EMC', 'i-lecons'], ['i-arts', 'Arts', 'i-lecons'], ['i-mus', 'Musique', 'i-lecons'],
+  {id: 'inter', label: 'Interdisciplinaires', short: 'Interdisc.', pages: [['routines', 'Routines'], ['i-lecons', 'Leçons', null, 'Bibliothèque'], ['i-fr', 'Générateurs par discipline', 'i-lecons'], ['i-maths', 'Mathématiques', 'i-lecons'], ['i-ang', 'Anglais', 'i-lecons'], ['i-svt', 'SVT', 'i-lecons'], ['i-hist', 'Histoire', 'i-lecons'], ['i-geo', 'Géographie', 'i-lecons'], ['i-emc', 'EMC', 'i-lecons'], ['i-arts', 'Arts', 'i-lecons'], ['i-mus', 'Musique', 'i-lecons'],
     ['i-jeux', 'Jeux'], ['apq-maths', 'Défis maths à projeter', 'i-jeux'], ['apq-ang', 'Défis anglais à projeter', 'i-jeux']]},
-  {id: 'admin', label: 'Paramétrage', short: 'Paramétrage', pages: [['hub-admin', 'Menu'],
-    ['u-players', 'Gestion d’utilisateurs', null, 'Élèves'], ['comptes', 'Comptes et codes', 'u-players'], ['k-acces', 'Accès utilisateurs', 'u-players'], ['m-physio', 'Données physio et tests', 'u-players'],
+  {id: 'admin', label: 'Paramétrage', short: 'Paramétrage', pages: [['u-players', 'Gestion d’utilisateurs', null, 'Élèves'], ['comptes', 'Comptes et codes', 'u-players'], ['k-acces', 'Accès utilisateurs', 'u-players'], ['m-physio', 'Données physio et tests', 'u-players'],
     ['m-licences', 'Comptes et licences'], ['k-dev', 'Clients et modules'],
     ['k-design', 'Interface', null, 'Logo et couleurs'], ['r-boutons', 'Boutons d’accès rapide', 'k-design'], ['params', 'Réglages', 'k-design'], ['programmes', 'Programmes scolaires', 'k-design'],
     ['sauv', 'Sauvegarde'], ['rgpd', 'RGPD', null, 'Données personnelles'], ['securite', 'Sécurité', 'rgpd'], ['confid', 'Confidentialité', 'rgpd'],
     ['m-valid', 'Validation des fiches'], ['m-index', 'Index des fiches', 'm-valid', 'Rubriques et mots-clés'], ['m-mdp', 'Mot de passe']]}
 );
 ALL_PAGES.splice(0, ALL_PAGES.length, ...SECTIONS.flatMap(sc => sc.pages.map(p => p[0])), 'moi', 'profil');
-const V2_SHARED = ['hub-sed', 'hub-apqs', 'hub-prev', 'hub-defi', 'hub-inter', 'hub-admin', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
+const V2_SHARED = ['s-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'h-tests', 'h-tests-res', 'h-nutri', 'h-nutri-q', 'h-sed', 'h-sed-q', 'h-ecran', 'h-ecran-q', 'h-mental', 'h-mental-q', 'd-pas', 'd-cal', 'd-coop', 'd-inter-r', 'd-cc2s-r', 'i-jeux', 'i-lecons'];
 ALLOW.referent.push(...V2_SHARED, 'h-tests-imp', 'h-nutri-r', 'h-sed-r', 'h-ecran-r', 'h-mental-r', 'h-nutri-i', 'h-sed-i', 'h-ecran-i', 'h-mental-i');
 ALLOW.lecteur.push(...V2_SHARED);
 Object.assign(IC, {
@@ -8072,7 +8066,7 @@ function viewValid(){
   ${Object.entries(byType).map(([t, L]) => `<h3>${esc(LIB_TYPES[t])} <button class="link" data-act="iv-all" data-t="${t}">tout valider</button></h3><div class="ivlist">${L.map(it => `<label class="ivrow ${isValid(it.id) ? 'ok' : ''}"><input type="checkbox" data-ivid="${it.id}" ${isValid(it.id) ? 'checked' : ''}> ${esc(it.t)}</label>`).join('')}</div>`).join('')}</section>`;
 }
 /* ---- Mode hors ligne ---- */
-const OFF_PAGES = ['hub-sed', 'hub-apqs', 'hub-inter', 'accueil', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
+const OFF_PAGES = ['accueil', 's-routines', 's-videos', 's-jeux', 'a-recre', 'a-apq', 'a-sport', 'a-cycles', 'apq-videos', 'routines', 'i-jeux', 'i-lecons', 'h-nutri', 'h-sed', 'h-ecran', 'h-mental', 'd-coop', 'confid'];
 viewKiosk = (f => () => f() + `<div class="offlink"><button class="link" data-act="off-on">Utiliser hors ligne (accès rapide et fiches enregistrées)</button></div>`)(viewKiosk);
 async function videoOffline(id, on){
   const c = await caches.open('kit-media'), urls = ['videos/' + id + '.mp4', 'videos/' + id + '.jpg'];
@@ -8324,7 +8318,7 @@ const hubTarget = k => { const ok = new Set(tabsFor().map(t => t[0])); if (ok.ha
 function hubTile(t, act, extra, col){ return `<button class="hubtile" data-act="${act}" ${extra} style="--c:${col}"><span class="hubic"><svg viewBox="0 0 24 24" aria-hidden="true">${HUB_IC[t.ic] || HUB_IC.lib}</svg></span><b>${esc(t.l)}</b>${t.d ? `<small>${esc(t.d)}</small>` : ''}</button>`; }
 function viewHub(fam){
   const H = HUBS[fam], z = ui.hub[fam] = ui.hub[fam] || {}, ok = hubOk(), col = SEC_COL[fam] || 'var(--accent)';
-  const sc = SECTIONS.find(x => x.id === fam), head = (sub, back) => `<div class="hubhead">${back ? `<button class="btn ghost sm" data-act="hub-back" data-fam="${fam}">← Retour</button>` : ''}<p class="muted">${esc(sub)}</p></div>`;
+  const sc = SECTIONS.find(x => x.id === fam), head = (sub, back) => `<div class="hubtop"><span class="hubtic" style="background:${col}"><svg viewBox="0 0 24 24" aria-hidden="true">${(typeof IC !== 'undefined' && IC[fam]) || ''}</svg></span><h2 id="hubttl">${esc(sc ? sc.label : '')}</h2><button class="hubx" data-act="hub-close" aria-label="Fermer">×</button></div><div class="hubhead">${back ? `<button class="btn ghost sm" data-act="hub-back" data-fam="${fam}">← Retour</button>` : ''}<p class="muted">${esc(sub)}</p></div>`;
   if (z.i != null){
     const it = (H.items || [])[z.i], step = it.sub ? 'sub' : (it.steps || [])[z.k || 0];
     if (step === 'sub') return head(it.l + ' : que voulez-vous faire ?', true) + `<div class="hubgrid">${it.sub.filter(s => ok.has(s[3])).map(([l, d, ic, go]) => hubTile({l, d, ic}, 'hub-go', `data-fam="${fam}" data-go="${go}"`, col)).join('')}</div>`;
@@ -8336,10 +8330,11 @@ function viewHub(fam){
   if (H.rows) return head(H.intro) + H.rows.map(r => { const tl = r.filter(t => ok.has(t.go)); return tl.length ? `<div class="hubgrid hubrow" style="--n:${tl.length}">${tl.map(t => hubTile(t, 'hub-go', `data-fam="${fam}" data-go="${t.go}"`, col)).join('')}</div>` : ''; }).join('');
   return head(H.intro) + `<div class="hubgrid">${H.items.map((t, i) => (t.sub ? t.sub.some(s => ok.has(s[3])) : ok.has(t.go)) ? hubTile(t, 'hub-i', `data-fam="${fam}" data-i="${i}"`, col) : '').join('')}</div>`;
 }
-Object.keys(HUBS).forEach(f => KIT_VIEWS['hub-' + f] = () => viewHub(f));
+ui.hubOpen = null;
+const hubClose = () => { ui.hubOpen = null; render(); };
 function hubFinish(fam){
   const z = ui.hub[fam], it = HUBS[fam].items[z.i], sel = z.sel || {};
-  ui.hub[fam] = {};
+  ui.hub[fam] = {}; ui.hubOpen = null;
   go(hubTarget(it.go));
   if (it.lib){ const st = lbState(it.lib); st.f = Object.assign({}, it.preset || {}); ['cyc', 'sfam', 'disc'].forEach(k => { if (sel[k]) st.f[k] = sel[k]; }); st.q = ''; }
   if (it.go === 'routines' && ui.rt){ if (sel.rt){ Object.keys(ui.rt.parts).forEach(k => ui.rt.parts[k] = k === sel.rt); } else Object.keys(ui.rt.parts).forEach(k => ui.rt.parts[k] = true); ui.rt.out = null; }
@@ -8348,24 +8343,44 @@ function hubFinish(fam){
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const d = t.dataset, fam = d.fam;
   switch (d.act){
-    case 'hub-i': { const it = HUBS[fam].items[+d.i]; if (!it.sub && !(it.steps || []).length){ go(hubTarget(it.go)); if (it.lib){ const st = lbState(it.lib); st.f = Object.assign({}, it.preset || {}); } render(); break; } ui.hub[fam] = {i: +d.i, k: 0, sel: {}}; render(); break; }
+    case 'hub-i': { const it = HUBS[fam].items[+d.i]; if (!it.sub && !(it.steps || []).length){ ui.hubOpen = null; go(hubTarget(it.go)); if (it.lib){ const st = lbState(it.lib); st.f = Object.assign({}, it.preset || {}); } render(); break; } ui.hub[fam] = {i: +d.i, k: 0, sel: {}}; render(); break; }
     case 'hub-back': { const z = ui.hub[fam]; if (z && z.k > 0) z.k--; else ui.hub[fam] = {}; render(); break; }
-    case 'hub-go': ui.hub[fam] = {}; go(hubTarget(d.go)); render(); break;
+    case 'hub-close': hubClose(); break;
+    case 'hub-go': ui.hub[fam] = {}; ui.hubOpen = null; go(hubTarget(d.go)); render(); break;
     case 'hub-pick': { const z = ui.hub[fam], it = HUBS[fam].items[z.i]; z.sel[d.k] = d.v; if ((it.steps || []).length > z.k + 1){ z.k++; render(); } else hubFinish(fam); break; }
   } });
-/* le clic sur une famille du menu ouvre toujours son écran intermédiaire */
-document.addEventListener('click', e => { const t = e.target.closest('[data-act=sec][data-sec]'); if (!t) return; const f = t.dataset.sec; if (HUBS[f]){ ui.hub[f] = {}; if (ui.lastPage) ui.lastPage[f] = 'hub-' + f; } }, true);
+/* le clic sur une famille ouvre son menu dans une fenêtre par-dessus la page en cours */
+document.addEventListener('click', e => { const t = e.target.closest('[data-act=sec][data-sec]'); if (!t) return; const f = t.dataset.sec;
+  if (!HUBS[f] || studentMode() || window.__kitNoHub) return; e.preventDefault(); e.stopImmediatePropagation(); ui.hub[f] = {}; ui.hubOpen = f; render(); }, true);
+document.addEventListener('click', e => { if (ui.hubOpen && e.target.id === 'hubmodal') hubClose(); });
+document.addEventListener('keydown', e => { if (ui.hubOpen && e.key === 'Escape') hubClose(); });
+function hubPaint(){
+  const old = document.getElementById('hubmodal'), f = ui.hubOpen;
+  if (!f || !HUBS[f]){ if (old) old.remove(); document.body.classList.remove('hubon'); return; }
+  const html = `<div class="mbox hubbox" role="dialog" aria-modal="true" aria-labelledby="hubttl" style="--c:${SEC_COL[f] || 'var(--accent)'}">${viewHub(f)}</div>`;
+  let m = old; if (!m){ m = document.createElement('div'); m.id = 'hubmodal'; m.className = 'modal hubmodal'; document.body.appendChild(m); }
+  const k = f + JSON.stringify(ui.hub[f] || {}); if (m.dataset.k !== k){ m.innerHTML = html; m.dataset.k = k; const b = m.querySelector('.hubtile') || m.querySelector('.hubx'); if (b) b.focus({preventScroll: true}); }
+  document.body.classList.add('hubon');
+}
 /* ---------- Application installable (PWA) ---------- */
 let instEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; render(); });
 addEventListener('appinstalled', () => { instEvt = null; ui.instOk = true; render(); });
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-function installBtn(){ if (isStandalone() || isLocal) return ''; if (instEvt || isIOS()) return `<button class="btn sm instbtn" data-act="inst">⬇ Installer l’application</button>`; return ''; }
-document.addEventListener('click', async e => { const t = e.target.closest('[data-act="inst"]'); if (!t) return;
+const isAndroid = () => /android/i.test(navigator.userAgent);
+const instHidden = () => isStandalone() || (isLocal && !window.__kitShowInst);
+function installBtn(cls){ return instHidden() ? '' : `<button class="btn sm instbtn ${cls || ''}" data-act="inst">⬇ Installer l’application</button>`; }
+const INST_HELP = () => isIOS() ? ['Sur iPhone ou iPad (Safari)', ['Touchez le bouton <b>Partager</b> (carré avec une flèche) en bas de l’écran.', 'Choisissez <b>« Sur l’écran d’accueil »</b>.', 'Touchez <b>Ajouter</b> : l’icône CC2S apparaît sur l’écran d’accueil.']]
+  : isAndroid() ? ['Sur Android (Chrome)', ['Touchez le menu <b>⋮</b> en haut à droite de Chrome.', 'Choisissez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.', 'Confirmez : l’icône CC2S apparaît sur l’écran d’accueil.']]
+  : ['Sur ordinateur (Chrome ou Edge)', ['Cliquez sur l’icône <b>Installer</b> à droite de la barre d’adresse (ou menu ⋮ › « Installer CC2S Kit École »).', 'Confirmez : l’application s’ouvre dans sa propre fenêtre.']];
+document.addEventListener('click', async e => { const t = e.target.closest('[data-act="inst"],[data-act="inst-close"]'); if (!t) return;
+  if (t.dataset.act === 'inst-close'){ const m = document.getElementById('instmodal'); if (m) m.remove(); return; }
   if (instEvt){ instEvt.prompt(); try { await instEvt.userChoice; } catch(err){} instEvt = null; render(); return; }
-  if (isIOS()) alert('Pour installer l’application sur iPhone ou iPad :\n1. Touchez le bouton Partager (carré avec une flèche) en bas de Safari.\n2. Choisissez « Sur l’écran d’accueil ».\n3. Touchez « Ajouter ».'); });
-render = (f => (...a) => { const r = f(...a); try { const ub = $('#userbar'); if (ub && !ub.querySelector('.instbtn')){ const h = installBtn(); if (h) ub.insertAdjacentHTML('beforeend', h); } } catch(e){} return r; })(render);
+  const [ti, steps] = INST_HELP(), m = document.createElement('div'); m.id = 'instmodal'; m.className = 'modal';
+  m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="instt"><div class="hubtop"><img src="icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px"><h2 id="instt">Installer l’application</h2><button class="hubx" data-act="inst-close" aria-label="Fermer">×</button></div><p class="muted" style="margin:0">${ti}</p><ol class="instol">${steps.map(x => `<li>${x}</li>`).join('')}</ol><p class="muted" style="margin:0;font-size:13px">L’application s’ouvre ensuite en plein écran, comme une application classique, avec les mêmes comptes.</p><button class="btn" data-act="inst-close">J’ai compris</button></div>`;
+  m.addEventListener('click', ev => { if (ev.target === m) m.remove(); }); document.body.appendChild(m); });
+render = (f => (...a) => { const r = f(...a); try { hubPaint(); } catch(e){} try { const ub = $('#userbar'); if (ub && !ub.querySelector('.instbtn')){ const h = installBtn(); if (h) ub.insertAdjacentHTML('beforeend', h); } const v = $('#view'); if (v && ui.tab === 'accueil' && !studentMode() && !v.querySelector('.instbtn')){ const h = installBtn('insthome'); if (h) v.insertAdjacentHTML('afterbegin', `<div class="instbar"><img src="icons/icon-192.png" alt="" width="34" height="34"><span>Ajoutez CC2S Kit École sur l’écran d’accueil de votre téléphone, tablette ou ordinateur.</span>${h}</div>`); } } catch(e){} return r; })(render);
 
 
 applyLocalView = (f => v => {
@@ -8684,4 +8699,4 @@ window.__oiscl = {mods: () => ({EXOS, generateSheet, generateSession, ACTIVITES,
 })();
 
 /* version affichée en bas de l'écran */
-;(function(){ var t = 'Version 1.1 du 28/12/2026 à 00:33'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();
+;(function(){ var t = 'Version 1.1 du 28/12/2026 à 14:29'; function put(){ if (document.getElementById('kitver')) return; var d = document.createElement('div'); d.id = 'kitver'; d.textContent = t; var f = document.querySelector('#side .sidefoot'); if (f) f.appendChild(d); else document.body.appendChild(d); } if (document.body) put(); else document.addEventListener('DOMContentLoaded', put); })();

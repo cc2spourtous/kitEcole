@@ -1,0 +1,10 @@
+CC2S Kit École — fichiers modifiés (version du 28/12/2026)
+
+À déposer dans le dépôt GitHub cc2spourtous/kitEcole, dans le dossier site/ (remplacer les fichiers existants) :
+  site/app.js        menus en fenêtre par-dessus la page, bouton « Installer l'application »
+  site/index.html    styles des nouvelles fenêtres, favicon CC2S
+  site/sw.js         nouveau nom de cache : les téléphones prennent la nouvelle version
+  site/icons/        icônes de l'application = logo CC2S (5 fichiers)
+
+Ne pas toucher aux autres fichiers (config.js, img/, fiches/, videos/, .github/…).
+Après le dépôt : attendre la fin de l'action « Publier » (onglet Actions, coche verte), puis recharger la page.

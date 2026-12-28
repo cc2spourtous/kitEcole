@@ -2,7 +2,7 @@
    - Jamais de mise en cache des appels à Supabase ni aux fonctions serveur
    - Page, script et configuration : réseau d'abord (toujours la dernière version)
    - Bibliothèques, polices, icônes : cache d'abord */
-const V = 'kit-ecole-202612280033';
+const V = 'kit-ecole-202612281429';
 const CORE = ['./', 'index.html', 'app.js', 'boot.js', 'config.js', 'manifest.webmanifest', 'vendor/supabase.js', 'vendor/xlsx.full.min.js', 'vendor/fonts.css', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'kit-media').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
